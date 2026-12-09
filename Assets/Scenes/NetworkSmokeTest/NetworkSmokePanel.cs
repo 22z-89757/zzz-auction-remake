@@ -7,7 +7,7 @@ namespace AuctionRemake.Networking.SmokeTest
     /// <summary>提供测试场景的连接操作、状态显示和独立服务器入口。</summary>
     public sealed class NetworkSmokePanel : MonoBehaviour
     {
-        [SerializeField] private NetworkSession session;
+        [SerializeField] private DirectIpConnectionEntry connectionEntry;
         [SerializeField] private NetworkCounter counter;
         [SerializeField] private GameObject interfaceRoot;
         [SerializeField] private InputField address;
@@ -24,10 +24,19 @@ namespace AuctionRemake.Networking.SmokeTest
         private const int DefaultPort = 7777;
         private string inputError;
         private bool headless;
+        private NetworkSession session;
 
         /// <summary>绑定测试界面，或按命令行参数启动独立服务器。</summary>
         private void Start()
         {
+            session = connectionEntry != null ? connectionEntry.Session : null;
+            if (session == null)
+            {
+                Debug.LogError("[NetworkSmoke] 请绑定直连入口及其会话组件。", this);
+                enabled = false;
+                return;
+            }
+
             session.Changed += LogSession;
             session.ClientJoined += LogJoin;
             session.ClientLeft += LogLeave;
@@ -39,7 +48,7 @@ namespace AuctionRemake.Networking.SmokeTest
                 interfaceRoot.SetActive(false);
                 string listenAddress = ReadArgument(args, "--network-listen-address", DefaultAddress);
                 string portValue = ReadArgument(args, "--network-port", DefaultPort.ToString());
-                if (!int.TryParse(portValue, out int listenPort) || !session.StartServer(listenAddress, listenPort))
+                if (!int.TryParse(portValue, out int listenPort) || !connectionEntry.StartServer(listenAddress, listenPort))
                 {
                     Debug.LogError($"[NetworkSmoke] Server start failed: {session.LastError ?? "Invalid UDP port."}");
                     Application.Quit(1);
@@ -77,7 +86,7 @@ namespace AuctionRemake.Networking.SmokeTest
         {
             if (ReadPort(out int value))
             {
-                session.StartHost(address.text, value);
+                connectionEntry.StartHost(address.text, value);
             }
         }
 
@@ -86,7 +95,7 @@ namespace AuctionRemake.Networking.SmokeTest
         {
             if (ReadPort(out int value))
             {
-                session.Connect(address.text, value);
+                connectionEntry.Connect(address.text, value);
             }
         }
 

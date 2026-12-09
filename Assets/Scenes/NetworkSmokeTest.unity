@@ -1150,6 +1150,7 @@ GameObject:
   - component: {fileID: 1022146509}
   - component: {fileID: 1022146510}
   - component: {fileID: 1022146508}
+  - component: {fileID: 1022146512}
   m_Layer: 0
   m_Name: NetworkSession
   m_TagString: Untagged
@@ -1170,7 +1171,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Networking.NetworkSession
   networkManager: {fileID: 1022146510}
-  transport: {fileID: 1022146509}
 --- !u!114 &1022146509
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1259,6 +1259,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1022146512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1022146507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c47bc735a314697b3b24792ed16e305, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Networking.DirectIpConnectionEntry
+  session: {fileID: 1022146508}
+  transport: {fileID: 1022146509}
 --- !u!1 &1082477148
 GameObject:
   m_ObjectHideFlags: 0
@@ -2083,7 +2097,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c7bb421a10178b419d012dfa28d0a8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Networking.SmokeTest.NetworkSmokePanel
-  session: {fileID: 1022146508}
+  connectionEntry: {fileID: 1022146512}
   counter: {fileID: 1766147060}
   interfaceRoot: {fileID: 1082477148}
   address: {fileID: 1956909473}

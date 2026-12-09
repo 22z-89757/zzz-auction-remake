@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0732c9444ad58014eb47ed35e008ee13, type: 3}
+  m_Name: AuctionGridSpriteSettings
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::AuctionRemake.Editor.AuctionGridSpriteSettings
+  indexFile: {fileID: 4900000, guid: ca04531e83e13c948a87f733f91c03f1, type: 3}
+  sourceFolder: {fileID: 102900000, guid: a36eec3839038284089420eb83c80945, type: 3}
+  outputFolder: {fileID: 102900000, guid: 959b5cfaf29a45641ba85236a89e8b82, type: 3}

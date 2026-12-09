@@ -7,6 +7,11 @@
 
 - 只有用户明确要求执行操作或开始修改时，才可以实施相应改动。用户仅提出问题、征求意见或讨论方案时，只提供分析和建议，不修改任何文件、项目设置或场景。
 
+## Unity MCP
+
+- 本项目的 Unity MCP 地址为 `http://localhost:25014/p/e6d505d3`，对应 [Codex 项目配置](.codex/config.toml) 中的 `ai-game-developer`。
+- 查询或操作 Unity 编辑器、场景和资源时，优先直接调用 Unity MCP 工具。当前会话未加载这些工具时，先检查编辑器连接和项目 MCP 配置。
+
 ## 玩法开发依据
 
 - 后续玩法开发和验收以 [盲盒拍卖玩法规则](docs/auction-gameplay.md) 为准。

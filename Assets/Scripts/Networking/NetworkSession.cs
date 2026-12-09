@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
 namespace AuctionRemake.Networking
@@ -27,12 +24,11 @@ namespace AuctionRemake.Networking
         Stopping
     }
 
-    /// <summary>管理 NGO 直连会话、客户端连接事件和服务器时间。</summary>
+    /// <summary>管理 NGO 会话、客户端连接事件和服务器时间。</summary>
     [DisallowMultipleComponent]
     public sealed class NetworkSession : MonoBehaviour
     {
         [SerializeField] private NetworkManager networkManager;
-        [SerializeField] private UnityTransport transport;
 
         private static NetworkSession currentSession;
         private readonly HashSet<ulong> connectedClients = new();
@@ -57,22 +53,22 @@ namespace AuctionRemake.Networking
         public event Action<ulong> ClientJoined;
         public event Action<ulong> ClientLeft;
 
-        /// <summary>按指定的 IPv4 地址和 UDP 端口启动监听服务器。</summary>
-        public bool StartHost(string listenAddress, int port)
+        /// <summary>使用指定连接适配器启动监听服务器。</summary>
+        public bool StartHost(NetworkConnectionAdapter adapter)
         {
-            return StartSession(NetworkSessionRole.Host, listenAddress, port);
+            return StartSession(NetworkSessionRole.Host, adapter);
         }
 
-        /// <summary>发起到指定服务器的 IPv4 直连。</summary>
-        public bool Connect(string address, int port)
+        /// <summary>使用指定连接适配器发起客户端连接。</summary>
+        public bool Connect(NetworkConnectionAdapter adapter)
         {
-            return StartSession(NetworkSessionRole.Client, address, port);
+            return StartSession(NetworkSessionRole.Client, adapter);
         }
 
-        /// <summary>启动没有本地客户端的独立服务器。</summary>
-        public bool StartServer(string listenAddress, int port)
+        /// <summary>使用指定连接适配器启动独立服务器。</summary>
+        public bool StartServer(NetworkConnectionAdapter adapter)
         {
-            return StartSession(NetworkSessionRole.Server, listenAddress, port);
+            return StartSession(NetworkSessionRole.Server, adapter);
         }
 
         /// <summary>请求结束当前会话，并等待 NGO 完成清理。</summary>
@@ -84,30 +80,29 @@ namespace AuctionRemake.Networking
             }
         }
 
-        /// <summary>验证端点并启动指定角色的 NGO 会话。</summary>
-        private bool StartSession(NetworkSessionRole role, string address, int port)
+        /// <summary>校验并应用连接配置，再启动指定角色的 NGO 会话。</summary>
+        private bool StartSession(NetworkSessionRole role, NetworkConnectionAdapter adapter)
         {
             if (currentSession != null || ManagerBusy(networkManager) || ManagerBusy(NetworkManager.Singleton))
             {
                 return RejectStart("已有会话正在启动、运行或关闭。");
             }
 
-            if (!isActiveAndEnabled || networkManager == null || !networkManager.isActiveAndEnabled
-                || transport == null || networkManager.NetworkConfig?.NetworkTransport != transport)
+            if (!isActiveAndEnabled || networkManager == null || !networkManager.isActiveAndEnabled)
             {
-                return RejectStart("请使用已启用的 NetworkManager，并配置对应的 Unity Transport。");
+                return RejectStart("请使用已启用的会话组件和 NetworkManager。");
             }
 
-            address = address?.Trim();
-            if (!IPAddress.TryParse(address, out var ipv4) || ipv4.AddressFamily != AddressFamily.InterNetwork
-                || ipv4.ToString() != address || (role == NetworkSessionRole.Client && ipv4.Equals(IPAddress.Any)))
+            var transport = adapter?.Transport;
+            if (transport == null || networkManager.NetworkConfig?.NetworkTransport != transport)
             {
-                return RejectStart("请输入有效的 IPv4 地址。客户端需要填写服务器的实际地址。");
+                return RejectStart("请提供使用 NetworkManager 已配置传输组件的连接适配器。");
             }
 
-            if (port is < 1 or > ushort.MaxValue)
+            string validationError = adapter.GetValidationError(role);
+            if (validationError != null)
             {
-                return RejectStart("UDP 端口必须在 1 至 65535 之间。");
+                return RejectStart(validationError);
             }
 
             currentSession = this;
@@ -125,16 +120,14 @@ namespace AuctionRemake.Networking
             bool started;
             try
             {
-                if (role == NetworkSessionRole.Client)
+                adapter.Configure(role);
+                started = role switch
                 {
-                    transport.SetConnectionData(true, address, (ushort)port);
-                    started = networkManager.StartClient();
-                }
-                else
-                {
-                    transport.SetConnectionData(true, "127.0.0.1", (ushort)port, address);
-                    started = role == NetworkSessionRole.Host ? networkManager.StartHost() : networkManager.StartServer();
-                }
+                    NetworkSessionRole.Host => networkManager.StartHost(),
+                    NetworkSessionRole.Client => networkManager.StartClient(),
+                    NetworkSessionRole.Server => networkManager.StartServer(),
+                    _ => throw new ArgumentOutOfRangeException(nameof(role))
+                };
             }
             catch (Exception exception)
             {
@@ -145,7 +138,7 @@ namespace AuctionRemake.Networking
 
             if (!started && State != NetworkSessionState.Stopping)
             {
-                RejectStart("启动会话失败，请检查监听地址、端口和 Transport 配置。");
+                RejectStart("启动会话失败，请检查连接和传输配置。");
                 Stop();
             }
 
@@ -260,7 +253,7 @@ namespace AuctionRemake.Networking
 
             LastError = networkManager.DisconnectEvent switch
             {
-                NetworkTransport.DisconnectEvents.MaxConnectionAttempts => "连接超时。请检查服务器地址和端口。",
+                NetworkTransport.DisconnectEvents.MaxConnectionAttempts => "连接超时。请检查服务器和连接配置。",
                 NetworkTransport.DisconnectEvents.ProtocolTimeout => "与服务器的通信超时。",
                 _ when State == NetworkSessionState.Connecting => "连接未建立。服务器无响应或已拒绝连接。",
                 _ => "与服务器的连接已断开。"
@@ -276,8 +269,8 @@ namespace AuctionRemake.Networking
             }
 
             LastError = State == NetworkSessionState.Starting
-                ? "无法监听指定地址和 UDP 端口。"
-                : "Unity Transport 发生故障，会话已中断。";
+                ? "无法启动服务端传输，请检查监听配置。"
+                : "传输组件发生故障，会话已中断。";
             Stop();
         }
 

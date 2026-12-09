@@ -1,0 +1,4630 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27b3ed8b4f184ca42970906bca1d66a5, type: 3}
+  m_Name: AuctionCollectibleCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionCollectibleCatalog
+  entries:
+  - id: 4150001
+    displayName: "\u9002\u6027\u7B26"
+    nameKey: Item_SuibianTemple_Product_Name01
+    value: 90000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2ec4a25f06dfb3c45bc77901fe8b3591, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9e2b1b5ceef13c34382ecad1e6df9932, type: 3}
+  - id: 4150002
+    displayName: "\u6E05\u795E\u76CA\u6C14\u56CA"
+    nameKey: Item_SuibianTemple_Product_Name02
+    value: 120000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: b258de370ed07474c8b15b8bcf16d014, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0447b1080177f95419f658cbe5a68beb, type: 3}
+  - id: 4150003
+    displayName: "\u4EE5\u592A\u7F57\u76D8"
+    nameKey: Item_SuibianTemple_Product_Name03
+    value: 750000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: c7365ead1ad314f4b89d6e296f8b5130, type: 3}
+    gridIcon: {fileID: 21300000, guid: ab0f6f9a525bde8478c550abbf217676, type: 3}
+  - id: 4150004
+    displayName: "\u7483\u5149\u7511 "
+    nameKey: Item_SuibianTemple_Product_Name04
+    value: 420000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 93919d75de951de438e3c36fa1c8a650, type: 3}
+    gridIcon: {fileID: 21300000, guid: b566fca6f5614c646a4066d8518d481d, type: 3}
+  - id: 4150005
+    displayName: "\u8F9F\u79FD\u6563"
+    nameKey: Item_SuibianTemple_Product_Name05
+    value: 60000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 533453744cc190b41a5ec4d2cc74a08b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 234568ddf52b4444ebcd97f66e66ccc0, type: 3}
+  - id: 4150006
+    displayName: "\u8C03\u606F\u84B2\u69BB"
+    nameKey: Item_SuibianTemple_Product_Name06
+    value: 480000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 34
+    gridSize: {x: 4, y: 3}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7148b6abc14b63847beeb6a130a280ca, type: 3}
+    gridIcon: {fileID: 21300000, guid: dff8f7bc9b12a2c40907c41c654d97b4, type: 3}
+  - id: 4150007
+    displayName: "\u6EE4\u51C0\u74F6"
+    nameKey: Item_SuibianTemple_Product_Name07
+    value: 180000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: d594eb17f45123b48ba11bda80cc67b2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5ec268cd61fd59744aea6880a78fab64, type: 3}
+  - id: 4150008
+    displayName: "\u96EA\u82BD\u94B5"
+    nameKey: Item_SuibianTemple_Product_Name08
+    value: 220000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: e3a8162b58341764890ad32cbc2df36a, type: 3}
+    gridIcon: {fileID: 21300000, guid: d7319d132a120ea4cafe6745394bc09b, type: 3}
+  - id: 4150009
+    displayName: "\u767E\u9732\u96FE\u5242"
+    nameKey: Item_SuibianTemple_Product_Name09
+    value: 300000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 436008091b92dcb4fb1fcd0774cf2fa8, type: 3}
+    gridIcon: {fileID: 21300000, guid: 556529eb27e1e924882f933196334389, type: 3}
+  - id: 4150010
+    displayName: "\u52A8\u723B\u7F13\u91CA\u8D34"
+    nameKey: Item_SuibianTemple_Product_Name10
+    value: 80000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 91e52003177736f4d98e695ff42775e9, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1b2b10c4a16ecb440a2184ba8a4612e6, type: 3}
+  - id: 4150011
+    displayName: "\u5FC3\u658B\u9547\u7EB8"
+    nameKey: Item_SuibianTemple_Product_Name11
+    value: 680000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 33122c85099db034eaa91126ff3c551b, type: 3}
+    gridIcon: {fileID: 21300000, guid: e68661a5f1a47704c8fef94964e47eab, type: 3}
+  - id: 4150012
+    displayName: "\u5F52\u85CF\u9774"
+    nameKey: Item_SuibianTemple_Product_Name12
+    value: 550000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 321c6d9299972a243997742c69000885, type: 3}
+    gridIcon: {fileID: 21300000, guid: f04300e145a4a4044957e30084dd618b, type: 3}
+  - id: 4150013
+    displayName: "\u6D1E\u660E\u955C"
+    nameKey: Item_SuibianTemple_Product_Name13
+    value: 1100000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 060490f8ff6fca246aa12e254c3cfb70, type: 3}
+    gridIcon: {fileID: 21300000, guid: 31d69fc8a0cd69c46a1e2aa56a14b459, type: 3}
+  - id: 4150014
+    displayName: "\u5929\u9752\u6775"
+    nameKey: Item_SuibianTemple_Product_Name14
+    value: 360000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3927db87d0adea7408c5ef1935085eef, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6ffc138cd1208ae4f8c25ed6db18017e, type: 3}
+  - id: 4150015
+    displayName: "\u8C10\u632F\u951A"
+    nameKey: Item_SuibianTemple_Product_Name15
+    value: 1600000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 43
+    gridSize: {x: 3, y: 4}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 395b9e029d2b035499deddf9709798db, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8bd5390632d7fca4b9628c26508a2627, type: 3}
+  - id: 4150016
+    displayName: "\u91D1\u7C9F\u6E21"
+    nameKey: Item_SuibianTemple_Product_Name16
+    value: 850000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 31900f30fe7472a45ba0a660acb3df19, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4ff3ec255ff0ae34d9f07515a12b23c0, type: 3}
+  - id: 4150017
+    displayName: "\u5B58\u601D\u6E05\u94C3"
+    nameKey: Item_SuibianTemple_Product_Name17
+    value: 720000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 94926b7a69b6df641875318054b10102, type: 3}
+    gridIcon: {fileID: 21300000, guid: e20be8ee4ae0d374fbbbc0bebb548ca2, type: 3}
+  - id: 4150018
+    displayName: "\u592A\u7D20\u888D"
+    nameKey: Item_SuibianTemple_Product_Name18
+    value: 1200000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 43
+    gridSize: {x: 3, y: 4}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 895d5ac8be218b6489341184243562aa, type: 3}
+    gridIcon: {fileID: 21300000, guid: f4e32f739bbc64a4fbfbb3e7f0b472a0, type: 3}
+  - id: 4150019
+    displayName: "\u8FB0\u7802\u78BE"
+    nameKey: Item_SuibianTemple_Product_Name19
+    value: 620000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5503b76b930020a41a6006bbf3737739, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6a2b4d7b90bc59341a7d57be18a3eb8d, type: 3}
+  - id: 4150020
+    displayName: "\u76F8\u4F4D\u6869"
+    nameKey: Item_SuibianTemple_Product_Name20
+    value: 1400000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: fabddc79622261a45a5338b0f08b4f79, type: 3}
+    gridIcon: {fileID: 21300000, guid: a37a8f7241888a64db1fb4ef4950238b, type: 3}
+  - id: 4150021
+    displayName: "\u677E\u70DF\u91DC"
+    nameKey: Item_SuibianTemple_Product_Name21
+    value: 900000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: f9bb2e92a7b5ad3478c36ccb48c6561d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1d2437a0d0f681b4ea26da99aa282db3, type: 3}
+  - id: 4150022
+    displayName: "\u5B88\u4E00\u7384\u4F69"
+    nameKey: Item_SuibianTemple_Product_Name22
+    value: 1500000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 08d2cb5ec4066f9438050eaa2ccc08ee, type: 3}
+    gridIcon: {fileID: 21300000, guid: f8ef47f3a5156254dbe8554b68b38d92, type: 3}
+  - id: 4150023
+    displayName: "\u9759\u7B03\u62A4\u8155"
+    nameKey: Item_SuibianTemple_Product_Name23
+    value: 450000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5439616bb2697ba44b77cf4ff19427ec, type: 3}
+    gridIcon: {fileID: 21300000, guid: f6ec89e4914d82143835e8e330f7e689, type: 3}
+  - id: 4150024
+    displayName: "\u4E91\u9B44\u7434\u7089"
+    nameKey: Item_SuibianTemple_Product_Name24
+    value: 1800000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: cb5d79c1cc87772499d9225025cb5256, type: 3}
+    gridIcon: {fileID: 21300000, guid: 05661e65d7649b5419c5da08485887a9, type: 3}
+  - id: 4150025
+    displayName: "\u4E91\u95E8\u53E0"
+    nameKey: Item_SuibianTemple_Product_Name25
+    value: 1050000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 34
+    gridSize: {x: 4, y: 3}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: c92fc0dd4f594d045aa675580bcc77fd, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8b4e4d50a00796b47a6606dade9633b5, type: 3}
+  - id: 4150026
+    displayName: "\u9192\u5FC3\u4FC3\u6108\u7D20"
+    nameKey: Item_SuibianTemple_Product_Name26
+    value: 400000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4bf40f09186b45f448ce664e159eefbf, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5448be3dcf7ed354f857c75899646f7c, type: 3}
+  - id: 4150027
+    displayName: "\u9547\u5384\u9762"
+    nameKey: Item_SuibianTemple_Product_Name27
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 71c7e64edb2b51b4bbdb70493114407e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 703336425cc33d74eb91a7ed4a78d1db, type: 3}
+  - id: 4150028
+    displayName: "\u5F02\u6784\u6297\u51DD\u818F"
+    nameKey: Item_SuibianTemple_Product_Name28
+    value: 240000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4eaa03b979d0c5949bc66f4969805920, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8ed54b606c2419448a17a1130e774f1c, type: 3}
+  - id: 4151001
+    displayName: "\u85E4\u7EB8"
+    nameKey: Item_SuibianTemple_Material_Name01
+    value: 18000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c25eb09fbaea6b04db6ba5a7e6b70257, type: 3}
+    gridIcon: {fileID: 21300000, guid: c245a7b0cccd9a94b8a03074755d6dd1, type: 3}
+  - id: 4151003
+    displayName: "\u94B4\u78C1"
+    nameKey: Item_SuibianTemple_Material_Name03
+    value: 180000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 80f953dc3640e4a47999cc5d83ff43e2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 186ec4d296285a643a5a01090c7b633e, type: 3}
+  - id: 4151005
+    displayName: "\u7A00\u571F"
+    nameKey: Item_SuibianTemple_Material_Name05
+    value: 75000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 908062db521a11a4aad98e8609bff994, type: 3}
+    gridIcon: {fileID: 21300000, guid: cefdb0e3a1c5c2b409e2a1c502d5abbc, type: 3}
+  - id: 4151006
+    displayName: "[\u51E1\u54C1]\u751F\u94C1"
+    nameKey: Item_SuibianTemple_Material_Name06
+    value: 28000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 733ddc5161f59b8439cc4660da125adc, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1ba4c7e322bed8743934811e4ade30b3, type: 3}
+  - id: 4151007
+    displayName: "\u73CD\u73E0\u7C89"
+    nameKey: Item_SuibianTemple_Material_Name07
+    value: 100000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: a18406eb191ca3245ab3cd7ccce61c96, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7a8d549a0ae35134495f7abafb69b313, type: 3}
+  - id: 4151008
+    displayName: "[\u51E1\u54C1]\u6E29\u548C\u4EE5\u592A\u7ED3\u6676"
+    nameKey: Item_SuibianTemple_Material_Name08
+    value: 80000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8f5b0b7475716f145a6f5d5e43704aff, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7d4614c18b9a4034da6622e6a601881d, type: 3}
+  - id: 4151009
+    displayName: "\u84B2\u8349"
+    nameKey: Item_SuibianTemple_Material_Name09
+    value: 24000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 053adf5d188fd0049b337a4b3351706c, type: 3}
+    gridIcon: {fileID: 21300000, guid: acfc9d8e5d558cb49a744017295003d9, type: 3}
+  - id: 4151010
+    displayName: "[\u51E1\u54C1]\u7C97\u9EBB"
+    nameKey: Item_SuibianTemple_Material_Name10
+    value: 22000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3e21b6a1edf4c9a41a7dcfb3417b3ae0, type: 3}
+    gridIcon: {fileID: 21300000, guid: c563ce4a3ef3d6b4ab79648603e777d7, type: 3}
+  - id: 4151012
+    displayName: "[\u73CD\u54C1]\u8F89\u74F7\u7C97\u77FF"
+    nameKey: Item_SuibianTemple_Material_Name12
+    value: 420000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 71f05a0bf3a49334ab51d362537f4449, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6dab2b512ac700241923e0369137a95b, type: 3}
+  - id: 4151013
+    displayName: "\u7384\u6B66\u5CA9"
+    nameKey: Item_SuibianTemple_Material_Name13
+    value: 48000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 44a06ddf50ebc314a8ac642d45c1e1e6, type: 3}
+    gridIcon: {fileID: 21300000, guid: 01b667f30d42eb042a4efaef41df0140, type: 3}
+  - id: 4151015
+    displayName: "\u4E59\u9187"
+    nameKey: Item_SuibianTemple_Material_Name15
+    value: 40000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: f3f1081a32338d14eb03ea5ca02b289c, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7f8ac20a1220f0a499242cd80b2570ed, type: 3}
+  - id: 4151017
+    displayName: "\u6850\u6CB9"
+    nameKey: Item_SuibianTemple_Material_Name17
+    value: 60000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1741f7e3bac441744be57bc883e44ce4, type: 3}
+    gridIcon: {fileID: 21300000, guid: fad5d5cff047b9d45803cc15c75a5217, type: 3}
+  - id: 4151019
+    displayName: "\u767D\u7389"
+    nameKey: Item_SuibianTemple_Material_Name19
+    value: 260000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: d5e41b8bdc03a554589389d0867650ff, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2c5cf14993df43b40b1672421d57e623, type: 3}
+  - id: 4151021
+    displayName: "\u76AE\u9769"
+    nameKey: Item_SuibianTemple_Material_Name21
+    value: 85000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: d56dbb39177b297479fdac88a96d9243, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7b7ff5897ea8da248b06efb0c518eea6, type: 3}
+  - id: 4151022
+    displayName: "[\u51E1\u54C1]\u4E1D\u5E1B"
+    nameKey: Item_SuibianTemple_Material_Name22
+    value: 140000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: fe2a1b9c8677c9e459f2565019faa6a1, type: 3}
+    gridIcon: {fileID: 21300000, guid: b19960e8d9a9e114fbb9497f64f608c3, type: 3}
+  - id: 4151023
+    displayName: "\u6C34\u6676"
+    nameKey: Item_SuibianTemple_Material_Name23
+    value: 220000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 33a983e8d9864d041b8d6750df6c5ec2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6451ec655ed937f4d94ca1f4978a6600, type: 3}
+  - id: 4151025
+    displayName: "\u67A3\u6728"
+    nameKey: Item_SuibianTemple_Material_Name25
+    value: 55000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 83151b957291f6e4b891cbd5e73fc9a2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5746a6c595ba0e04c81cbd9a9679ccc9, type: 3}
+  - id: 4151027
+    displayName: "\u751F\u6F06"
+    nameKey: Item_SuibianTemple_Material_Name27
+    value: 120000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: a145b90d1126d604bb249070a1efaeb2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 90473f51067f1fc45a9d95ade1f86feb, type: 3}
+  - id: 4151029
+    displayName: "\u83B2\u53F0"
+    nameKey: Item_SuibianTemple_Material_Name29
+    value: 450000
+    quality: 3
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4daeba8b43af486478047b62382294e2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3c15c1a7a936bc3468a7b65f3f70c760, type: 3}
+  - id: 4151030
+    displayName: "[\u51E1\u54C1]\u5A92\u67D3\u5242"
+    nameKey: Item_SuibianTemple_Material_Name30
+    value: 36000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: f68f71fd7ddee5f46a8ea8417cde53d6, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7de2d40e4223fc849b64b571911f75af, type: 3}
+  - id: 4151031
+    displayName: "\u9752\u94DC"
+    nameKey: Item_SuibianTemple_Material_Name31
+    value: 180000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4e2eb5b95ac1ad543aa65c95d4373043, type: 3}
+    gridIcon: {fileID: 21300000, guid: 51e28188cc898c34b84875541158d07d, type: 3}
+  - id: 4151035
+    displayName: "\u7164\u7CBE"
+    nameKey: Item_SuibianTemple_Material_Name35
+    value: 110000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 866aad76884f2984eb08c7a3fb04a0ca, type: 3}
+    gridIcon: {fileID: 21300000, guid: 96971fe2b53b1a84d8dc3431bacdfd64, type: 3}
+  - id: 4151039
+    displayName: "\u7D2B\u91D1\u571F"
+    nameKey: Item_SuibianTemple_Material_Name39
+    value: 320000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 73dbedc66775f324f9ddaad03fe83e64, type: 3}
+    gridIcon: {fileID: 21300000, guid: b7143a21db45f5843b5ffb943694dcb1, type: 3}
+  - id: 4151040
+    displayName: "[\u73CD\u54C1]\u94F8\u94C1"
+    nameKey: Item_SuibianTemple_Material_Name40
+    value: 240000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 51e9da6a777f82d42af5ba6203542cfd, type: 3}
+    gridIcon: {fileID: 21300000, guid: de53a7c9a9db70a4d8ec539a228ee2a6, type: 3}
+  - id: 4151041
+    displayName: "\u58A8\u77F3"
+    nameKey: Item_SuibianTemple_Material_Name41
+    value: 70000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6703ce68bcb622442acb0bff686d846c, type: 3}
+    gridIcon: {fileID: 21300000, guid: fc496af68e5924c4e9e09ab6ec59d438, type: 3}
+  - id: 4151042
+    displayName: "[\u826F\u54C1]\u7CBE\u7EBF"
+    nameKey: Item_SuibianTemple_Material_Name42
+    value: 130000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 946e1b4697e131c4a8314ea2c64f8d4b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 17d8baca4c03ba64184ee7753afb4445, type: 3}
+  - id: 4151045
+    displayName: "\u6C89\u9999"
+    nameKey: Item_SuibianTemple_Material_Name45
+    value: 380000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6a3241e0744caeb4480072f543c84cf0, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8e9dc2162082f3846a0495b4d5a5a091, type: 3}
+  - id: 4151047
+    displayName: "\u6676\u7C92"
+    nameKey: Item_SuibianTemple_Material_Name47
+    value: 300000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: f5fd25bd6dd858744845483e09ef2bbc, type: 3}
+    gridIcon: {fileID: 21300000, guid: 23622a395793f544aab7e2512a3d9f1a, type: 3}
+  - id: 4151050
+    displayName: "[\u826F\u54C1]\u83C1\u7EAF\u4EE5\u592A\u7ED3\u6676"
+    nameKey: Item_SuibianTemple_Material_Name50
+    value: 480000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0cd4cfb2f818f8740b0f8bdb29fcf321, type: 3}
+    gridIcon: {fileID: 21300000, guid: cd451db77e893624590d9f382c4d3bfa, type: 3}
+  - id: 4151053
+    displayName: "\u7145\u77F3\u818F"
+    nameKey: Item_SuibianTemple_Material_Name53
+    value: 45000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: bc94ba7d160f71d4e92fc7b747cce81d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 49aa83eebcf452a48b64de8796a7e26f, type: 3}
+  - id: 4200001
+    displayName: "\u6E38\u4E50\u5E01"
+    nameKey: BKItem_4200001_Name
+    value: 36000
+    quality: 3
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 38b2b89d4df85194fb5005fe91ea0396, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2414d3f88d9b5f242a6061853360e8d6, type: 3}
+  - id: 4200101
+    displayName: "\u9EC4\u91D1\u82B1\u6930\u83DC"
+    nameKey: BKItem_4200101_Name
+    value: 145000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: fe4f2eeb239ad9540905b41220423cb7, type: 3}
+    gridIcon: {fileID: 21300000, guid: aa82c93105ae87340a4ea3b2b6cd66bd, type: 3}
+  - id: 4200102
+    displayName: "\u9EC4\u91D1\u8611\u83C7"
+    nameKey: BKItem_4200102_Name
+    value: 145000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2c1fddc89276d56489dd1e80b0ae39a0, type: 3}
+    gridIcon: {fileID: 21300000, guid: fc58be41ae327bf499b5a4a698201708, type: 3}
+  - id: 4200201
+    displayName: "\u6700\u7EC8\u8C22\u5E55\u5267\u672C"
+    nameKey: BKItem_4200201_Name
+    value: 95000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 89f4bed0ab90d2341b4b854a8226e2e8, type: 3}
+    gridIcon: {fileID: 21300000, guid: a8cfaa0a5d890f743a4e08eb1543b22b, type: 3}
+  - id: 4200202
+    displayName: "\u4E50\u56ED\u5F00\u4E1A\u7559\u5F71"
+    nameKey: BKItem_4200202_Name
+    value: 95000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 02ed1110fb176fd43b254f3d1bc3c35e, type: 3}
+    gridIcon: {fileID: 21300000, guid: ad957ba06eb066b4a8b7faec0a1da2b6, type: 3}
+  - id: 4200204
+    displayName: "\u57CE\u5821\u5E7B\u60F3\u4E4B\u5FC3"
+    nameKey: BKItem_4200204_Name
+    value: 95000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6b3dd95b134518e47a4582ba4519840e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4775ef90db36c314884972a7f478bc22, type: 3}
+  - id: 4200301
+    displayName: "\u6CE1\u6CAB\u738B\u51A0"
+    nameKey: BKItem_4200301_Name
+    value: 20500
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: b295e2b612d77234fa7ce140a48e20b2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5a0e54cb48a9d664f95e29c5afc8524b, type: 3}
+  - id: 4200302
+    displayName: "\u5BFC\u6E38\u5E7F\u64AD\u7A3F"
+    nameKey: BKItem_4200302_Name
+    value: 28000
+    quality: 3
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: cfdc5f1f011b5c44ca3842761f2c0bb7, type: 3}
+    gridIcon: {fileID: 21300000, guid: a906f20d50442784383bf1b4e91f5e8b, type: 3}
+  - id: 4200303
+    displayName: "\u8FD0\u8425\u5F02\u5E38\u6C47\u603B"
+    nameKey: BKItem_4200303_Name
+    value: 1550
+    quality: 2
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: ac6b75456a902274486745d95eda35b6, type: 3}
+    gridIcon: {fileID: 21300000, guid: 017059c93147ac04986e06133e981e85, type: 3}
+  - id: 4200402
+    displayName: "\u5F02\u5E38\u80FD\u91CF\u7ED3\u6676"
+    nameKey: BKItem_4200402_Name
+    value: 27000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: dbca37dbff4a3214686adcba16863aba, type: 3}
+    gridIcon: {fileID: 21300000, guid: aa1adedf29d65ec4a830590c367096df, type: 3}
+  - id: 4200403
+    displayName: "\u884C\u4E3A\u903B\u8F91\u6A21\u5757"
+    nameKey: BKItem_4200403_Name
+    value: 1800
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 490a35dc63bd72843863799ac1490c84, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2398c1bbaae4ff446ac16ef604099913, type: 3}
+  - id: 4200404
+    displayName: "\u5F02\u5E38\u80FD\u91CF\u788E\u7247"
+    nameKey: BKItem_4200404_Name
+    value: 400
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: f2159ae0da652144ebc65a5daa247106, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9b9f95c9638446b4c97d0dfea5ff0b69, type: 3}
+  - id: 4200405
+    displayName: "\u6C14\u7403\u6B8B\u7EF3"
+    nameKey: BKItem_4200405_Name
+    value: 300
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0ed61ec410fd98c44a761d83086a8ce5, type: 3}
+    gridIcon: {fileID: 21300000, guid: bdb5ba237e83bef4bbc42a002640c229, type: 3}
+  - id: 4200501
+    displayName: "\u5931\u7269\u62DB\u9886\u8282\u9009"
+    nameKey: BKItem_4200501_Name
+    value: 28000
+    quality: 3
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: aab78a8d8c3c08342af0189c563b66c1, type: 3}
+    gridIcon: {fileID: 21300000, guid: 76117da1597c6d842839869e9726805f, type: 3}
+  - id: 4200502
+    displayName: "\u8FCE\u5BBE\u5E7F\u64AD\u7A3F"
+    nameKey: BKItem_4200502_Name
+    value: 1550
+    quality: 2
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: d4361c9afacc6d14193ec8123ef0fe14, type: 3}
+    gridIcon: {fileID: 21300000, guid: ad8a8431fc8933944aac07d9c600b879, type: 3}
+  - id: 4200503
+    displayName: "\u6E38\u5BA2\u5BFC\u89C8\u6298\u9875"
+    nameKey: BKItem_4200503_Name
+    value: 500
+    quality: 1
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 25b73898f21e03544a16cc8059f48794, type: 3}
+    gridIcon: {fileID: 21300000, guid: 88358c27eff35814bbc0f1be7677bb7b, type: 3}
+  - id: 4200602
+    displayName: "\u6551\u751F\u5458\u53E3\u54E8"
+    nameKey: BKItem_4200602_Name
+    value: 1650
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: ef21b68a25c977d4ea5306b9cf91730e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 90247363ae6801443987f4a2154ff857, type: 3}
+  - id: 4200701
+    displayName: "\u661F\u7403\u8BA1\u5212\u6BCD\u5E26"
+    nameKey: BKItem_4200701_Name
+    value: 22500
+    quality: 3
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 29bb6f9eb32dd79489e35a307ed733ea, type: 3}
+    gridIcon: {fileID: 21300000, guid: e917a9cf332f9b2448846fa9bcaea0e0, type: 3}
+  - id: 4200702
+    displayName: "3D\u773C\u955C"
+    nameKey: BKItem_4200702_Name
+    value: 1950
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 86933901cd079e349ad2bb4c1cc3b71d, type: 3}
+    gridIcon: {fileID: 21300000, guid: e8a77f64cb73e4e469ace4a15f9f649a, type: 3}
+  - id: 4200703
+    displayName: "\u5220\u51CF\u7248\u5F71\u7247"
+    nameKey: BKItem_4200703_Name
+    value: 500
+    quality: 1
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4ecaae7e575e11a4683b4ac659251113, type: 3}
+    gridIcon: {fileID: 21300000, guid: e26da00bfb8d0f94ab1416255ef02a8a, type: 3}
+  - id: 4200802
+    displayName: "\u8BD5\u8FD0\u884C\u8BB0\u5F55\u8868"
+    nameKey: BKItem_4200802_Name
+    value: 2050
+    quality: 2
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 59f2a6c838ffa7449bbe71eafd5d1844, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7c17739badf89a944952e029341be703, type: 3}
+  - id: 4200901
+    displayName: "\u6444\u50CF\u5934\u5B58\u50A8\u5361"
+    nameKey: BKItem_4200901_Name
+    value: 22500
+    quality: 3
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 49255c56ea9b93d4c8e9f5c3e17f1b8f, type: 3}
+    gridIcon: {fileID: 21300000, guid: e447e83c59058354ea7bf56838599edf, type: 3}
+  - id: 4200903
+    displayName: "\u4E58\u5750\u987B\u77E5\u724C"
+    nameKey: BKItem_4200903_Name
+    value: 2050
+    quality: 2
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 322f84fee8a4208448b2f3055e26aa34, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9e4c1e9c16f9c1b4aa76ae749cec51e2, type: 3}
+  - id: 4201001
+    displayName: "\u65E7\u5F0F\u5BF9\u8BB2\u673A"
+    nameKey: BKItem_4201001_Name
+    value: 34000
+    quality: 3
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: b1724df7858f04e45a6e90ceec7f2bbc, type: 3}
+    gridIcon: {fileID: 21300000, guid: f958638d50b7c574080b10498cff1563, type: 3}
+  - id: 4222001
+    displayName: "\u9EC4\u91D1\u9AD8\u80FD\u62A4\u7532"
+    nameKey: BKItem_4222001_Name
+    value: 125000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: ea4e671f193f1c741be41ec07c9a69e7, type: 3}
+    gridIcon: {fileID: 21300000, guid: a28019e5231840b41b4edabf02783fae, type: 3}
+  - id: 4222003
+    displayName: "\u666E\u901A\u62A4\u7532A"
+    nameKey: BKItem_4222003_Name
+    value: 25000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 10cf2aa50bbff384d82c7c6a6d6d9fad, type: 3}
+    gridIcon: {fileID: 21300000, guid: 901c024ece5242840ae9d53364be4aca, type: 3}
+  - id: 4222004
+    displayName: "\u6E38\u5BA2\u62A4\u7532A"
+    nameKey: BKItem_4222004_Name
+    value: 33500
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: ab8cff963a325e445a1d0b930e336ea2, type: 3}
+    gridIcon: {fileID: 21300000, guid: 54edd968a9ab46040bf92bbbfe5052a3, type: 3}
+  - id: 4222009
+    displayName: "\u5E87\u62A4\u9632\u5F39\u8863"
+    nameKey: BKItem_4222009_Name
+    value: 125000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6714c45ed4df84343817bf70a8a56ca3, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0a4331ff1fec6894586ef24991b16aa3, type: 3}
+  - id: 4222010
+    displayName: "\u5171\u632F\u9632\u5F39\u8863"
+    nameKey: BKItem_4222010_Name
+    value: 29000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 849d6c7ef981d7b42900a7d79be87895, type: 3}
+    gridIcon: {fileID: 21300000, guid: febdbcccd26bfd443870fe99c369552e, type: 3}
+  - id: 4222011
+    displayName: "\u94A2\u76FE\u9632\u5F39\u8863"
+    nameKey: BKItem_4222011_Name
+    value: 1350
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 421bc28cdb3d35c49b0deb22cac23a24, type: 3}
+    gridIcon: {fileID: 21300000, guid: 723c8125227d9d646a166f10c07d412c, type: 3}
+  - id: 4223021
+    displayName: "\u7EAF\u8272\u7834\u65E7\u80CC\u5305"
+    nameKey: BKItem_4223021_Name
+    value: 120000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: a53e6ca68711e2448908e8d6abb0bc7c, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1b5af2cac9fab95428cdb4278164dd90, type: 3}
+  - id: 4223023
+    displayName: "\u6742\u8272\u7834\u65E7\u80CC\u5305"
+    nameKey: BKItem_4223023_Name
+    value: 29000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 23c79a0238cfdc645a6ae64b0fd43a2f, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8f57fd88849dc4a4592dfe314ed03c68, type: 3}
+  - id: 4223024
+    displayName: "\u679C\u852C\u6E38\u4E50\u80CC\u5305"
+    nameKey: BKItem_4223024_Name
+    value: 2250
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: e201912e0ee1ba94aab664120fa91b2b, type: 3}
+    gridIcon: {fileID: 21300000, guid: b29b80be76539b64baeaea6761a55618, type: 3}
+  - id: 4223025
+    displayName: "\u591A\u529F\u80FD\u80CC\u5305"
+    nameKey: BKItem_4223025_Name
+    value: 400
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: f66777874e1132b4aae81d564b4ca967, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6dc908031b883394c9edd94a96389862, type: 3}
+  - id: 4300101
+    displayName: "\u57FA\u7840\u652F\u6491\u4EF6"
+    nameKey: ZKItem_4300101_Name
+    value: 500
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 185b89570c9164244bcf954969fba96d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 64a6d684d6cf12f419adb79b31fd5aca, type: 3}
+  - id: 4300111
+    displayName: "\u6807\u51C6\u652F\u6491\u4EF6"
+    nameKey: ZKItem_Name_60cf6c
+    value: 1550
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 72e96744ed37ade4fa09fa4b0630f84b, type: 3}
+    gridIcon: {fileID: 21300000, guid: f9fd67f8e7b050c4b8433419f22549f8, type: 3}
+  - id: 4300112
+    displayName: "\u6807\u51C6\u8FDE\u63A5\u4EF6"
+    nameKey: ZKItem_4300112_Name
+    value: 1550
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5c798dfb97760184f9e7081c0143b4fa, type: 3}
+    gridIcon: {fileID: 21300000, guid: fb4b9c7f80eca374790f70a7e1c5457d, type: 3}
+  - id: 4300121
+    displayName: "\u7279\u5316\u652F\u6491\u4EF6"
+    nameKey: ZKItem_4300121_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c59bf6d5c84635141928863d156927ac, type: 3}
+    gridIcon: {fileID: 21300000, guid: ea0a1e5e343cf994a8a2df57647807a9, type: 3}
+  - id: 4300122
+    displayName: "\u7279\u5316\u8FDE\u63A5\u4EF6"
+    nameKey: ZKItem_4300122_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0668a7afc07683d4fa1fa50d5219ef5e, type: 3}
+    gridIcon: {fileID: 21300000, guid: f7d843edcc2f4c0419e68b391dd52015, type: 3}
+  - id: 4300201
+    displayName: "\u57FA\u7840\u836F\u7C89"
+    nameKey: ZKItem_4300201_Name
+    value: 500
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: ccb0e924c5221f940b8a94a6c47cfdb8, type: 3}
+    gridIcon: {fileID: 21300000, guid: 285ea5c72bcf0284dbbf0d81acc46eaf, type: 3}
+  - id: 4300211
+    displayName: "\u672A\u77E5\u836F\u7C89"
+    nameKey: ZKItem_4300211_Name
+    value: 1550
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5a264224c44edb444b36238814a500cb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7a5f32e873c3b1a4bb46220e194cccc5, type: 3}
+  - id: 4300212
+    displayName: "\u795B\u8680\u5C0F\u5B9D"
+    nameKey: ZKItem_Name_f777c1
+    value: 1550
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0e29a9219940f5e4fa6e219c521e1049, type: 3}
+    gridIcon: {fileID: 21300000, guid: 064f2aa5f0e3e7e42a6c0278be228644, type: 3}
+  - id: 4300221
+    displayName: "\u8F89\u5CAD\u77F3\u6676"
+    nameKey: ZKItem_4300221_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: bf1ea4cc3eb5c814db65f71ca85b601e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8388eb3b3401958439f713cf032192ef, type: 3}
+  - id: 4300222
+    displayName: "\u8BE1\u5F02\u836F\u7C89"
+    nameKey: ZKItem_4300222_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 527f3de4ac0833b49a8731e2d1a8a682, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7878d46fd11ecfb47a81a49a1d19d193, type: 3}
+  - id: 4300223
+    displayName: "\u5F31\u9178\u6DB2\u6EF4"
+    nameKey: ZKItem_4300223_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1aadc0dfc9772c04e970017320a1a03d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 027867f80e1701848840f433eaa6ac47, type: 3}
+  - id: 4300301
+    displayName: "\u57FA\u7840\u7EBF\u5377"
+    nameKey: ZKItem_4300301_Name
+    value: 500
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 71b3d1e87041df143b17a87d2057f368, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8ec44dae389f236438bd21b811b1a7fb, type: 3}
+  - id: 4300311
+    displayName: "\u6807\u51C6\u7EBF\u5377"
+    nameKey: ZKItem_Name_15ba67
+    value: 1550
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: a6d8e914617fb8743a24533c470f57a0, type: 3}
+    gridIcon: {fileID: 21300000, guid: e799c88165610c64ba0f2f43f831a863, type: 3}
+  - id: 4300312
+    displayName: "\u6807\u51C6\u7EBF\u7F06"
+    nameKey: ZKItem_Name_d46478
+    value: 1550
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1f2c37220243a764290e2c803a77ba1b, type: 3}
+    gridIcon: {fileID: 21300000, guid: b141903a047334b4b846843b8cd57105, type: 3}
+  - id: 4300321
+    displayName: "\u7279\u5316\u7EBF\u5377"
+    nameKey: ZKItem_4300321_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c83564d3482738241aa5f58cc9839a33, type: 3}
+    gridIcon: {fileID: 21300000, guid: 949dde948b8eb564caa16feddc47c5f9, type: 3}
+  - id: 4300322
+    displayName: "\u590D\u5408\u7EBF\u5377"
+    nameKey: ZKItem_4300322_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: b49a419ca7e6a0f4a88a41fbcb576a1a, type: 3}
+    gridIcon: {fileID: 21300000, guid: c1f67fdcacc96f34ea49d98e733591dc, type: 3}
+  - id: 4300323
+    displayName: "\u7279\u5316\u7EBF\u7F06"
+    nameKey: ZKItem_4300323_Name
+    value: 20000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 31353dee0e702e2448e0e29d458667ed, type: 3}
+    gridIcon: {fileID: 21300000, guid: d45de828a4ec50b418b188fee04029ca, type: 3}
+  - id: 4300401
+    displayName: "\u7A33\u6001\u70B8\u836F"
+    nameKey: ZKItem_4300401_Name
+    value: 3000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: d5584976052c243448bad36d1ebe4a59, type: 3}
+    gridIcon: {fileID: 21300000, guid: 059ac9a0a7e777245886b1a75824a43a, type: 3}
+  - id: 4300402
+    displayName: "\u7C97\u5236\u7EA4\u7EF4"
+    nameKey: ZKItem_4300402_Name
+    value: 2500
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: a8c0d561bc0829547a03887e7c5493c5, type: 3}
+    gridIcon: {fileID: 21300000, guid: 940cca1e25bc22e49912a8be58237494, type: 3}
+  - id: 4300403
+    displayName: "\u4F20\u611F\u5668\u5143\u4EF6"
+    nameKey: ZKItem_4300403_Name
+    value: 5000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8c1f2ad85104115488af30d1ea40146a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6395c86009fdce9468335b4930f067c9, type: 3}
+  - id: 4300404
+    displayName: "\u6EDA\u73E0\u8F74\u627F"
+    nameKey: ZKItem_4300404_Name
+    value: 3500
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: bb10dcb722227e4418582827f7a70a3f, type: 3}
+    gridIcon: {fileID: 21300000, guid: ab5b175fde0b23043ab930f54be52d17, type: 3}
+  - id: 4300405
+    displayName: "\u4F4E\u9891\u53D1\u5C04\u5668"
+    nameKey: ZKItem_4300405_Name
+    value: 8000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: b9c58616021e99148a71f99c52e1d812, type: 3}
+    gridIcon: {fileID: 21300000, guid: 33e6108a6587390438a262efa87f5f27, type: 3}
+  - id: 4300406
+    displayName: "\u5355\u9762\u7535\u8DEF\u677F"
+    nameKey: ZKItem_4300406_Name
+    value: 12000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c2f36c7bd73eb8349a46eb4b49db5431, type: 3}
+    gridIcon: {fileID: 21300000, guid: 55efc626d5fe1cd4aab17522ee788f1c, type: 3}
+  - id: 4300421
+    displayName: "\u9AD8\u80FD\u70B8\u836F"
+    nameKey: ZKItem_4300421_Name
+    value: 65000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4ebe5842cf314ea40805b6b8fa0d52e7, type: 3}
+    gridIcon: {fileID: 21300000, guid: 52fe726271c25144386648c389684004, type: 3}
+  - id: 4300422
+    displayName: "\u9AD8\u78B3\u7EA4\u7EF4"
+    nameKey: ZKItem_4300422_Name
+    value: 32000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1bcfa8e1ce114ee4a801a69a8add88f9, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1ecb8878fdb506b49a5b5498e5c8c51a, type: 3}
+  - id: 4300423
+    displayName: "\u4F20\u611F\u5668\u7EC4\u4EF6"
+    nameKey: ZKItem_4300423_Name
+    value: 82000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c62b2f54e82a7014fb8db7c085a80c3a, type: 3}
+    gridIcon: {fileID: 21300000, guid: f26ee0a30de9d4d43a3e1664dda1b4c5, type: 3}
+  - id: 4300424
+    displayName: "\u9AD8\u901F\u8F74\u627F"
+    nameKey: ZKItem_4300424_Name
+    value: 52000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 62c6f78f49de14544a7064ef39138d7d, type: 3}
+    gridIcon: {fileID: 21300000, guid: a131575218caea34cb2e327d05ca7bfb, type: 3}
+  - id: 4300425
+    displayName: "\u9AD8\u9891\u53D1\u5C04\u5668"
+    nameKey: ZKItem_4300425_Name
+    value: 115000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0e825e31ed1dc154f9136e1a49bce10e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5e39f96195393bb4dbf27edf6a99f03d, type: 3}
+  - id: 4300426
+    displayName: "\u591A\u5C42\u7535\u8DEF\u677F"
+    nameKey: ZKItem_4300426_Name
+    value: 158000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0b164985ac829734ebdfc488de6b1844, type: 3}
+    gridIcon: {fileID: 21300000, guid: 30052155d47044e41a55a29c42db627b, type: 3}
+  - id: 4300451
+    displayName: "\u70C8\u6027\u70B8\u836F"
+    nameKey: ZKItem_4300451_Name
+    value: 94000
+    quality: 4
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 9c4978398dc17d54584f7d30916da931, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8e89b592228ae4b46b64564780867c9d, type: 3}
+  - id: 4300452
+    displayName: "\u7EB3\u7C73\u7EA4\u7EF4"
+    nameKey: ZKItem_4300452_Name
+    value: 50000
+    quality: 4
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: a143749b228c8c34688ab42f25baafbf, type: 3}
+    gridIcon: {fileID: 21300000, guid: ea01106e3ab25ba4288c06d7a9117af9, type: 3}
+  - id: 4300453
+    displayName: "\u4F20\u611F\u5668\u5957\u4EF6"
+    nameKey: ZKItem_4300453_Name
+    value: 182000
+    quality: 4
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: ab729b2d72832cf4fabc3ff47f23bf00, type: 3}
+    gridIcon: {fileID: 21300000, guid: 72295fe2bef80a24894e6ae4d38aa8cf, type: 3}
+  - id: 4300454
+    displayName: "\u6D41\u4F53\u8F74\u627F"
+    nameKey: ZKItem_4300454_Name
+    value: 80000
+    quality: 4
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6c59e67f27bacf34da7b379b8c4012b3, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2d675e62fc3c5794b8888f67503b8e28, type: 3}
+  - id: 4300455
+    displayName: "\u5FAE\u6CE2\u53D1\u5C04\u5668"
+    nameKey: ZKItem_4300455_Name
+    value: 274000
+    quality: 4
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c98d35c1bda5cd2478002f428148d53a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2226c4c51c7ccde4fac16abd5733602e, type: 3}
+  - id: 4300456
+    displayName: "\u9AD8\u5BC6\u7535\u8DEF\u677F"
+    nameKey: ZKItem_4300456_Name
+    value: 500000
+    quality: 4
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6ccc9cde09f6043448bb6ecf67bf4688, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2bc360dd5809ff341ad85c00c80767ee, type: 3}
+  - id: 4301301
+    displayName: "\u60F0\u6027\u7ED3\u6676"
+    nameKey: ZKItem_4301301_Name
+    value: 1150
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: c6be875ce6706634a992794d506d1ee8, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4b8e703f45af65d429853a203cabe1c1, type: 3}
+  - id: 4301302
+    displayName: "\u5355\u4F53\u71C3\u6599"
+    nameKey: ZKItem_4301302_Name
+    value: 3500
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5cd3e875e582b9340bcdc6b38f06c3b0, type: 3}
+    gridIcon: {fileID: 21300000, guid: ece2b3d8f82b2c34da9027e5ec4ded89, type: 3}
+  - id: 4301303
+    displayName: "\u7535\u6C60\u5355\u5143"
+    nameKey: ZKItem_4301303_Name
+    value: 2500
+    quality: 1
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 39b59b96efe48b84bbb7580d401e897a, type: 3}
+    gridIcon: {fileID: 21300000, guid: ed208c251306bd0418e3edeec8092438, type: 3}
+  - id: 4301311
+    displayName: "\u7A33\u5B9A\u7ED3\u6676"
+    nameKey: ZKItem_4301311_Name
+    value: 3000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 15577d29dd656c445a956382b32e6d9a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4b11b4b6dba3d604d8343966289074d4, type: 3}
+  - id: 4301312
+    displayName: "\u590D\u5408\u71C3\u6599"
+    nameKey: ZKItem_4301312_Name
+    value: 12000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: e27353ab5d0b2b84ca7e8fe88e6f3e4c, type: 3}
+    gridIcon: {fileID: 21300000, guid: cbe0d6d93a30f0f4f89e1674f0199543, type: 3}
+  - id: 4301313
+    displayName: "\u7535\u6C60\u5957\u7EC4"
+    nameKey: ZKItem_4301313_Name
+    value: 9000
+    quality: 2
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5477d0fa75ce11b4f86f84773da81f12, type: 3}
+    gridIcon: {fileID: 21300000, guid: 30672f5c195917848a451ef61e96984b, type: 3}
+  - id: 4301321
+    displayName: "\u6D3B\u6027\u7ED3\u6676"
+    nameKey: ZKItem_4301321_Name
+    value: 59000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: a65c6479ea997ca4298c3c3bf656fdad, type: 3}
+    gridIcon: {fileID: 21300000, guid: 532189f7503cad048bc7d5da087d1e67, type: 3}
+  - id: 4301322
+    displayName: "\u8054\u7ED3\u71C3\u6599"
+    nameKey: ZKItem_4301322_Name
+    value: 172000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: bc92e1a820f87fb44a280b2f91af4649, type: 3}
+    gridIcon: {fileID: 21300000, guid: fa292663b5887104c9ffdd5db04d7178, type: 3}
+  - id: 4301323
+    displayName: "\u7535\u6C60\u9635\u5217"
+    nameKey: ZKItem_4301323_Name
+    value: 138000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 83f250be60e35114691692e1baaa7bc1, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7c156f6d6294e314bbc27f0bed42fb75, type: 3}
+  - id: 4311000
+    displayName: "\u5FAE\u521B\u836F\u5242"
+    nameKey: ZKItem_4311000_Name
+    value: 500
+    quality: 1
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: add1ac0e43d591a428ea353f04439d86, type: 3}
+    gridIcon: {fileID: 21300000, guid: d1c16de282aeca44cadeaf61abb8287a, type: 3}
+  - id: 4311001
+    displayName: "\u6108\u4F24\u836F\u5242"
+    nameKey: ZKItem_4311001_Name
+    value: 2500
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0afc6fc9c5327a342b2094f50a9d13ca, type: 3}
+    gridIcon: {fileID: 21300000, guid: db39d87df7e174b45b29f55724f4dbbf, type: 3}
+  - id: 4311002
+    displayName: "\u590D\u539F\u836F\u5242"
+    nameKey: ZKItem_4311002_Name
+    value: 32000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 23abcd1414ddff24ca58d9ea01c4f350, type: 3}
+    gridIcon: {fileID: 21300000, guid: 91ba87102694ac244b910bfccf6bd608, type: 3}
+  - id: 4311003
+    displayName: "\u7115\u751F\u836F\u5242"
+    nameKey: ZKItem_4311003_Name
+    value: 45000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 62df92673f97a3149b1d1b283a3c66d4, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2831955d94a389a4fb5e3eefe9b6140f, type: 3}
+  - id: 4311010
+    displayName: "\u963B\u8680\u836F\u5242"
+    nameKey: ZKItem_4311010_Name
+    value: 500
+    quality: 1
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2a841c3897893d14db9cd45ecc0ff179, type: 3}
+    gridIcon: {fileID: 21300000, guid: a11399a2e506a8c4cba39509d3dbe1c0, type: 3}
+  - id: 4311011
+    displayName: "\u6297\u8680\u836F\u5242"
+    nameKey: ZKItem_4311011_Name
+    value: 2500
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 09647d7b78eaed14382819db4f8c05e8, type: 3}
+    gridIcon: {fileID: 21300000, guid: da8c45c8059948f4faf209382be27d17, type: 3}
+  - id: 4311012
+    displayName: "\u795B\u8680\u836F\u5242"
+    nameKey: ZKItem_4311012_Name
+    value: 32000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3d83e7d32d9e7764b8fc11294adc5d93, type: 3}
+    gridIcon: {fileID: 21300000, guid: f8300059b350caf44bee8c74c1eb1eeb, type: 3}
+  - id: 4311013
+    displayName: "\u51C0\u8680\u836F\u5242"
+    nameKey: ZKItem_4311013_Name
+    value: 50000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: de437d724a5a6d548847628d0b78e791, type: 3}
+    gridIcon: {fileID: 21300000, guid: cc8550d2e6b05aa4f8e8da03b82004ea, type: 3}
+  - id: 4320271
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u5F3A\u653B-Lv.60"
+    nameKey: ZKItem_4320271_Name
+    value: 950000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6e822d5a9f5030a40829563837d99282, type: 3}
+    gridIcon: {fileID: 21300000, guid: a9921038cda51dd41b7db83077a0c626, type: 3}
+  - id: 4320272
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u51FB\u7834-Lv.60"
+    nameKey: ZKItem_4320272_Name
+    value: 1000000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 54ccb0c40e427084e95390eed11d579d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 56a9e775ca914b642b0e09374b2f14f1, type: 3}
+  - id: 4320273
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u5F02\u5E38-Lv.60"
+    nameKey: ZKItem_4320273_Name
+    value: 1050000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0afc2cb7741581a43a0e38070d11a966, type: 3}
+    gridIcon: {fileID: 21300000, guid: b992e67a99ff6094b9f236d600f0ab43, type: 3}
+  - id: 4320274
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u652F\u63F4-Lv.60"
+    nameKey: ZKItem_4320274_Name
+    value: 1100000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 53caff93324a5d9459455d46733eff17, type: 3}
+    gridIcon: {fileID: 21300000, guid: bb5e43b2c27e137408e9994ea67a2aa8, type: 3}
+  - id: 4320275
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u547D\u7834-Lv.60"
+    nameKey: ZKItem_4320275_Name
+    value: 1200000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: ba6be18805af5ae43984ecb9ce529c70, type: 3}
+    gridIcon: {fileID: 21300000, guid: 950b90de6f8abaa4bb97a0295c6aba47, type: 3}
+  - id: 4320276
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u9632\u62A4-Lv.60"
+    nameKey: ZKItem_4320276_Name
+    value: 1150000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: cf9848ed31eb59a4fbcfd6879ade310b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 345e65ff6c140e74ca3e65274cc0b677, type: 3}
+  - id: 4320277
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u5F3A\u653B\xB7\u6539-Lv.60"
+    nameKey: ZKItem_4320277_Name
+    value: 1100000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: ed22bb745cd11774c85921b052855c7d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4bcd79575fae65f449c4a9e8f86ae3e1, type: 3}
+  - id: 4320278
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u5F02\u5E38\xB7\u6539-Lv.60"
+    nameKey: ZKItem_4320278_Name
+    value: 1200000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 222624f28e95a5f448221886c48bcb9a, type: 3}
+    gridIcon: {fileID: 21300000, guid: fddf702483cbe28488323dd14cf55f43, type: 3}
+  - id: 4320279
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u652F\u63F4\xB7\u6539-Lv.60"
+    nameKey: ZKItem_4320279_Name
+    value: 1250000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8aee55298e0140346bd36c8c40649a1a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0130e6308d7ab7749bc286beea10fd1c, type: 3}
+  - id: 4320280
+    displayName: "\u4F20\u5947\u6B66\u5907\xB7\u950B\u5FA1-Lv.60"
+    nameKey: ZKItem_4320280_Name
+    value: 1250000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7c4144f6700321949bb7674ff1dd3569, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5808b95b7a2d55044909e7ee43835008, type: 3}
+  - id: 4323102
+    displayName: "\u57FA\u7840\u6B66\u5907\xB7\u901A\u7528-Lv.20"
+    nameKey: ZKItem_4323102_Name
+    value: 7500
+    quality: 1
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: b697c2154888bb64a8530dedafb3377d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 462ec57f12adadf468cdf054720db76f, type: 3}
+  - id: 4325201
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u5F3A\u653B-Lv.20"
+    nameKey: ZKItem_4325201_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0f0e1b69f54a36546993413fa7dba017, type: 3}
+    gridIcon: {fileID: 21300000, guid: 17ecdcd8766a20c40b04d55693292b7d, type: 3}
+  - id: 4325202
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u51FB\u7834-Lv.20"
+    nameKey: ZKItem_4325202_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7594021ca1d142c4cb8c21f69adaa55b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 51e8fa0d33b767c43b00053ae9a2cbe0, type: 3}
+  - id: 4325203
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u5F02\u5E38-Lv.20"
+    nameKey: ZKItem_4325203_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 27fc3c1b46bbfab4e87ed59447531880, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5acb4f56a36a5e64d82b0abaf2afbc4a, type: 3}
+  - id: 4325204
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u652F\u63F4-Lv.20"
+    nameKey: ZKItem_4325204_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7a72b8c92c14024468ee499a587edb7d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 683b5a04bc12fb540aafa71263e4bf51, type: 3}
+  - id: 4325205
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u547D\u7834-Lv.20"
+    nameKey: ZKItem_4325205_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: b0c01e70260a09144857b812bed5af52, type: 3}
+    gridIcon: {fileID: 21300000, guid: cbaeab2d359416042ac6c00879811a9e, type: 3}
+  - id: 4325206
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u9632\u62A4-Lv.20"
+    nameKey: ZKItem_4325206_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 46de751a4c3b78441811611478c45fd5, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3a02434d4a307ec438afaabab11e8b91, type: 3}
+  - id: 4325207
+    displayName: "\u8FDB\u9636\u6B66\u5907\xB7\u950B\u5FA1-Lv.20"
+    nameKey: ZKItem_4325207_Name
+    value: 17750
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8ab1efd7568fb6041b13cd109ce8b1e6, type: 3}
+    gridIcon: {fileID: 21300000, guid: 453cb3cb911b0394e9c69e311a7ef4b4, type: 3}
+  - id: 4325301
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u5F3A\u653B-Lv.30"
+    nameKey: ZKItem_4325301_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0245b8672cf493d468a106a70c585e86, type: 3}
+    gridIcon: {fileID: 21300000, guid: c332f91fc3114b947b4eb426cbe6e1ec, type: 3}
+  - id: 4325302
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u51FB\u7834-Lv.30"
+    nameKey: ZKItem_4325302_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1a508041540317a478c6ec1231a0a589, type: 3}
+    gridIcon: {fileID: 21300000, guid: ab0fcb0448983b24c887bfa3f88a5f8b, type: 3}
+  - id: 4325303
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u5F02\u5E38-Lv.30"
+    nameKey: ZKItem_4325303_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0752efa5ce794bd41b49489892a53a27, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7b1da41c24d0e9f4f8e3aa45d68a23a9, type: 3}
+  - id: 4325304
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u652F\u63F4-Lv.30"
+    nameKey: ZKItem_4325304_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 18324ff14630f8243b24a13028c3e2aa, type: 3}
+    gridIcon: {fileID: 21300000, guid: a44ec0143c1a0e04dbdf5f6a789be37f, type: 3}
+  - id: 4325305
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u547D\u7834-Lv.30"
+    nameKey: ZKItem_4325305_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5c46a9f9c9d115740b9b4c1e09ca737b, type: 3}
+    gridIcon: {fileID: 21300000, guid: ac3b4573c270e914594837b1d29bf805, type: 3}
+  - id: 4325306
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u9632\u62A4-Lv.30"
+    nameKey: ZKItem_4325306_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8ede0f9520a62604a87e9ac121971cf8, type: 3}
+    gridIcon: {fileID: 21300000, guid: e6b75fbc74e58e340b61aa63ad7ec297, type: 3}
+  - id: 4325307
+    displayName: "\u7279\u5316\u6B66\u5907\xB7\u950B\u5FA1-Lv.30"
+    nameKey: ZKItem_4325307_Name
+    value: 156000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: e6cb8bd0bd1c2fd4b8cfd2fef2c22766, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8c1b1fc58b3806346aeefe4dfd3cffaa, type: 3}
+  - id: 4325401
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F3A\u653B-Lv.40"
+    nameKey: ZKItem_4325401_Name
+    value: 140000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1858adf9fac493b4ab233c7790596fab, type: 3}
+    gridIcon: {fileID: 21300000, guid: e323e62a61925694894a3b3fe4e15948, type: 3}
+  - id: 4325402
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u51FB\u7834-Lv.40"
+    nameKey: ZKItem_4325402_Name
+    value: 145000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 928c70c95ddcba2448d2ae6e6bfceb91, type: 3}
+    gridIcon: {fileID: 21300000, guid: 36fb2ad9fc8c4294dbfdd2cc7c8ebc8c, type: 3}
+  - id: 4325403
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F02\u5E38-Lv.40"
+    nameKey: ZKItem_4325403_Name
+    value: 150000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: c655dd6008156a74188ec4a0d5bdd06a, type: 3}
+    gridIcon: {fileID: 21300000, guid: d58afff80370b6a44b03bc1fedd33e36, type: 3}
+  - id: 4325404
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u652F\u63F4-Lv.40"
+    nameKey: ZKItem_4325404_Name
+    value: 155000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7bd78dff3fe1ed24c8610758982e0529, type: 3}
+    gridIcon: {fileID: 21300000, guid: dc5f1a87f3dd62d41a5ece1ab5f0df9d, type: 3}
+  - id: 4325405
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u547D\u7834-Lv.40"
+    nameKey: ZKItem_4325405_Name
+    value: 165000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 717966fe411a693438bce6c561c2bff4, type: 3}
+    gridIcon: {fileID: 21300000, guid: 92643f9ba5b41f847a4f175573be5858, type: 3}
+  - id: 4325406
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u9632\u62A4-Lv.40"
+    nameKey: ZKItem_4325406_Name
+    value: 160000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: ef58b6f3456fd4b4680282e90e101a81, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3b4896d199070ef4cb66e2a99c0381de, type: 3}
+  - id: 4325407
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F3A\u653B\xB7\u6539-Lv.40"
+    nameKey: ZKItem_4325407_Name
+    value: 155000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 341576cbe6a0ea343b94a5cbf993ac0a, type: 3}
+    gridIcon: {fileID: 21300000, guid: bf46f1d788bffe546bdd5e9b55ee5b0c, type: 3}
+  - id: 4325408
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F02\u5E38\xB7\u6539-Lv.40"
+    nameKey: ZKItem_4325408_Name
+    value: 165000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 056066dfb7fa94e47844f52d97d89152, type: 3}
+    gridIcon: {fileID: 21300000, guid: 014dec0ccc4b1c3498a93af912659850, type: 3}
+  - id: 4325409
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u652F\u63F4\xB7\u6539-Lv.40"
+    nameKey: ZKItem_4325409_Name
+    value: 170000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: f3d8d8d226dd2bb4abe18d6dc2891a03, type: 3}
+    gridIcon: {fileID: 21300000, guid: bdc98b4d0c31af34198bc248ae196897, type: 3}
+  - id: 4325410
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u950B\u5FA1-Lv.40"
+    nameKey: ZKItem_4325410_Name
+    value: 170000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0eeafc9f9626d854ca04c4acfc92a201, type: 3}
+    gridIcon: {fileID: 21300000, guid: aa6abd92d64bc7c48b77b365862ccaca, type: 3}
+  - id: 4325501
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F3A\u653B-Lv.50"
+    nameKey: ZKItem_4325501_Name
+    value: 175000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 08f5a9260c2157249902c2bc39e57a1a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1a593c10059b59844a4062d800ab2abd, type: 3}
+  - id: 4325502
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u51FB\u7834-Lv.50"
+    nameKey: ZKItem_4325502_Name
+    value: 175000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8bf016d576ec7274b9527666e72cb1a0, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4dfdb724dc6eebe4e9a3f24fe4b71dbc, type: 3}
+  - id: 4325503
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F02\u5E38-Lv.50"
+    nameKey: ZKItem_4325503_Name
+    value: 180000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: c5525ed340239fd43a1e1294da598232, type: 3}
+    gridIcon: {fileID: 21300000, guid: 17bcec93ea5c01941aa517ea4ea9af8d, type: 3}
+  - id: 4325504
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u652F\u63F4-Lv.50"
+    nameKey: ZKItem_4325504_Name
+    value: 185000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: e8ed1eef28e8241408d5cc7938df97a5, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3a18eee3486146a4e9124106e9dad63e, type: 3}
+  - id: 4325505
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u547D\u7834-Lv.50"
+    nameKey: ZKItem_4325505_Name
+    value: 195000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: b63c4c3aa2d186842ad0405cb5f0c351, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9e5186b9a515ae24fbfcee27eafc56d3, type: 3}
+  - id: 4325506
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u9632\u62A4-Lv.50"
+    nameKey: ZKItem_4325506_Name
+    value: 190000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 26f016373dccebe49ab37d14efa93b98, type: 3}
+    gridIcon: {fileID: 21300000, guid: ffbc857da25079045bb99edeffc1b10c, type: 3}
+  - id: 4325507
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F3A\u653B\xB7\u6539-Lv.50"
+    nameKey: ZKItem_4325507_Name
+    value: 185000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 51e3d3686ccdbaa4b89ac1886eca971a, type: 3}
+    gridIcon: {fileID: 21300000, guid: d50a8483c32778d408226088c5fe426c, type: 3}
+  - id: 4325508
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u5F02\u5E38\xB7\u6539-Lv.50"
+    nameKey: ZKItem_4325508_Name
+    value: 195000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2b17be33ed3dc3b4bb7d1a13310d5b1b, type: 3}
+    gridIcon: {fileID: 21300000, guid: e107ed2365bd8254f9cf38d78b74b875, type: 3}
+  - id: 4325509
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u652F\u63F4\xB7\u6539-Lv.50"
+    nameKey: ZKItem_4325509_Name
+    value: 200000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3b21631f62daa1d428b4ef73ba4c6f10, type: 3}
+    gridIcon: {fileID: 21300000, guid: 53873177fae2ed0429c875a027f21bfa, type: 3}
+  - id: 4325510
+    displayName: "\u9AD8\u9636\u6B66\u5907\xB7\u950B\u5FA1-Lv.50"
+    nameKey: ZKItem_4325510_Name
+    value: 200000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5f5df88e90536e040892e01a37b80223, type: 3}
+    gridIcon: {fileID: 21300000, guid: 30b65299214381c40927ebda04ce2972, type: 3}
+  - id: 4331501
+    displayName: "\u57FA\u7840\u6297\u8680\u5668"
+    nameKey: ZKItem_4331501_Name
+    value: 7500
+    quality: 1
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3dc988668dee1a34a88d6513bdd400ae, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8011c705155bc574788f1bc04d674893, type: 3}
+  - id: 4331502
+    displayName: "\u8FDB\u9636\u6297\u8680\u5668"
+    nameKey: ZKItem_4331502_Name
+    value: 27500
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 28dbe1a504cbf6d43ade14a23f2c1e9f, type: 3}
+    gridIcon: {fileID: 21300000, guid: dc57d400e7bd7224682e8b8a73beacb0, type: 3}
+  - id: 4331503
+    displayName: "\u7279\u5316\u6297\u8680\u5668"
+    nameKey: ZKItem_4331503_Name
+    value: 230000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 843618802e14c8947b6e2743900afe50, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8d76bc15289892c4c9c9fde0f996657b, type: 3}
+  - id: 4331504
+    displayName: "\u9AD8\u9636\u6297\u8680\u5668"
+    nameKey: ZKItem_4331504_Name
+    value: 386000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6e83d1b8ff8722947a576bccdc0a9a80, type: 3}
+    gridIcon: {fileID: 21300000, guid: c16db278af38b3b46befe76c2b3d237d, type: 3}
+  - id: 4333511
+    displayName: "\u57FA\u7840\u5F02\u4F53\u5203\xB7\u683C\u6321"
+    nameKey: ZKItem_4333511_Name
+    value: 16800
+    quality: 1
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: fea08907d59c34447a0314cc3f9b9456, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0da786dd8e32b8340adc22d4d57b387f, type: 3}
+  - id: 4333512
+    displayName: "\u8FDB\u9636\u5F02\u4F53\u5203\xB7\u683C\u6321"
+    nameKey: ZKItem_4333512_Name
+    value: 55000
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2d3b6b229aab69e438d7620672d3c37f, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9cff62872f962634e9a09c52c114d6e2, type: 3}
+  - id: 4333513
+    displayName: "\u7279\u5316\u5F02\u4F53\u5203\xB7\u683C\u6321"
+    nameKey: ZKItem_4333513_Name
+    value: 300000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 24d53e35f57d4464a8471b5137680c90, type: 3}
+    gridIcon: {fileID: 21300000, guid: fa44a21f4f55cf44c811e98ffd7bd175, type: 3}
+  - id: 4333514
+    displayName: "\u9AD8\u9636\u5F02\u4F53\u5203\xB7\u683C\u6321"
+    nameKey: ZKItem_4333514_Name
+    value: 550000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: dcf979e64f059ef409f36e72847ca23e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1f4f966bbae5daf46937b8f8916282fa, type: 3}
+  - id: 4333522
+    displayName: "\u8FDB\u9636\u5F02\u4F53\u5203\xB7\u5F3A\u65A9"
+    nameKey: ZKItem_4333522_Name
+    value: 55000
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 07f14bbd3cd0adb49889201359f9bd57, type: 3}
+    gridIcon: {fileID: 21300000, guid: a46620b311a06494b9b8c4251248eca3, type: 3}
+  - id: 4333523
+    displayName: "\u7279\u5316\u5F02\u4F53\u5203\xB7\u5F3A\u65A9"
+    nameKey: ZKItem_4333523_Name
+    value: 300000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5dd14ef2b61728f4286e184b654fd8f5, type: 3}
+    gridIcon: {fileID: 21300000, guid: 82e485598794e914dbafc372e0316c66, type: 3}
+  - id: 4333524
+    displayName: "\u9AD8\u9636\u5F02\u4F53\u5203\xB7\u5F3A\u65A9"
+    nameKey: ZKItem_4333524_Name
+    value: 520000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 4722733388583587896, guid: 292c39e99541d0f4b813e7116e13ab56, type: 3}
+    gridIcon: {fileID: 21300000, guid: 27727a7d986621b4980081cef247cd39, type: 3}
+  - id: 4333532
+    displayName: "\u8FDB\u9636\u5F02\u4F53\u5203\xB7\u7A81\u8FDB"
+    nameKey: ZKItem_4333532_Name
+    value: 55000
+    quality: 2
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 23ba5c2e45c497f4f84bf3285e2f6f77, type: 3}
+    gridIcon: {fileID: 21300000, guid: ba674fc14c4bb434799662a66de08319, type: 3}
+  - id: 4333533
+    displayName: "\u7279\u5316\u5F02\u4F53\u5203\xB7\u7A81\u8FDB"
+    nameKey: ZKItem_4333533_Name
+    value: 300000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: ad613fe98cbe42f4eb5340cda487256b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 90584f5dbaa90b447b4f3028f97058a2, type: 3}
+  - id: 4333534
+    displayName: "\u9AD8\u9636\u5F02\u4F53\u5203\xB7\u7A81\u8FDB"
+    nameKey: ZKItem_4333534_Name
+    value: 580000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: d34a68611879e7d40b33a4452873a079, type: 3}
+    gridIcon: {fileID: 21300000, guid: 84c0b1db1bc8491428c26380575b4e70, type: 3}
+  - id: 4334206
+    displayName: "\u9AB8\u5F71\xB7\u9EC4\u91D1\u90A6\u5E03"
+    nameKey: ZKItem_4334206_Name
+    value: 32000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: f8f520964290a3d428cf3f6e655dbcfd, type: 3}
+    gridIcon: {fileID: 21300000, guid: 940a7d0c77791244db9f08a97d0a326b, type: 3}
+  - id: 4334207
+    displayName: "\u9AB8\u5F71\xB7\u730E\u8840\u6E05\u9053\u592B"
+    nameKey: ZKItem_4334207_Name
+    value: 32000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: b608e9f33ddba4f499cff07feb51195c, type: 3}
+    gridIcon: {fileID: 21300000, guid: a5f9b5c75f1957e46ad3317bf59fb487, type: 3}
+  - id: 4334208
+    displayName: "\u9AB8\u5F71\xB7\u86EE\u6A2A\u529B\u58EB"
+    nameKey: ZKItem_4334208_Name
+    value: 32000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: b6b78c93b0cb04d4484d395b7d134055, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0d5276af82ae64b45b661e429f799638, type: 3}
+  - id: 4334301
+    displayName: "\u9AB8\u5F71\xB7\u51F6\u9B41\u611A\u8005"
+    nameKey: ZKItem_4334301_Name
+    value: 55000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: f57bef0ca0b41764b851ab0a90e8698e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6404458da337bc042aecc27d816ed771, type: 3}
+  - id: 4334303
+    displayName: "\u9AB8\u5F71\xB7\u874E\u9AB8"
+    nameKey: ZKItem_4334303_Name
+    value: 50000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 92ee2004c72515940895bf2ba7d2c2f4, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9d69c58c692e8cd4dbfb2fcedd3143ae, type: 3}
+  - id: 4334304
+    displayName: "\u9AB8\u5F71\xB7\u8272\u96F7\u65AF\u4EBA"
+    nameKey: ZKItem_4334304_Name
+    value: 50000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3909c9ada687d3040b5e80c11c28ca89, type: 3}
+    gridIcon: {fileID: 21300000, guid: 10eff3286d89cc34687df049260585cb, type: 3}
+  - id: 4334305
+    displayName: "\u9AB8\u5F71\xB7\u7578\u53D8\u9AB8\u8681"
+    nameKey: ZKItem_4334305_Name
+    value: 32000
+    quality: 3
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 90ab9b43b32687341a4ed0d916cf61ba, type: 3}
+    gridIcon: {fileID: 21300000, guid: 77f6deba960444246b467f20c083e75a, type: 3}
+  - id: 4334308
+    displayName: "\u9AB8\u5F71\xB7\u7D22\u8D1D\u514B"
+    nameKey: ZKItem_4334308_Name
+    value: 50000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 394bf5ac137d1354ba39659e2402856a, type: 3}
+    gridIcon: {fileID: 21300000, guid: a24f7dca0b2a095438a835e5a8895017, type: 3}
+  - id: 4334309
+    displayName: "\u9AB8\u5F71\xB7\u8D6B\u7531\u6258"
+    nameKey: ZKItem_4334309_Name
+    value: 50000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7d940a9aa28ac964f8f8de5cad677cfd, type: 3}
+    gridIcon: {fileID: 21300000, guid: 79897645cd50e714393be0c82a589ef0, type: 3}
+  - id: 4334311
+    displayName: "\u9AB8\u5F71\xB7\u540D\u53EF\u540D"
+    nameKey: ZKItem_4334311_Name
+    value: 50000
+    quality: 4
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2ce1fc257a2137c49bee9cef024c2012, type: 3}
+    gridIcon: {fileID: 21300000, guid: 048c8b1f22a664b4788e16b285cf4fd7, type: 3}
+  - id: 4334403
+    displayName: "\u9AB8\u5F71\xB7\u711A\u663C\u4F59\u706B"
+    nameKey: ZKItem_4334403_Name
+    value: 200000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4fd587510cd12b14dbd61d39fc65180b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0c35f8d123d81ef48b585c574a3122d1, type: 3}
+  - id: 4334404
+    displayName: "\u9AB8\u5F71\xB7\u592A\u521D\u68A6\u9B47"
+    nameKey: ZKItem_4334404_Name
+    value: 200000
+    quality: 5
+    categoryId: 1
+    categoryName: "\u6218\u672F\u88C5\u5907"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 158d5f0f02b72154e945524fb7d9df57, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2f4fef0e00c74844b85386495d46edb7, type: 3}
+    gridIcon: {fileID: 21300000, guid: c7b1474459b1ff9499f31d7278a11eb6, type: 3}
+  - id: 4340102
+    displayName: "\u98CE\u8680\u516C\u8DEF\u6C7D\u8F66\u65C5\u9986\u4E8C\u5C42"
+    nameKey: ZKItem_4340102_Name
+    value: 400000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 46afb1be70d42d34995b64b61916feee, type: 3}
+    gridIcon: {fileID: 21300000, guid: 115d90ece4ceb4a41a660dc8b0876741, type: 3}
+  - id: 4340201
+    displayName: "\u65E0\u529B\u91CE\u4EBA\u9547\u829D\u90A6\u90A6\u9910\u5385"
+    nameKey: ZKItem_4340201_Name
+    value: 340000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7a1e6d82d9de3084c8a7955c245fe4ca, type: 3}
+    gridIcon: {fileID: 21300000, guid: b49ecc74decc5ad4c9cb756f8648754e, type: 3}
+  - id: 4340202
+    displayName: "\u98CE\u8680\u516C\u8DEF\u52A0\u6CB9\u7AD9"
+    nameKey: ZKItem_4340202_Name
+    value: 400000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 428a478fc3badb14399834d9d1ce1e07, type: 3}
+    gridIcon: {fileID: 21300000, guid: 163bf734303a6dd4bbf39a43f024b748, type: 3}
+  - id: 4340203
+    displayName: "\u65E0\u529B\u91CE\u4EBA\u9547\u4ED3\u50A8\u4E2D\u5FC3\u4E8C\u5C42\u677F\u623F"
+    nameKey: ZKItem_4340203_Name
+    value: 460000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: ec56ace9c9ef1cc47b035acbcb2610e9, type: 3}
+    gridIcon: {fileID: 21300000, guid: ad60ac2d86f1379479b2cf2dc2dcc245, type: 3}
+  - id: 4340204
+    displayName: "\u7EEE\u68A6\u6C99\u6EE9\u9B45\u5F71\u6C34\u65CF\u9986\u897F\u95E8"
+    nameKey: ZKItem_4340204_Name
+    value: 460000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 110365418dda7a24aa30d3178a6286c9, type: 3}
+    gridIcon: {fileID: 21300000, guid: b93f6957e142b26468dc2c36b987451a, type: 3}
+  - id: 4340206
+    displayName: "\u516D\u660F\u8857\u5F55\u50CF\u5E97\u4E00\u697C"
+    nameKey: ZKItem_4340206_Name
+    value: 280000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6f44d6d766942a94fa28292035d014db, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7653508092f2ff74ba75fa3bf0aad810, type: 3}
+  - id: 4340207
+    displayName: "\u767D\u9E3D\u4E8C\u671F\u5DE5\u7A0B\u9876\u5C42"
+    nameKey: ZKItem_4340207_Name
+    value: 280000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: cc9411aa9ce720d4091ba25d9290b332, type: 3}
+    gridIcon: {fileID: 21300000, guid: db08dad6ecb20684994174d83c930dac, type: 3}
+  - id: 4340208
+    displayName: "\u5149\u6620\u4E2D\u5FC3\u4E8C\u5C42\u4F1A\u5BA2\u5BA4"
+    nameKey: ZKItem_4340208_Name
+    value: 340000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 9fb61d2592cab6d429ea2ac0ae7a03e2, type: 3}
+    gridIcon: {fileID: 21300000, guid: c170743962b84b142bf33fe74ff3b4ec, type: 3}
+  - id: 4340209
+    displayName: "\u5149\u6620\u4E2D\u5FC3\u4E00\u5C42\u4F11\u606F\u5BA4"
+    nameKey: ZKItem_4340209_Name
+    value: 500000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: a5edc742e0869cb42ab3efbc614aaa8e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 85836c9e86462044cad475e710a42683, type: 3}
+  - id: 4340301
+    displayName: "\u5DF4\u54C8\u59C6\u7279\u4ED3\u5E93\u4E8C\u5C42"
+    nameKey: ZKItem_4340301_Name
+    value: 1150000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 49a6cd185df03c5448e99ee6e233d879, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9e6d3ae1d2090c4408a3526dc0894550, type: 3}
+  - id: 4340302
+    displayName: "\u5149\u6620\u4E2D\u5FC3\u9876\u5C42\u4F1A\u8BAE\u5BA4"
+    nameKey: ZKItem_4340302_Name
+    value: 1150000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 9d5ec2da620d66f46beeb249100f7a32, type: 3}
+    gridIcon: {fileID: 21300000, guid: 294a81e8106c76a4aae6ce0ad0d7fdfa, type: 3}
+  - id: 4360001
+    displayName: "\u8D6D\u77F3\u7ED3\u6676"
+    nameKey: ZKItem_4360001_Name
+    value: 340000
+    quality: 3
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1823615f64a0467419baf2cdfc104eea, type: 3}
+    gridIcon: {fileID: 21300000, guid: 167cd8205fd487f4d85fd1129d60da89, type: 3}
+  - id: 4360002
+    displayName: "\u7A33\u538B\u5206\u6D41\u5668"
+    nameKey: ZKItem_4360002_Name
+    value: 1090000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: c44b3790daa7cd84f80c46c18a9ec6db, type: 3}
+    gridIcon: {fileID: 21300000, guid: d3a992924056f8f4db321bfa6ea1ceb1, type: 3}
+  - id: 4360004
+    displayName: "\u7535\u8DEF\u6838\u5FC3"
+    nameKey: ZKItem_4360004_Name
+    value: 470000
+    quality: 3
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 36dd81be34745714ab053931f2f9cb15, type: 3}
+    gridIcon: {fileID: 21300000, guid: ca41ba810ba892044acfbbfc8dd635e7, type: 3}
+  - id: 4360006
+    displayName: "\u4FE1\u53F7\u63A2\u6D4B\u5668"
+    nameKey: ZKItem_4360006_Name
+    value: 1300000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: d583cb0c9a32f0a4cb7958e30e12531f, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7ca133e2671238046b5edd55a44c805f, type: 3}
+  - id: 4360007
+    displayName: "\u754C\u9650\u6D4B\u91CF\u4EEA"
+    nameKey: ZKItem_4360007_Name
+    value: 1750000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 5e9c6330963f50644ab407e6df637dcb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8cd7aa1148344aa4eb430bb3be40e86c, type: 3}
+  - id: 4360008
+    displayName: "\u673A\u5BC6\u8D44\u6599"
+    nameKey: ZKItem_4360008_Name
+    value: 1200000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: ddf0bf8160872024383dae37c7e7e498, type: 3}
+    gridIcon: {fileID: 21300000, guid: 59499d39f5dd09143bfb1131317e597b, type: 3}
+  - id: 4360009
+    displayName: "\u6218\u672F\u7535\u8111"
+    nameKey: ZKItem_4360009_Name
+    value: 1300000
+    quality: 4
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1489afe11d184fc458a839e632819000, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1c89e70d10e6c6f4cb308f6742a87542, type: 3}
+  - id: 4360011
+    displayName: "\u300A\u661F\u5FBD\u9A91\u58EB\u5178\u85CF\u7248\u300B"
+    nameKey: ZKItem_4360011_Name
+    value: 1400000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 43
+    gridSize: {x: 3, y: 4}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 9a121eb700199a84aabb3b86cceb0f02, type: 3}
+    gridIcon: {fileID: 21300000, guid: e712d351a333073478d0c9d6397ed298, type: 3}
+  - id: 4360013
+    displayName: "\u300A\u82E6\u60C5\u6162\u6B4C\u300B"
+    nameKey: ZKItem_4360013_Name
+    value: 1400000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3a699426615e183468a90b88559ccd35, type: 3}
+    gridIcon: {fileID: 21300000, guid: 877236d3a193fee43bf90112a234895e, type: 3}
+  - id: 4360015
+    displayName: "\u8C03\u9891\u7535\u89C6"
+    nameKey: ZKItem_4360015_Name
+    value: 1800000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 43
+    gridSize: {x: 3, y: 4}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 32b98d7dcfcdf044586fa67f98d637c0, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9f7e533620cea474c8af359037887dec, type: 3}
+  - id: 4360022
+    displayName: "\u767D\u83DC\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360022_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 91c619fa1d100f74fbe762902c5270c3, type: 3}
+    gridIcon: {fileID: 21300000, guid: c14be7e789f15294a95ba22de262ff8a, type: 3}
+  - id: 4360023
+    displayName: "\u8304\u5B50\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360023_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8daf1e63b18688e479a22c99464992fe, type: 3}
+    gridIcon: {fileID: 21300000, guid: 732261b7d569f92488365bc70a7b98cc, type: 3}
+  - id: 4360024
+    displayName: "\u841D\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360024_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 33
+    gridSize: {x: 3, y: 3}
+    occupiedCells: 9
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: feae1cb690fa18546a465f567464bf58, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5a45c39a96482864fac92b01409489aa, type: 3}
+  - id: 4360025
+    displayName: "\u83E0\u841D\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360025_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 9c1275fbac3705e4ebb49e4596997007, type: 3}
+    gridIcon: {fileID: 21300000, guid: eb44fb43ad9f66544bffd12393fd882e, type: 3}
+  - id: 4360026
+    displayName: "\u6930\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360026_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: eff35aae47afbec4fb5e79e0a6bbd40a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4e881d072144abb4aa62fe0b01050e47, type: 3}
+  - id: 4360027
+    displayName: "\u897F\u74DC\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360027_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 14d7c932980d600488c31f0c49fce7a5, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1b8303c3912f8f24eac76f5942a91f78, type: 3}
+  - id: 4360028
+    displayName: "\u897F\u84DD\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360028_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 43
+    gridSize: {x: 3, y: 4}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1115485ca164afe489a64177f6214da7, type: 3}
+    gridIcon: {fileID: 21300000, guid: 19882de29e763d0418391743660ebb97, type: 3}
+  - id: 4360029
+    displayName: "\u756A\u8304\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360029_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7561a648f65f7054b99a5967be277d5f, type: 3}
+    gridIcon: {fileID: 21300000, guid: eca9368ce6881a44faa9808383a9ee34, type: 3}
+  - id: 4360030
+    displayName: "\u7389\u7C73\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360030_Name
+    value: 980000
+    quality: 4
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 24beac86f486d8b4f954d44c7c71a5ae, type: 3}
+    gridIcon: {fileID: 21300000, guid: e805630579a745940ba01d41c01af6ac, type: 3}
+  - id: 4360031
+    displayName: "\u71C3\u6CB9\u6C7D\u6C34\u6446\u4EF6"
+    nameKey: ZKItem_4360031_Name
+    value: 1300000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: e99625336ddf20f468b6a4edd811cace, type: 3}
+    gridIcon: {fileID: 21300000, guid: 64d6fb2496097f74997a7dc81aa81280, type: 3}
+  - id: 4360032
+    displayName: "\u8106\u76AE\u714E\u997A\u6446\u4EF6"
+    nameKey: ZKItem_4360032_Name
+    value: 1300000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: a5e2c4edce4fb76409f77f6fa2c33f77, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7fcbb6b0b7e2fb6438b441c6d8cdd092, type: 3}
+  - id: 4360033
+    displayName: "\u5976\u6CB9\u5E03\u4E01\u6446\u4EF6"
+    nameKey: ZKItem_4360033_Name
+    value: 1300000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: c39e8fd09c9290f4a956aad42e888d58, type: 3}
+    gridIcon: {fileID: 21300000, guid: 274d626cca895434fa6856013c729984, type: 3}
+  - id: 4360034
+    displayName: "\u55EF\u5462\u949F\uFF08\u5348\u591C\u9ED1\uFF09"
+    nameKey: ZKItem_4360034_Name
+    value: 1500000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2807fd7b4584f0a4791eb40c0e1b23bd, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3080d720153419b4baa252a9422f2b44, type: 3}
+  - id: 4360035
+    displayName: "\u55EF\u5462\u949F\uFF08\u767D\u663C\u6A59\uFF09"
+    nameKey: ZKItem_4360035_Name
+    value: 1500000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 9ea07d5bfba3e8647a0b438d4ceb0da7, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0bf30e69c807db5448fbe2ee4ff4c768, type: 3}
+  - id: 4360036
+    displayName: "\u90A6\u54E5\u5927\uFF08\u6A80\u6728\u9ED1\uFF09"
+    nameKey: ZKItem_4360036_Name
+    value: 1500000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: bc69b817a9e28c549a79352e247d98eb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 16e8b11b0c8d10e4888d7ac2b0c64a04, type: 3}
+  - id: 4360037
+    displayName: "\u90A6\u54E5\u5927\uFF08\u8C61\u7259\u767D\uFF09"
+    nameKey: ZKItem_4360037_Name
+    value: 1500000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: b62791f82fc518b4bbf8f3da8ff60ce0, type: 3}
+    gridIcon: {fileID: 21300000, guid: 060b3aba29562d7468eab5f204be79ee, type: 3}
+  - id: 4360038
+    displayName: "\u730E\u72AC\u7360\u7259"
+    nameKey: ZKItem_4360038_Name
+    value: 98000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8059b2add39b3334091b85cf55a53d1e, type: 3}
+    gridIcon: {fileID: 21300000, guid: a733a784ecbb3d2429f87dff7749dd1f, type: 3}
+  - id: 4360039
+    displayName: "\u9AB8\u5F71\u5361\u724C\xB7\u63D0\u5C14\u950B"
+    nameKey: ZKItem_4360039_Name
+    value: 410000
+    quality: 3
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 34411f1a55319fc4fa280bc1fbffae06, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7adf1c496ea5da349aef86985d9fab9e, type: 3}
+  - id: 4360040
+    displayName: "\u795E\u79D8\u6D77\u87BA"
+    nameKey: ZKItem_4360040_Name
+    value: 600000
+    quality: 3
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: b4f89b79528d33240b469e364c2d9e56, type: 3}
+    gridIcon: {fileID: 21300000, guid: 52c67cad67bf3404bbc224b385e0ccb3, type: 3}
+  - id: 4360043
+    displayName: "\u55EF\u5462\u949F\uFF08\u971C\u6653\u767D\uFF09"
+    nameKey: ZKItem_4360043_Name
+    value: 1500000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 34
+    gridSize: {x: 4, y: 3}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6dd0150542305fc4a8b78c9ce4d539dd, type: 3}
+    gridIcon: {fileID: 21300000, guid: b30a61614cb8adc43bd34b9df4e20e1c, type: 3}
+  - id: 4360044
+    displayName: "\u90A6\u54E5\u5927\uFF08\u7425\u73C0\u6A59\uFF09"
+    nameKey: ZKItem_4360044_Name
+    value: 1500000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 87e4144d03b92354f8ffdf937065ed8e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4321735f400e2db499bd3fd0a7601a58, type: 3}
+  - id: 4360045
+    displayName: "\u95ED\u8DEF\u7535\u89C6"
+    nameKey: ZKItem_4360045_Name
+    value: 1800000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 34
+    gridSize: {x: 4, y: 3}
+    occupiedCells: 12
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0fe06dac4710a4245b977e4fde4507cc, type: 3}
+    gridIcon: {fileID: 21300000, guid: 482b6e18924a23f449b52c756080a90a, type: 3}
+  - id: 4360046
+    displayName: "\u8D6D\u77F3\u788E\u7247"
+    nameKey: ZKItem_4360046_Name
+    value: 340000
+    quality: 3
+    categoryId: 2
+    categoryName: "\u5DE5\u4E1A\u7269\u8D44"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 8794ad1f976732f43bb15d59bdd97571, type: 3}
+    originalIcon: {fileID: 21300000, guid: ab5d0c874fc1fca459635822d23daef9, type: 3}
+    gridIcon: {fileID: 21300000, guid: fdf36b2497c3d0d42a9a790196efa6de, type: 3}
+  - id: 4360057
+    displayName: "\u7EA2\u70E7\u725B\u8089\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360057_Name
+    value: 1550000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: cb24d894c6261de4dba1a17567846a5e, type: 3}
+    gridIcon: {fileID: 21300000, guid: e30f60e426e54d94e83b61460a66277a, type: 3}
+  - id: 4360058
+    displayName: "\u9C9C\u867E\u9C7C\u677F\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360058_Name
+    value: 1050000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2087c9d57aa195743afe218d9b77f0ce, type: 3}
+    gridIcon: {fileID: 21300000, guid: a9d901c9c6a57c64486092b329ff6913, type: 3}
+  - id: 4360059
+    displayName: "\u9999\u83C7\u7096\u9E21\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360059_Name
+    value: 1300000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: dffc29f48334061479ade15df7717a6f, type: 3}
+    gridIcon: {fileID: 21300000, guid: f3347bf98bd8508428b3d8a16c4bfd72, type: 3}
+  - id: 4360060
+    displayName: "\u9178\u83DC\u5E03\u6446\u4EF6"
+    nameKey: ZKItem_4360060_Name
+    value: 1050000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2a90dc9dac0cf774b94a5d25f19aa8d4, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1f5dd4e59e322544fa258b29bf133f04, type: 3}
+  - id: 4360061
+    displayName: "\u7956\u6BCD\u7EFF"
+    nameKey: ZKItem_4360061_Name
+    value: 1100000
+    quality: 5
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 735f6e175a3b7bb4ea943eba4ea4b9ea, type: 3}
+    gridIcon: {fileID: 21300000, guid: ad2be9fde673ec949955fdd3f64a2511, type: 3}
+  - id: 4360062
+    displayName: "\u9EC4\u7389"
+    nameKey: ZKItem_4360062_Name
+    value: 1100000
+    quality: 5
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 37d2f783e69b53a4d9d454da2a56499f, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3150a5ec209754b4f813283a1751b84a, type: 3}
+  - id: 4360063
+    displayName: "\u7EA2\u5B9D\u77F3"
+    nameKey: ZKItem_4360063_Name
+    value: 1500000
+    quality: 5
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: a8628d0460d3cb64593ec6e94b308397, type: 3}
+    gridIcon: {fileID: 21300000, guid: c21388a70a268b841970094ad235d311, type: 3}
+  - id: 4360064
+    displayName: "\u6D77\u84DD\u5B9D\u77F3"
+    nameKey: ZKItem_4360064_Name
+    value: 1500000
+    quality: 5
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4b027f3fdc03f50479a6c0b4c17d72ab, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9a7855899a021da4580a8c012693e597, type: 3}
+  - id: 4360065
+    displayName: "\u5C01\u5B58\u8D44\u6599\xB7\u5E15\u5E15\u6208"
+    nameKey: ZKItem_4360065_Name
+    value: 4000000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 32
+    gridSize: {x: 2, y: 3}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 406f16f36e3415448b0f4548092991bd, type: 3}
+    gridIcon: {fileID: 21300000, guid: a4364150b9886e944bcaef4bdcb03758, type: 3}
+  - id: 4360066
+    displayName: "\u5C01\u5B58\u8D44\u6599\xB7\u9ED1\u6C34\u57FA\u5730"
+    nameKey: ZKItem_4360066_Name
+    value: 4000000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3b26105ee8c88ff44b89a1d81e70cfc1, type: 3}
+    gridIcon: {fileID: 21300000, guid: 918442272db76794686814c93118f565, type: 3}
+  - id: 4360067
+    displayName: "\u5C01\u5B58\u8D44\u6599\xB7\u4EE5\u9AB8\u673A\u68B0"
+    nameKey: ZKItem_4360067_Name
+    value: 4000000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 23
+    gridSize: {x: 3, y: 2}
+    occupiedCells: 6
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: c6407520987a18546af70df19d861838, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0312bb01e81d8ab43910c08d1e2b217b, type: 3}
+  - id: 4360068
+    displayName: "\u5C01\u5B58\u8D44\u6599\xB7\u7EDD\u5BC6"
+    nameKey: ZKItem_4360068_Name
+    value: 4000000
+    quality: 5
+    categoryId: 4
+    categoryName: "\u97F3\u50CF\u6587\u4EF6"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: d66f51b04becce74cb7665cfeedfb1d1, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4bccf3be3b03fe94ca342446c923c380, type: 3}
+    gridIcon: {fileID: 21300000, guid: 84e51635c81da574d91cfeab96454b7b, type: 3}
+  - id: 4360121
+    displayName: "\u6446\u4EF6\xB7\u6076\u9B54\u5E03"
+    nameKey: ZKItem_4360121_Name
+    value: 1550000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: f3d8f5e40dae69c429afd5fe5bb64e8c, type: 3}
+    gridIcon: {fileID: 21300000, guid: a9b88e5b53c75484f8f4bb3fbe8b6d6e, type: 3}
+  - id: 4360122
+    displayName: "\u6446\u4EF6\xB7\u5929\u4F7F\u5E03"
+    nameKey: ZKItem_4360122_Name
+    value: 1050000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4dd6de70a68ef304987997b96ac89c74, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9716494de3b70c1478024cf703e04d6b, type: 3}
+  - id: 4360123
+    displayName: "\u6446\u4EF6\xB7\u80C6\u5C0F\u5E03"
+    nameKey: ZKItem_4360123_Name
+    value: 1550000
+    quality: 5
+    categoryId: 5
+    categoryName: "\u6536\u85CF\u7EAA\u5FF5"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 760af70144025c64495bc3010b2066c8, type: 3}
+    originalIcon: {fileID: 21300000, guid: d20afb630ab199840bad59b0d87d5479, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3ce5f7d996a87ee4c843403c6103557d, type: 3}
+  - id: 412011103
+    displayName: "\u7FE0\u5F71\u6731\u200B\u7EFE"
+    nameKey: Accessoriy_412011103
+    value: 2200
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2278fc55ee0c3954d87e1c64068342ec, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0c0462551a9de4e45af5fa599bef7e6e, type: 3}
+  - id: 412011104
+    displayName: "\u8C1B\u542C\u7EEF\u82B1"
+    nameKey: Accessoriy_412011104
+    value: 85000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 80b16564e4d057f449b8d9d06d19c90a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3eca9382cc6309948aa246afae83040b, type: 3}
+  - id: 412011106
+    displayName: "\u60A0\u7136\u590F\u65E5"
+    nameKey: Accessoriy_412011106
+    value: 85000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 32fe159b7e4856640b185abca3932eda, type: 3}
+    gridIcon: {fileID: 21300000, guid: 79d11ea784ed3fe4db2d949c9f38e212, type: 3}
+  - id: 412011107
+    displayName: "\u7FE0\u9B44\u6F29\u661F\u200B"
+    nameKey: Accessoriy_412011107
+    value: 2200
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 16fae7287cecb8d41b63efbb789ba483, type: 3}
+    gridIcon: {fileID: 21300000, guid: bdc63be3bd07cf844aefd2fcc598254f, type: 3}
+  - id: 412011109
+    displayName: "\u67E0\u706B\u6EAF\u6D41\u200B"
+    nameKey: Accessoriy_412011109
+    value: 600
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: cce92a74269a3ef42aca3beae60a8e24, type: 3}
+    gridIcon: {fileID: 21300000, guid: 76a808c5a56a1c4419ab189c1279fe8c, type: 3}
+  - id: 412011110
+    displayName: "\u7EFF\u7130\u75BE\u9501"
+    nameKey: Accessoriy_412011110
+    value: 500
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 67d63754f7dcbca45a8e38aee1b99d19, type: 3}
+    gridIcon: {fileID: 21300000, guid: c42055378cd026f44b0151276dd885ec, type: 3}
+  - id: 412011111
+    displayName: "\u536B\u975E\u9753\u5F71"
+    nameKey: Accessoriy_412011111
+    value: 1650
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 96fcbfa3d6d45ed49b8c72da3bd7b4fb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 64c1f24b66947df438cbb0fae0bafa83, type: 3}
+  - id: 412011112
+    displayName: "\u7384\u732B\u591C\u72E9"
+    nameKey: Accessoriy_412011112
+    value: 1950
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: f9e80221e27755048a27020b595b4831, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3b5aefc4c4ca4c847941ac8144815f16, type: 3}
+  - id: 412011113
+    displayName: "\u6C89\u6D6A\u51FB\u7A7A"
+    nameKey: Accessoriy_412011113
+    value: 600
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 04fa6b8b0e17a174fbb92e4f6913d4fe, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1f478b71b67517d48bc0401066c276f4, type: 3}
+  - id: 412011114
+    displayName: "\u9E64\u5370\u5C71\u6CB3\u200B"
+    nameKey: Accessoriy_412011114
+    value: 33000
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 97e3773a553db4d4083a4f82cd8c05ae, type: 3}
+    gridIcon: {fileID: 21300000, guid: be419cc25e74b4545a1af6b23fa9670b, type: 3}
+  - id: 412011115
+    displayName: "\u91D1\u7FBD\u8046\u98CE"
+    nameKey: Accessoriy_412011115
+    value: 135000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 768891ad6ab0c214bb2677dac2788168, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6d60a9ea2f7419e46b0cb500dcd5f9f8, type: 3}
+  - id: 412011116
+    displayName: "\u5F52\u822A\u971C\u8235"
+    nameKey: Accessoriy_412011116
+    value: 2250
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 57999ddcec637384c8b8f47f0e6082a7, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4016a0049ae7a8c4eb1a513479cda653, type: 3}
+  - id: 412011117
+    displayName: "\u9633\u8F89\u9547\u715E\u7B26\u73EE"
+    nameKey: Accessoriy_412011117
+    value: 33000
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: db10e5a6998377448b2a89c2d58ae5e4, type: 3}
+    gridIcon: {fileID: 21300000, guid: 23bc355f96768b144a8d66973887bec5, type: 3}
+  - id: 412011118
+    displayName: "\u58A8\u66DC\u7EEF\u7131\u200B"
+    nameKey: Accessoriy_412011118
+    value: 1950
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 96877874821f921488fbea39ab4a10eb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 340ca9c4eac62c447ac607fe2fca3ab6, type: 3}
+  - id: 412011119
+    displayName: "\u6C6A\u60F3\u5929\u4F7F"
+    nameKey: Accessoriy_412011119
+    value: 25000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: c52f5987052a86546b8f604f8b0e9fef, type: 3}
+    gridIcon: {fileID: 21300000, guid: d96f3edbe4f9fe147911e86627899f21, type: 3}
+  - id: 412011120
+    displayName: "\u96EA\u6620\u4E39\u5BB8"
+    nameKey: Accessoriy_412011120
+    value: 120000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6ec0b4c8b1344aa458bc52787af80a02, type: 3}
+    gridIcon: {fileID: 21300000, guid: 088bcde40166e6a4b8dd9ec99f2e1e78, type: 3}
+  - id: 412011122
+    displayName: "\u8D64\u7130\u5B81\u5149"
+    nameKey: Accessoriy_412011122
+    value: 135000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6c7d71b78508bad4194fff502d9d39ae, type: 3}
+    gridIcon: {fileID: 21300000, guid: 850fe5d87f5ef8a4b8a74811ea922415, type: 3}
+  - id: 412011123
+    displayName: "\u9E33\u9E2F\u5C0F\u9505"
+    nameKey: Accessoriy_412011123
+    value: 27500
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: c51d0578412ecb34da361e7d7139e133, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8a438330cdd636d458b8b6093b469bdb, type: 3}
+  - id: 412011124
+    displayName: "\u83C7\u83C7\u6709\u8D22"
+    nameKey: Accessoriy_412011124
+    value: 1350
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 668263b05ae679747b62befbeb439541, type: 3}
+    gridIcon: {fileID: 21300000, guid: 33533d488d144f54bb0f86b0b1ac8f70, type: 3}
+  - id: 412011125
+    displayName: "\u7CBE\u7784\u7EC6\u7B97"
+    nameKey: Accessoriy_412011125
+    value: 1650
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: af129273e7fc3514e89f3a4330f0b83e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5c849bbbce1bd144ba238a67a7594856, type: 3}
+  - id: 412011126
+    displayName: "\u767E\u8D22\u7686\u6765"
+    nameKey: Accessoriy_412011126
+    value: 160000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 48d7e3ee21cf9f84ca305311311cd22e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 6598df008bd795c42978a157b707a4a1, type: 3}
+  - id: 412011127
+    displayName: "\u5348\u5FB7\u9A6C\u5440"
+    nameKey: Accessoriy_412011127
+    value: 25000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 39ebc61aa28f0ad41a72283856a18602, type: 3}
+    gridIcon: {fileID: 21300000, guid: a631567e433851e45b9a57b36b92a2de, type: 3}
+  - id: 412011128
+    displayName: "\u68A6\u60F3\u5BB6\u7684\u5FBD\u8BB0"
+    nameKey: Accessoriy_412011128
+    value: 2650
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 08c364ceebc8c69469c0e2a280dcf32e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0aae481de4b146e4b9bd8c111139d8e4, type: 3}
+  - id: 412011129
+    displayName: "\u5929\u4F7F\u4E4B\u97F3"
+    nameKey: Accessoriy_412011129
+    value: 180000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 037ff9680fa8a1141a0ae60cc896acb0, type: 3}
+    gridIcon: {fileID: 21300000, guid: 4fc9838af1b28e847a484ab8f3670a35, type: 3}
+  - id: 412011131
+    displayName: "\u5FC3\u8DF3\u8282\u62CD"
+    nameKey: Accessoriy_412011131
+    value: 700
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: cca8ac93b63c10e469600e6809afabc9, type: 3}
+    gridIcon: {fileID: 21300000, guid: 41bbefd12635c144e9eb7c29ff36a8a1, type: 3}
+  - id: 412011181
+    displayName: "\u5F15\u9E64\u200B\u5F52\u5FC3"
+    nameKey: Accessoriy_412011181
+    value: 1750
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7a618bc186ea83948b96a13c5fb9fa41, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8d3d52ce2d081d84fbb57da7881e6f86, type: 3}
+  - id: 412011303
+    displayName: "\u5965\u857E\u8389\u4E9A\u4E4B\u8BC1"
+    nameKey: Accessoriy_412011303
+    value: 2650
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 085baf3127f15514ca2033d16f6c9abd, type: 3}
+    gridIcon: {fileID: 21300000, guid: cf26353674fdc5d43bebe51f05ed352f, type: 3}
+  - id: 412011304
+    displayName: "\u6175\u61D2\u5B9A\u7406"
+    nameKey: Accessoriy_412011304
+    value: 400
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: c7ffec17f4c57bf43b2c6105c9a8ae87, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9b89d120f0ebf784588a54bb265a2ae2, type: 3}
+  - id: 412011306
+    displayName: "\u90A6\u90A6\u5E03\u5E2E\u5E2E"
+    nameKey: Accessoriy_412011306
+    value: 850000
+    quality: 5
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: b194094b917f41146b98e71de236c766, type: 3}
+    gridIcon: {fileID: 21300000, guid: 30bc995bbe30e794dbcf90db2ff5c55a, type: 3}
+  - id: 412011307
+    displayName: "\u8FDC\u89C6\u4E3B\u4E49"
+    nameKey: Accessoriy_412011307
+    value: 1350
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 407c2c5ca229bd545ab9fb446b784629, type: 3}
+    gridIcon: {fileID: 21300000, guid: de6787974724e474ca5c702bd766aed4, type: 3}
+  - id: 412011308
+    displayName: "\u80E1\u5B50\u5148\u751F"
+    nameKey: Accessoriy_412011308
+    value: 135000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: e5fd2f25b5fa51644aac3f789e07ce1e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 83e99aecf29aaee409ab13534dd36904, type: 3}
+  - id: 412011309
+    displayName: "\u4F18\u96C5\u60EF\u6027"
+    nameKey: Accessoriy_412011309
+    value: 105000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 0e77d7eb665a65640b1ed1a2387d2f47, type: 3}
+    gridIcon: {fileID: 21300000, guid: a6c11e5fde1bdf0448bdc67aa948720d, type: 3}
+  - id: 412011310
+    displayName: "\u80D6\u8FBE\u7235\u58EB"
+    nameKey: Accessoriy_412011310
+    value: 500
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 506e832da2c00a846a589d4e39e58e12, type: 3}
+    gridIcon: {fileID: 21300000, guid: d3ada1e8081f86a44b0340f9aa833226, type: 3}
+  - id: 412011312
+    displayName: "\u5348\u540E\u4E09\u70B9"
+    nameKey: Accessoriy_412011312
+    value: 39000
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 21083043cfae6e54fa2d123f5dfd668a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8cbddad919d36684ea4ce416cc1deb9e, type: 3}
+  - id: 412011318
+    displayName: "\u55B5\u545C\u793C\u5E3D"
+    nameKey: Accessoriy_412011318
+    value: 85000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8dd45c6e07255024fa06c9a882601181, type: 3}
+    gridIcon: {fileID: 21300000, guid: 60b44b206fb16074c8b934dc96f0962d, type: 3}
+  - id: 412011319
+    displayName: "\u94F6\u6708\u4E4B\u9970"
+    nameKey: Accessoriy_412011319
+    value: 110000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 46909be31f084ed458f104ac6424bd91, type: 3}
+    gridIcon: {fileID: 21300000, guid: e489c1cc7880fb940acf8724e8f315cc, type: 3}
+  - id: 412011327
+    displayName: "\u5357\u74DC\u6770\u514B"
+    nameKey: Accessoriy_412011327
+    value: 160000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 72ad443a05e294142b4964a9854fad96, type: 3}
+    gridIcon: {fileID: 21300000, guid: adad16b166915744b9f8a07eeb3b1009, type: 3}
+  - id: 412011328
+    displayName: "\u300C\u72D7\u5934\u4FDD\u547D\u300D"
+    nameKey: Accessoriy_412011328
+    value: 1150000
+    quality: 5
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: ebeb604f0e970124387b3da3ec16831e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 69d145f163b4ece4896b235a3ed5e444, type: 3}
+  - id: 412011346
+    displayName: "\u653E\u9A6C\u8FC7\u6765"
+    nameKey: Accessoriy_412011346
+    value: 29000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 93b35f08d9065fb46856f8ce4b25ad70, type: 3}
+    gridIcon: {fileID: 21300000, guid: 282159e0c50a3554c83ffc0df8ff7656, type: 3}
+  - id: 412021101
+    displayName: "\u7CEF\u56E2\u6816\u7FBD"
+    nameKey: Accessoriy_412021101
+    value: 105000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 7e0c14eb2900dea4897e425dcd072aad, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5c1f04524435b564fb98c7951587059d, type: 3}
+  - id: 412021102
+    displayName: "\u4E39\u7802\u8854\u7FCE"
+    nameKey: Accessoriy_412021102
+    value: 700
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 696fa32708d772745a2c346dee09131e, type: 3}
+    gridIcon: {fileID: 21300000, guid: ceb56bcd2d3265144a21247b3c26a02c, type: 3}
+  - id: 412021103
+    displayName: "\u7FE0\u748E\u8046\u98CE"
+    nameKey: Accessoriy_412021103
+    value: 180000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 37a0991bbe3064a4d8b098b8d9a4e075, type: 3}
+    gridIcon: {fileID: 21300000, guid: e60186afe47d9a6409d92ecc1a8e21be, type: 3}
+  - id: 412021104
+    displayName: "\u9752\u534E\u8046\u9732"
+    nameKey: Accessoriy_412021104
+    value: 20500
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 1b90cc95c14cd7647b7e6bd187ba8034, type: 3}
+    gridIcon: {fileID: 21300000, guid: 23e8a7d6253b32f42a6a5c2d8f48fac4, type: 3}
+  - id: 412021105
+    displayName: "\u6D6E\u5149\u5DE7\u955C"
+    nameKey: Accessoriy_412021105
+    value: 300
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: c8e608c5ab9e53f4397594dabd502b25, type: 3}
+    gridIcon: {fileID: 21300000, guid: a9c713faa8c5338449c74c940730ef1c, type: 3}
+  - id: 412021106
+    displayName: "\u78A7\u6CE2\u6F2B\u821E\u200B"
+    nameKey: Accessoriy_412021106
+    value: 29000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2431e626e00524646b884d80942229eb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 882794d6cafa4b544a9a7523fd9ae6d4, type: 3}
+  - id: 412021107
+    displayName: "\u8F7B\u6D6A\u8854\u73E0"
+    nameKey: Accessoriy_412021107
+    value: 160000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2997b6405cde4b445b5cf40334947d20, type: 3}
+    gridIcon: {fileID: 21300000, guid: 0d66aae4f505ae94eb4b443c0d5e6ade, type: 3}
+  - id: 412021109
+    displayName: "\u9752\u67D1\u8DC3\u52A8"
+    nameKey: Accessoriy_412021109
+    value: 600
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: ce0425014b2f15247acff12b7f4557bb, type: 3}
+    gridIcon: {fileID: 21300000, guid: 792b247169fbbd94dab102fb6276bb55, type: 3}
+  - id: 412021110
+    displayName: "\u501F\u65E5\u6620\u82B1\u200B"
+    nameKey: Accessoriy_412021110
+    value: 700
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 370f6693cc770ac4f9137f83c83f7550, type: 3}
+    gridIcon: {fileID: 21300000, guid: a65c2934617f5974799e8c7fb1f61125, type: 3}
+  - id: 412021111
+    displayName: "\u9753\u7206\u955C\u200B"
+    nameKey: Accessoriy_412021111
+    value: 25000
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6103be9364f7777439bec885370b5d70, type: 3}
+    gridIcon: {fileID: 21300000, guid: 983eb0ae2d63af6469383c6dd6328837, type: 3}
+  - id: 412021112
+    displayName: "\u96EA\u7ED2\u8046\u6708"
+    nameKey: Accessoriy_412021112
+    value: 400
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4041ed70f57607949b7228384c76779e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 185595d3613092a4bb1dc33f6fb94cb4, type: 3}
+  - id: 412021113
+    displayName: "\u6F6E\u751F\u73A6\u4F69\u200B"
+    nameKey: Accessoriy_412021113
+    value: 110000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: b5cb7238bac9763409b4da819d62c16e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1eaf8d38bfbba22479bae778f15c8d70, type: 3}
+  - id: 412021114
+    displayName: "\u53CC\u9CA4\u938F\u8A93\u200B\u200B"
+    nameKey: Accessoriy_412021114
+    value: 33000
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 58370e909edb74b41bc6c22c5e09d8bc, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1d343658875247e409bfebe4909d52a2, type: 3}
+  - id: 412021115
+    displayName: "\u7487\u7391\u541E\u9704\u200B"
+    nameKey: Accessoriy_412021115
+    value: 180000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: ef95c968dc3af5c4cacedf06bddee44e, type: 3}
+    gridIcon: {fileID: 21300000, guid: 5e0251fa9d7a485428d8a2cde6ef0755, type: 3}
+  - id: 412021116
+    displayName: "\u6CA7\u6E9F\u4FA8\u73E0\u200B"
+    nameKey: Accessoriy_412021116
+    value: 500
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: f09d3ef0dbf96654da0f4b3dd7d06746, type: 3}
+    gridIcon: {fileID: 21300000, guid: 368b2336ff95e0d41bf05c904713e106, type: 3}
+  - id: 412021117
+    displayName: "\u7384\u51A5\u9547\u9B42\u7B26\u73EE"
+    nameKey: Accessoriy_412021117
+    value: 39000
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: a86737b4c02db254385d1311140479f4, type: 3}
+    gridIcon: {fileID: 21300000, guid: e57ddf4551c3a83419b588658a0c316c, type: 3}
+  - id: 412021118
+    displayName: "\u707C\u76EE\u643A\u4E91"
+    nameKey: Accessoriy_412021118
+    value: 400
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: cebf1347100b0ed40b77feaf9b7a239e, type: 3}
+    gridIcon: {fileID: 21300000, guid: d927fabb9d610b14baaf92c64f362f6e, type: 3}
+  - id: 412021120
+    displayName: "\u4E91\u6816\u745E\u972D"
+    nameKey: Accessoriy_412021120
+    value: 105000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: efd3ab1c7a219ef44bc45b8a772255f4, type: 3}
+    gridIcon: {fileID: 21300000, guid: cc59a3fbdd538ca4cb25805a77368792, type: 3}
+  - id: 412021122
+    displayName: "\u8D64\u7130\u5B81\u5149"
+    nameKey: Accessoriy_412021122
+    value: 39000
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 27dfb1f116f70dc4b81326bb9eb82ba9, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9d3947305bf9a1f48901e7121e8810b3, type: 3}
+  - id: 412021123
+    displayName: "\u4E5D\u683C\u8FA3\u9505"
+    nameKey: Accessoriy_412021123
+    value: 27500
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: e798d975176de1a4987f3d4a2d455acd, type: 3}
+    gridIcon: {fileID: 21300000, guid: 07e0dbd2e5c21ec419cb6e2d4980c1ce, type: 3}
+  - id: 412021124
+    displayName: "\u83C7\u83C7\u6709\u8D22"
+    nameKey: Accessoriy_412021124
+    value: 70000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: cf244298f07276a4ab4fba01a88f7a9a, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8377e1dc2e47b5c4cb4ea944f1af7458, type: 3}
+  - id: 412021125
+    displayName: "\u9047\u94B1\u773C\u5F00"
+    nameKey: Accessoriy_412021125
+    value: 2250
+    quality: 2
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4369bf73de8269b4aaf29a28316c940d, type: 3}
+    gridIcon: {fileID: 21300000, guid: f775e2649a957ed4ea7d03e5064a2bec, type: 3}
+  - id: 412021126
+    displayName: "\u91D1\u77F3\u9E3F\u8FD0"
+    nameKey: Accessoriy_412021126
+    value: 44500
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 78507bfc2db64844eaa40446d73c2ad5, type: 3}
+    gridIcon: {fileID: 21300000, guid: ba411840995ab9e4882cc8d90b499ef0, type: 3}
+  - id: 412021128
+    displayName: "\u68A6\u60F3\u5BB6\u7684\u5FBD\u8BB0"
+    nameKey: Accessoriy_412021128
+    value: 135000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: fc475aa9a43dfed448f67c78502fd171, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9883c295082608e49ac371cabb171418, type: 3}
+  - id: 412021129
+    displayName: "\u5929\u4F7F\u4E4B\u97F3"
+    nameKey: Accessoriy_412021129
+    value: 44500
+    quality: 3
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3e73a0061dc456a45aaadd3637be6116, type: 3}
+    gridIcon: {fileID: 21300000, guid: d5c8a6490fda80d418565ac2eda655ee, type: 3}
+  - id: 412021130
+    displayName: "\u8046\u542C\u661F\u613F"
+    nameKey: Accessoriy_412021130
+    value: 70000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 4e2679feaa1231e4db9d8b79abc90ee7, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7ab145a852f95d748b9447b20f100bff, type: 3}
+  - id: 412021182
+    displayName: "\u7384\u6731\u9501\u7FE0"
+    nameKey: Accessoriy_412021182
+    value: 1750
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: f03f0f849e232d94fb3f91b6501186a1, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7d984c5508226a840b78fe5f130499a5, type: 3}
+  - id: 412021303
+    displayName: "\u5965\u857E\u8389\u4E9A\u4E4B\u8BC1"
+    nameKey: Accessoriy_412021303
+    value: 500
+    quality: 1
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: ecfa73947103d0a42bd17d5f057fc4a6, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7329fec33b883de439218c494d2b4945, type: 3}
+  - id: 412021304
+    displayName: "\u6175\u61D2\u5B9A\u7406"
+    nameKey: Accessoriy_412021304
+    value: 120000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: e10ccf5146fefe641a864dab4f8dc2f6, type: 3}
+    gridIcon: {fileID: 21300000, guid: ff9779b6dac0a204bb964ed66e4ccf54, type: 3}
+  - id: 412021306
+    displayName: "\u90A6\u90A6\u5E03\u5E2E\u5E2E"
+    nameKey: Accessoriy_412021306
+    value: 70000
+    quality: 4
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 3e0a2974096028a408c16e81c690c956, type: 3}
+    gridIcon: {fileID: 21300000, guid: 7af7aae34a453d74d98396ae99ee163e, type: 3}
+  - id: 412021308
+    displayName: "\u718A\u732B\u7EC5\u58EB"
+    nameKey: Accessoriy_412021308
+    value: 2650
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 8376cb846a61d5f4593a164248adf071, type: 3}
+    gridIcon: {fileID: 21300000, guid: 8a03ed0b415349a46832aa64f94c457c, type: 3}
+  - id: 412021309
+    displayName: "\u4F18\u96C5\u60EF\u6027"
+    nameKey: Accessoriy_412021309
+    value: 300
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 2200e0b1f55210d4996dc3ff496cfc55, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2c3f578113020644abe0a197c8f60f07, type: 3}
+  - id: 412021310
+    displayName: "\u80D6\u8FBE\u7235\u58EB"
+    nameKey: Accessoriy_412021310
+    value: 1750
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 54be761709b813245ba905349f765621, type: 3}
+    gridIcon: {fileID: 21300000, guid: 2334214837d8c3a4b865013c52331258, type: 3}
+  - id: 412021312
+    displayName: "\u5348\u540E\u4E09\u70B9"
+    nameKey: Accessoriy_412021312
+    value: 110000
+    quality: 4
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: e402a9c1cea423743b4431c845ffe1cd, type: 3}
+    gridIcon: {fileID: 21300000, guid: 866e3fc7cc7495643b360851cbd38cdb, type: 3}
+  - id: 412021313
+    displayName: "\u67E5\u556A\u55B5"
+    nameKey: Accessoriy_412021313
+    value: 33500
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: d792aa6cf21247445a5961c44dcfcf4b, type: 3}
+    gridIcon: {fileID: 21300000, guid: b39f7c9a1ea9db44cae9b518830cd086, type: 3}
+  - id: 412021314
+    displayName: "\u661F\u8292\u5341\u5B57"
+    nameKey: Accessoriy_412021314
+    value: 850000
+    quality: 5
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 13b2ae0948d73c84688156f5e21043f7, type: 3}
+    gridIcon: {fileID: 21300000, guid: 3b62077f22959354a94d3cd8aed84d44, type: 3}
+  - id: 412021317
+    displayName: "\u9B54\u955C\u58A8\u955C"
+    nameKey: Accessoriy_412021317
+    value: 500
+    quality: 1
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: a9eca57ca9b6ee84588eaf87ed8b5c0b, type: 3}
+    gridIcon: {fileID: 21300000, guid: 085ebff77ab2f55419517e565803207f, type: 3}
+  - id: 412021318
+    displayName: "\u55B5\u545C\u793C\u5E3D"
+    nameKey: Accessoriy_412021318
+    value: 1150000
+    quality: 5
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 12
+    gridSize: {x: 2, y: 1}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 6a9f72b3c1ed5a347b0785abf2c0cdce, type: 3}
+    gridIcon: {fileID: 21300000, guid: 043e3bb38f266514e89b84c081a77771, type: 3}
+  - id: 412021319
+    displayName: "\u661F\u613F\u79D8\u8BED"
+    nameKey: Accessoriy_412021319
+    value: 1200000
+    quality: 5
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 21
+    gridSize: {x: 1, y: 2}
+    occupiedCells: 2
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 235341c937b17134e8c8672c20e81f1d, type: 3}
+    gridIcon: {fileID: 21300000, guid: 9701666164909ef4fa904d1403bf3b79, type: 3}
+  - id: 412021320
+    displayName: "\u683C\u7EB9\u7AE5\u8BDD"
+    nameKey: Accessoriy_412021320
+    value: 20500
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: fa79f78b0b5146840b53f9b48e0b83c8, type: 3}
+    gridIcon: {fileID: 21300000, guid: 895610902cf56d348baacf77747877cb, type: 3}
+  - id: 412021324
+    displayName: "\u9A6C\u9A6C\u8389\u4E9A"
+    nameKey: Accessoriy_412021324
+    value: 33500
+    quality: 3
+    categoryId: 6
+    categoryName: "\u65E5\u7528\u670D\u9970"
+    shapeId: 11
+    gridSize: {x: 1, y: 1}
+    occupiedCells: 1
+    categoryIcon: {fileID: 21300000, guid: 5a26df474ee1a6340a0785f61532560f, type: 3}
+    originalIcon: {fileID: 21300000, guid: 36e98e9daea2e16439a6e687cef6b702, type: 3}
+    gridIcon: {fileID: 21300000, guid: 99ac7e2e409a4924aad0e99b08ce57c8, type: 3}
+  - id: 412021327
+    displayName: "\u8315\u8315\u591C\u7075"
+    nameKey: Accessoriy_412021327
+    value: 2200
+    quality: 2
+    categoryId: 3
+    categoryName: "\u73E0\u5B9D\u9970\u54C1"
+    shapeId: 22
+    gridSize: {x: 2, y: 2}
+    occupiedCells: 4
+    categoryIcon: {fileID: 21300000, guid: c03ed070a6f5bc940b6eb344f86fb738, type: 3}
+    originalIcon: {fileID: 21300000, guid: 80d1fdbbff7337743b2526ba8ea61e67, type: 3}
+    gridIcon: {fileID: 21300000, guid: 1272310104bd21f4fbb3690ac665f407, type: 3}
