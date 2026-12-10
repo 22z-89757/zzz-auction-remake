@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>无空洞棋盘生成预览工具</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #d7dee8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary-bg: #eef2f7;
+      --secondary-hover: #e2e8f0;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #b91c1c;
+      --empty-bg: #f8fafc;
+      --empty-line: #cbd5e1;
+      --item-border: #1e293b;
+      --board-frame: #334155;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .controls-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 112px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: #ffffff;
+      width: 120px;
+    }
+
+    .field input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    button {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .error-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      font-size: 13px;
+      display: none;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      overflow-x: auto;
+    }
+
+    .board-frame {
+      padding: 6px;
+      background: var(--board-frame);
+      border-radius: 8px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .board-grid {
+      --cols: 12;
+      --rows: 10;
+      --cell-size: 46px;
+      display: grid;
+      grid-template-columns: repeat(var(--cols), var(--cell-size));
+      grid-template-rows: repeat(var(--rows), var(--cell-size));
+      background: var(--empty-bg);
+      position: relative;
+      user-select: none;
+    }
+
+    .empty-cell {
+      background: var(--empty-bg);
+      box-shadow: inset 0 0 0 0.5px var(--empty-line);
+    }
+
+    .board-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--item-border);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: #0f172a;
+      overflow: hidden;
+      cursor: default;
+      transition: filter 0.12s ease;
+    }
+
+    .board-item:hover {
+      filter: brightness(0.95);
+      z-index: 2;
+    }
+
+    .board-item .item-label {
+      font-size: var(--label-size, 12px);
+      line-height: 1;
+      pointer-events: none;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .summary-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .summary-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .metric {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .metric strong {
+      color: var(--text);
+      font-size: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .active-params {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .size-breakdown {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .size-chip {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--secondary-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .size-chip strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .actions {
+        margin-left: 0;
+        width: 100%;
+      }
+      .actions button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>无空洞棋盘生成预览工具</h1>
+      <p>固定朝向矩形摆放预览 · 前 N 格无空洞填满 · 空格仅留在末尾</p>
+    </header>
+
+    <section class="card" aria-label="生成参数">
+      <form id="controls-form" class="controls-form" novalidate>
+        <div class="field">
+          <label for="input-columns">列数 (1–30)</label>
+          <input id="input-columns" name="columns" type="text" inputmode="numeric" value="12" />
+        </div>
+        <div class="field">
+          <label for="input-rows">行数 (1–30)</label>
+          <input id="input-rows" name="rows" type="text" inputmode="numeric" value="10" />
+        </div>
+        <div class="field">
+          <label for="input-target">目标占格数</label>
+          <input id="input-target" name="targetCells" type="text" inputmode="numeric" value="101" />
+        </div>
+        <div class="field">
+          <label for="input-seed">种子</label>
+          <input id="input-seed" name="seed" type="text" inputmode="numeric" value="42" />
+        </div>
+        <div class="actions">
+          <button type="submit" id="btn-generate" class="btn-primary">生成</button>
+          <button type="button" id="btn-reseed" class="btn-secondary">换种子</button>
+        </div>
+      </form>
+      <div id="error-banner" class="error-banner" role="alert" aria-live="polite"></div>
+    </section>
+
+    <section class="card board-stage" aria-label="棋盘预览">
+      <div class="board-frame">
+        <div id="board-grid" class="board-grid" role="img" aria-label="生成的棋盘布局"></div>
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-metrics">
+          <span class="metric">物品件数：<strong id="stat-item-count">0</strong> 件</span>
+          <span class="metric">实际占格数：<strong id="stat-occupied-cells">0</strong> 格</span>
+          <span class="metric">剩余空格：<strong id="stat-empty-cells">0</strong> 格</span>
+        </div>
+        <div id="stat-active-params" class="active-params"></div>
+      </div>
+
+      <div id="size-breakdown" class="size-breakdown" aria-label="各尺寸物品统计"></div>
+    </section>
+  </main>
+
+  <script>
+    (function (globalScope) {
+      "use strict";
+
+      /* =====================================================================
+       * 一、纯算法模块（与 DOM 渲染解耦）
+       * ===================================================================== */
+
+      /** 现有藏品目录的固定朝向矩形尺寸及相对权重（width 为列数，height 为行数）。 */
+      const CATALOG_SIZE_WEIGHTS = Object.freeze([
+        Object.freeze({ width: 1, height: 1, weight: 70 }),
+        Object.freeze({ width: 1, height: 2, weight: 74 }),
+        Object.freeze({ width: 2, height: 1, weight: 76 }),
+        Object.freeze({ width: 2, height: 2, weight: 69 }),
+        Object.freeze({ width: 2, height: 3, weight: 21 }),
+        Object.freeze({ width: 3, height: 2, weight: 22 }),
+        Object.freeze({ width: 3, height: 3, weight: 14 }),
+        Object.freeze({ width: 3, height: 4, weight: 5 }),
+        Object.freeze({ width: 4, height: 3, weight: 4 }),
+      ]);
+
+      const MIN_DIMENSION = 1;
+      const MAX_DIMENSION = 30;
+
+      /**
+       * 将整数或字符串种子混合为分布均匀的 32 位无符号整数，避免相邻种子输出高度相关。
+       */
+      function normalizeSeed(seed) {
+        if (typeof seed === "number" && Number.isInteger(seed)) {
+          let h = (seed ^ 0x9e3779b9) >>> 0;
+          h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+          h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+          return (h ^ (h >>> 16)) >>> 0;
+        }
+        const text = String(seed);
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      /**
+       * 基于 Mulberry32 的有种子伪随机数发生器，返回 [0, 1) 区间浮点数。
+       */
+      function createSeededRng(seed) {
+        let state = normalizeSeed(seed);
+        return function nextRandom() {
+          state = (state + 0x6d2b79f5) >>> 0;
+          let t = Math.imul(state ^ (state >>> 15), 1 | state);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /**
+       * 校验生成参数，返回错误信息字符串；合法时返回 null。
+       */
+      function validatePackingParams(params) {
+        if (!params || typeof params !== "object") {
+          return "参数必须是包含 columns、rows、targetCells、seed 的对象。";
+        }
+        const { columns, rows, targetCells, seed } = params;
+
+        if (!Number.isInteger(columns) || columns < MIN_DIMENSION || columns > MAX_DIMENSION) {
+          return `列数必须是 ${MIN_DIMENSION} 到 ${MAX_DIMENSION} 之间的整数。`;
+        }
+        if (!Number.isInteger(rows) || rows < MIN_DIMENSION || rows > MAX_DIMENSION) {
+          return `行数必须是 ${MIN_DIMENSION} 到 ${MAX_DIMENSION} 之间的整数。`;
+        }
+        const capacity = columns * rows;
+        if (!Number.isInteger(targetCells) || targetCells < 0 || targetCells > capacity) {
+          return `目标占格数必须是 0 到棋盘容量（${capacity}）之间的整数。`;
+        }
+        if (typeof seed !== "number" || !Number.isInteger(seed)) {
+          return "种子必须是整数。";
+        }
+        return null;
+      }
+
+      /**
+       * 判断尺寸为 width × height 的矩形以 (x, y) 为左上角时，是否完全落在前 targetCells 格内且未与已占格重叠。
+       */
+      function canPlaceAt(x, y, width, height, columns, rows, targetCells, occupied) {
+        if (x + width > columns || y + height > rows) {
+          return false;
+        }
+        for (let dy = 0; dy < height; dy++) {
+          const rowStart = (y + dy) * columns + x;
+          // 行内连续检查：最右格必须仍在目标区域内，且每个格均未被占用。
+          if (rowStart + width - 1 >= targetCells) {
+            return false;
+          }
+          for (let dx = 0; dx < width; dx++) {
+            if (occupied[rowStart + dx] !== 0) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      /**
+       * 在候选尺寸列表中按相对权重随机抽取一项。
+       */
+      function pickWeightedSize(candidates, rng) {
+        let totalWeight = 0;
+        for (let i = 0; i < candidates.length; i++) {
+          totalWeight += candidates[i].weight;
+        }
+        let threshold = rng() * totalWeight;
+        for (let i = 0; i < candidates.length; i++) {
+          threshold -= candidates[i].weight;
+          if (threshold < 0) {
+            return candidates[i];
+          }
+        }
+        return candidates[candidates.length - 1];
+      }
+
+      /**
+       * 生成无空洞棋盘摆放结果。
+       *
+       * @param {{ columns: number, rows: number, targetCells: number, seed: number }} params
+       * @returns {Array<{ x: number, y: number, width: number, height: number }>} 按放置顺序排列的物品矩形列表
+       */
+      function generateBoardPacking(params) {
+        const error = validatePackingParams(params);
+        if (error) {
+          throw new Error(error);
+        }
+
+        const { columns, rows, targetCells, seed } = params;
+        if (targetCells === 0) {
+          return [];
+        }
+
+        const rng = createSeededRng(seed);
+        const occupied = new Uint8Array(columns * rows);
+        const items = [];
+        let cursor = 0;
+
+        while (cursor < targetCells) {
+          while (cursor < targetCells && occupied[cursor] !== 0) {
+            cursor++;
+          }
+          if (cursor >= targetCells) {
+            break;
+          }
+
+          const x = cursor % columns;
+          const y = Math.floor(cursor / columns);
+          const eligible = [];
+
+          for (let i = 0; i < CATALOG_SIZE_WEIGHTS.length; i++) {
+            const candidate = CATALOG_SIZE_WEIGHTS[i];
+            if (canPlaceAt(x, y, candidate.width, candidate.height, columns, rows, targetCells, occupied)) {
+              eligible.push(candidate);
+            }
+          }
+
+          const chosen = pickWeightedSize(eligible, rng);
+          for (let dy = 0; dy < chosen.height; dy++) {
+            const rowStart = (y + dy) * columns + x;
+            for (let dx = 0; dx < chosen.width; dx++) {
+              occupied[rowStart + dx] = 1;
+            }
+          }
+
+          items.push({
+            x,
+            y,
+            width: chosen.width,
+            height: chosen.height,
+          });
+          cursor++;
+        }
+
+        return items;
+      }
+
+      // 暴露纯函数接口，便于外部脚本或控制台直接调用验证。
+      globalScope.BoardPacking = Object.freeze({
+        CATALOG_SIZE_WEIGHTS,
+        validatePackingParams,
+        generateBoardPacking,
+      });
+      globalScope.generateBoardPacking = generateBoardPacking;
+
+      /* =====================================================================
+       * 二、页面渲染与交互模块（仅在浏览器 DOM 环境下执行）
+       * ===================================================================== */
+
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      /** 高辨识度浅色调色板，配合四邻接图着色确保相邻物品颜色不重复。 */
+      const ITEM_PALETTE = Object.freeze([
+        "#bfdbfe",
+        "#fde68a",
+        "#bbf7d0",
+        "#fecdd3",
+        "#ddd6fe",
+        "#fed7aa",
+        "#a5f3fc",
+        "#e9d5ff",
+      ]);
+
+      /**
+       * 为物品列表分配调色板索引，使共享边的相邻物品尽量不共用同一底色。
+       */
+      function assignDistinctColors(items, columns, rows) {
+        const owner = new Int32Array(columns * rows).fill(-1);
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          for (let dy = 0; dy < item.height; dy++) {
+            const rowStart = (item.y + dy) * columns + item.x;
+            for (let dx = 0; dx < item.width; dx++) {
+              owner[rowStart + dx] = i;
+            }
+          }
+        }
+
+        const colors = new Int32Array(items.length).fill(-1);
+        const dirs = [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ];
+
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const used = new Set();
+
+          for (let dy = 0; dy < item.height; dy++) {
+            for (let dx = 0; dx < item.width; dx++) {
+              const cx = item.x + dx;
+              const cy = item.y + dy;
+              for (let d = 0; d < dirs.length; d++) {
+                const nx = cx + dirs[d][0];
+                const ny = cy + dirs[d][1];
+                if (nx < 0 || nx >= columns || ny < 0 || ny >= rows) {
+                  continue;
+                }
+                const neighbor = owner[ny * columns + nx];
+                if (neighbor !== -1 && neighbor !== i && colors[neighbor] !== -1) {
+                  used.add(colors[neighbor]);
+                }
+              }
+            }
+          }
+
+          let chosenColor = i % ITEM_PALETTE.length;
+          for (let offset = 0; offset < ITEM_PALETTE.length; offset++) {
+            const candidate = (i + offset) % ITEM_PALETTE.length;
+            if (!used.has(candidate)) {
+              chosenColor = candidate;
+              break;
+            }
+          }
+          colors[i] = chosenColor;
+        }
+
+        return colors;
+      }
+
+      /**
+       * 严格解析整数输入框，拒绝空值、小数或夹杂非数字字符的输入。
+       */
+      function parseStrictInteger(rawText, fieldLabel) {
+        const trimmed = rawText.trim();
+        if (trimmed === "") {
+          return { ok: false, error: `${fieldLabel}不能为空。` };
+        }
+        if (!/^[+-]?\d+$/.test(trimmed)) {
+          return { ok: false, error: `${fieldLabel}必须是整数。` };
+        }
+        const value = Number(trimmed);
+        if (!Number.isSafeInteger(value)) {
+          return { ok: false, error: `${fieldLabel}超出了安全整数范围。` };
+        }
+        return { ok: true, value };
+      }
+
+      const formEl = document.getElementById("controls-form");
+      const inputColumns = document.getElementById("input-columns");
+      const inputRows = document.getElementById("input-rows");
+      const inputTarget = document.getElementById("input-target");
+      const inputSeed = document.getElementById("input-seed");
+      const btnReseed = document.getElementById("btn-reseed");
+      const errorBanner = document.getElementById("error-banner");
+      const boardGrid = document.getElementById("board-grid");
+      const statItemCount = document.getElementById("stat-item-count");
+      const statOccupiedCells = document.getElementById("stat-occupied-cells");
+      const statEmptyCells = document.getElementById("stat-empty-cells");
+      const statActiveParams = document.getElementById("stat-active-params");
+      const sizeBreakdown = document.getElementById("size-breakdown");
+
+      let lastValidSeed = 42;
+
+      function showError(message) {
+        errorBanner.textContent = message;
+        errorBanner.classList.add("visible");
+      }
+
+      function clearError() {
+        errorBanner.textContent = "";
+        errorBanner.classList.remove("visible");
+      }
+
+      /**
+       * 根据网格规模计算合适的单格像素大小，兼顾默认 12×10 与 30×30 等极端尺寸。
+       */
+      function computeCellSize(columns, rows) {
+        const maxBoardWidth = 860;
+        const maxBoardHeight = 560;
+        const fitWidth = Math.floor(maxBoardWidth / columns);
+        const fitHeight = Math.floor(maxBoardHeight / rows);
+        return Math.max(20, Math.min(52, fitWidth, fitHeight));
+      }
+
+      /**
+       * 将生成结果渲染到 CSS Grid 棋盘和统计栏。
+       */
+      function renderBoard(params, items) {
+        const { columns, rows, targetCells, seed } = params;
+        const capacity = columns * rows;
+        const cellSize = computeCellSize(columns, rows);
+        const labelSize = cellSize <= 24 ? 9 : cellSize <= 34 ? 11 : 12;
+
+        boardGrid.style.setProperty("--cols", String(columns));
+        boardGrid.style.setProperty("--rows", String(rows));
+        boardGrid.style.setProperty("--cell-size", `${cellSize}px`);
+        boardGrid.style.setProperty("--label-size", `${labelSize}px`);
+
+        const fragment = document.createDocumentFragment();
+        const colors = assignDistinctColors(items, columns, rows);
+        const sizeCounts = new Map();
+        let actualOccupied = 0;
+
+        // 渲染已放置的矩形物品（同一物品内部不画格线）
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const area = item.width * item.height;
+          actualOccupied += area;
+          const sizeKey = `${item.width}×${item.height}`;
+          sizeCounts.set(sizeKey, (sizeCounts.get(sizeKey) || 0) + 1);
+
+          const el = document.createElement("div");
+          el.className = "board-item";
+          el.style.gridColumn = `${item.x + 1} / span ${item.width}`;
+          el.style.gridRow = `${item.y + 1} / span ${item.height}`;
+          el.style.backgroundColor = ITEM_PALETTE[colors[i]];
+          el.dataset.index = String(i);
+          el.dataset.size = sizeKey;
+          el.title = `#${i + 1} · 尺寸 ${sizeKey} · 左上 (${item.x}, ${item.y}) · 占 ${area} 格`;
+
+          const label = document.createElement("span");
+          label.className = "item-label";
+          label.textContent = sizeKey;
+          el.appendChild(label);
+
+          fragment.appendChild(el);
+        }
+
+        // 渲染末尾剩余空格（浅色网格）
+        for (let idx = targetCells; idx < capacity; idx++) {
+          const x = idx % columns;
+          const y = Math.floor(idx / columns);
+          const cell = document.createElement("div");
+          cell.className = "empty-cell";
+          cell.style.gridColumn = String(x + 1);
+          cell.style.gridRow = String(y + 1);
+          cell.title = `空格 (${x}, ${y})`;
+          fragment.appendChild(cell);
+        }
+
+        boardGrid.replaceChildren(fragment);
+
+        statItemCount.textContent = String(items.length);
+        statOccupiedCells.textContent = `${actualOccupied} / ${capacity}`;
+        statEmptyCells.textContent = String(capacity - actualOccupied);
+        statActiveParams.textContent = `当前棋盘：${columns}×${rows} · 目标 ${targetCells} 格 · 种子 ${seed}`;
+
+        const chipFragment = document.createDocumentFragment();
+        for (let i = 0; i < CATALOG_SIZE_WEIGHTS.length; i++) {
+          const spec = CATALOG_SIZE_WEIGHTS[i];
+          const key = `${spec.width}×${spec.height}`;
+          const count = sizeCounts.get(key) || 0;
+          if (count === 0) {
+            continue;
+          }
+          const chip = document.createElement("span");
+          chip.className = "size-chip";
+          chip.innerHTML = `${key}: <strong>${count}</strong>`;
+          chipFragment.appendChild(chip);
+        }
+        sizeBreakdown.replaceChildren(chipFragment);
+      }
+
+      /**
+       * 读取表单、校验输入并尝试重新生成；若输入非法则提示原因并保留上一次成功生成的棋盘。
+       */
+      function readAndValidateForm() {
+        const colRes = parseStrictInteger(inputColumns.value, "列数");
+        if (!colRes.ok) return colRes;
+
+        const rowRes = parseStrictInteger(inputRows.value, "行数");
+        if (!rowRes.ok) return rowRes;
+
+        const targetRes = parseStrictInteger(inputTarget.value, "目标占格数");
+        if (!targetRes.ok) return targetRes;
+
+        const seedRes = parseStrictInteger(inputSeed.value, "种子");
+        if (!seedRes.ok) return seedRes;
+
+        const params = {
+          columns: colRes.value,
+          rows: rowRes.value,
+          targetCells: targetRes.value,
+          seed: seedRes.value,
+        };
+
+        const rangeError = validatePackingParams(params);
+        if (rangeError) {
+          return { ok: false, error: rangeError };
+        }
+        return { ok: true, params };
+      }
+
+      function runGenerateFromForm() {
+        const result = readAndValidateForm();
+        if (!result.ok) {
+          showError(`输入非法：${result.error}（已保留上一次成功生成的棋盘）`);
+          return false;
+        }
+        clearError();
+        lastValidSeed = result.params.seed;
+        const items = generateBoardPacking(result.params);
+        renderBoard(result.params, items);
+        return true;
+      }
+
+      function generateRandomSeed(previousSeed) {
+        let next = previousSeed;
+        for (let attempt = 0; attempt < 8 && next === previousSeed; attempt++) {
+          if (globalScope.crypto && typeof globalScope.crypto.getRandomValues === "function") {
+            const buf = new Uint32Array(1);
+            globalScope.crypto.getRandomValues(buf);
+            next = (buf[0] % 999999) + 1;
+          } else {
+            next = Math.floor(Math.random() * 999999) + 1;
+          }
+        }
+        return next;
+      }
+
+      formEl.addEventListener("submit", function (event) {
+        event.preventDefault();
+        runGenerateFromForm();
+      });
+
+      btnReseed.addEventListener("click", function () {
+        const nextSeed = generateRandomSeed(lastValidSeed);
+        inputSeed.value = String(nextSeed);
+        runGenerateFromForm();
+      });
+
+      // 打开页面时自动生成默认一盘
+      runGenerateFromForm();
+    })(typeof window !== "undefined" ? window : globalThis);
+  </script>
+</body>
+</html>
