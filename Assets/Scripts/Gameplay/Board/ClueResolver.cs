@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AuctionRemake.Data;
+using Effect = AuctionRemake.Data.AuctionClueRevealEffects;
+using Mode = AuctionRemake.Data.AuctionClueSelectionMode;
+
+namespace AuctionRemake.Gameplay.Board
+{
+    /// <summary>记录一次已结算的逐件标记和汇总结果，只保存线索允许披露的数据。</summary>
+    public sealed class ClueResult
+    {
+        public const Effect ItemFields = Effect.FullInformation | Effect.OccupiedCells;
+        public IReadOnlyList<int> ItemIds { get; }
+        public Effect Effects { get; }
+        public int Count { get; }
+        public long ValueSum { get; }
+        public int CellSum { get; }
+        public int HighestQuality { get; }
+
+        /// <summary>保存抽取结果，平均价值与总价值复用同一份分子。</summary>
+        internal ClueResult(Effect effects, int[] ids, int count, long valueSum, int cellSum, int highestQuality)
+        {
+            Effects = effects;
+            ItemIds = Array.AsReadOnly(ids);
+            Count = count;
+            ValueSum = valueSum;
+            CellSum = cellSum;
+            HighestQuality = highestQuality;
+        }
+    }
+
+    /// <summary>从固定棋盘筛选一次目标，再结算该线索的全部效果。</summary>
+    public sealed class ClueResolver
+    {
+        private readonly AuctionCollectibleCatalog catalog;
+        private readonly Random random;
+
+        /// <summary>注入藏品目录与本局可控随机源。</summary>
+        public ClueResolver(AuctionCollectibleCatalog catalog, Random random)
+        {
+            this.catalog = catalog;
+            this.random = random ?? throw new ArgumentNullException(nameof(random));
+        }
+
+        /// <summary>按授予范围内的已知品质筛选，目标不足时拒绝整条规则。</summary>
+        public bool TryResolve(AuctionBoard board, AuctionClueCatalog.Entry clue,
+            Func<int, Effect> knownFields, out ClueResult result)
+        {
+            result = null;
+            if (clue == null || !clue.HasValidRule || catalog == null) return false;
+            var mode = clue.SelectionMode;
+            var effects = clue.RevealEffects;
+            const Effect statistics = Effect.ItemCount | Effect.TotalOccupiedCells | Effect.TotalValue |
+                Effect.AverageValue | Effect.HighestQuality;
+            const Mode supported = Mode.ByCategory | Mode.ByQuality | Mode.ByOccupiedCells | Mode.KnownQuality |
+                Mode.MostOccupiedCells | Mode.HighestQuality | Mode.HighestValue | Mode.RandomItems | Mode.RandomCategories;
+            if ((mode & ~supported) != 0 || (effects & ~(ClueResult.ItemFields | statistics)) != 0 ||
+                mode.HasFlag(Mode.ByCategory) && !Enum.IsDefined(typeof(AuctionClueCategory), clue.Category) ||
+                mode.HasFlag(Mode.ByQuality) && !Enum.IsDefined(typeof(AuctionClueQuality), clue.Quality)) return false;
+
+            var candidates = new List<(BoardItem item, AuctionCollectibleCatalog.Entry entry)>();
+            foreach (var item in board.BoardItems)
+            {
+                if (!catalog.TryGetById(item.CollectibleId, out var entry)) return false;
+                if (mode.HasFlag(Mode.ByCategory) && entry.CategoryId != (int)clue.Category ||
+                    mode.HasFlag(Mode.ByQuality) && entry.Quality != (int)clue.Quality ||
+                    mode.HasFlag(Mode.ByOccupiedCells) && item.OccupiedCells.Count != clue.OccupiedCells ||
+                    mode.HasFlag(Mode.KnownQuality) && !knownFields(item.InstanceId).HasFlag(Effect.Quality))
+                    continue;
+                candidates.Add((item, entry));
+            }
+
+            if (candidates.Count > 0)
+            {
+                // 极值先在同一候选集上计算，再求交集。
+                int largest = candidates.Max(c => c.item.OccupiedCells.Count);
+                int best = candidates.Max(c => c.entry.Quality);
+                int dearest = candidates.Max(c => c.entry.Value);
+                candidates.RemoveAll(c => mode.HasFlag(Mode.MostOccupiedCells) && c.item.OccupiedCells.Count != largest ||
+                    mode.HasFlag(Mode.HighestQuality) && c.entry.Quality != best ||
+                    mode.HasFlag(Mode.HighestValue) && c.entry.Value != dearest);
+            }
+
+            if (mode.HasFlag(Mode.RandomItems) && !TrySample(candidates, clue.Count)) return false;
+            if (mode.HasFlag(Mode.RandomCategories))
+            {
+                var categories = candidates.Select(c => c.entry.CategoryId).Distinct().ToList();
+                if (!TrySample(categories, clue.Count)) return false;
+                candidates.RemoveAll(c => !categories.Contains(c.entry.CategoryId));
+            }
+
+            bool perItem = (effects & ClueResult.ItemFields) != 0;
+            if (candidates.Count == 0 && (perItem || (effects & (Effect.AverageValue | Effect.HighestQuality)) != 0))
+                return false;
+            result = new ClueResult(effects,
+                perItem ? candidates.Select(c => c.item.InstanceId).ToArray() : Array.Empty<int>(),
+                (effects & (Effect.ItemCount | Effect.AverageValue)) != 0 ? candidates.Count : 0,
+                (effects & (Effect.TotalValue | Effect.AverageValue)) != 0 ? candidates.Sum(c => (long)c.entry.Value) : 0,
+                effects.HasFlag(Effect.TotalOccupiedCells) ? candidates.Sum(c => c.item.OccupiedCells.Count) : 0,
+                effects.HasFlag(Effect.HighestQuality) ? candidates.Max(c => c.entry.Quality) : 0);
+            return true;
+        }
+
+        /// <summary>部分洗牌后截取前若干项，实现不放回抽取。</summary>
+        private bool TrySample<T>(List<T> values, int count)
+        {
+            if (values.Count < count) return false;
+            for (int i = 0; i < count; i++)
+            {
+                int pick = random.Next(i, values.Count);
+                (values[i], values[pick]) = (values[pick], values[i]);
+            }
+            values.RemoveRange(count, values.Count - count);
+            return true;
+        }
+    }
+}

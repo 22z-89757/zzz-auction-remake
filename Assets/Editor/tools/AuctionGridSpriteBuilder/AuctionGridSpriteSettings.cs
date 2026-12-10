@@ -19,7 +19,7 @@ namespace AuctionRemake.Editor
         private DefaultAsset outputFolder;
 
         /// <summary>在 Project 和 Inspector 中定位生成设置。</summary>
-        [MenuItem("Tools/AuctionGridSpriteBuilder/Grid Sprite Settings")]
+        [MenuItem("Tools/zzz-auction-remake/AuctionGridSpriteBuilder/Grid Sprite Settings")]
         private static void OpenSettings()
         {
             var settings = Load();

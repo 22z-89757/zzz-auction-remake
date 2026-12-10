@@ -32,7 +32,7 @@ namespace AuctionRemake.Editor
         }
 
         /// <summary>批量生成索引中的全部格子版图标。</summary>
-        [MenuItem("Tools/AuctionGridSpriteBuilder/Rebuild Grid Sprites")]
+        [MenuItem("Tools/zzz-auction-remake/AuctionGridSpriteBuilder/Rebuild Grid Sprites")]
         public static void Rebuild()
         {
             var (indexFile, sourceFolder, outputFolder) = AuctionGridSpriteSettings.GetInputs();

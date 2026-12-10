@@ -16,276 +16,828 @@ MonoBehaviour:
   - level: 1
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 4
   - level: 1
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 2
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 3
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 4
   - level: 2
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 2
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 2
   - level: 2
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u548C\u54C1\u7C7B"
     channels: 7
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 5
   - level: 2
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 4
   - level: 2
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 7
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 1
   - level: 2
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 4
   - level: 2
     text: "\u6240\u6709C\u7EA7\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 5
+    selectionMode: 2
+    category: 0
+    quality: 1
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 2
     text: "\u6240\u6709C\u7EA7\u85CF\u54C1\u7684\u603B\u6570\u91CF\u4E3A?\u4EF6"
     channels: 5
+    selectionMode: 2
+    category: 0
+    quality: 1
+    occupiedCells: 1
+    count: 1
+    revealEffects: 64
   - level: 2
     text: "\u672C\u573A\u85CF\u54C1\u7684\u6700\u9AD8\u54C1\u8D28\u4E3A?"
     channels: 3
+    selectionMode: 0
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1024
   - level: 3
     text: "\u663E\u793A\u5DE5\u4E1A\u7269\u8D44\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 1
+    selectionMode: 1
+    category: 2
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 3
     text: "\u663E\u793A\u6218\u672F\u88C5\u5907\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 1
+    category: 1
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 3
     text: "\u663E\u793A\u6240\u6709B\u7EA7\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 2
+    category: 0
+    quality: 2
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 3
     text: "\u663E\u793A\u670D\u9970\u65E5\u7528\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 7
+    selectionMode: 1
+    category: 6
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 3
     text: "\u663E\u793A\u97F3\u50CF\u6587\u4EF6\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 1
+    category: 4
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 3
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 6
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 3
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u8F6E\u5ED3\u548C\u54C1\u7C7B"
     channels: 1
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 5
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 6
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u8F6E\u5ED3"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 3
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 31
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u3001\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 7
   - level: 3
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u548C\u54C1\u7C7B"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 5
   - level: 3
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 1
   - level: 3
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 4
   - level: 3
     text: "\u968F\u673A\u663E\u793A5\u4EF6\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 5
+    revealEffects: 4
   - level: 3
     text: "\u968F\u673A\u9009\u62E91\u79CD\u54C1\u7C7B\uFF0C\u663E\u793A\u6240\u9009\u54C1\u7C7B\u5168\u90E8\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 1
+    selectionMode: 256
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 2
   - level: 3
     text: "\u6240\u6709B\u7EA7\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 1
+    selectionMode: 2
+    category: 0
+    quality: 2
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 3
     text: "\u6240\u6709B\u7EA7\u85CF\u54C1\u7684\u603B\u5360\u683C\u6570\u4E3A?\u683C"
     channels: 3
+    selectionMode: 2
+    category: 0
+    quality: 2
+    occupiedCells: 1
+    count: 1
+    revealEffects: 128
   - level: 3
     text: "\u6240\u6709B\u7EA7\u85CF\u54C1\u7684\u603B\u6570\u91CF\u4E3A?\u4EF6"
     channels: 7
+    selectionMode: 2
+    category: 0
+    quality: 2
+    occupiedCells: 1
+    count: 1
+    revealEffects: 64
   - level: 3
     text: "\u968F\u673A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 16
   - level: 3
     text: "\u968F\u673A1\u4EF6\u6700\u9AD8\u54C1\u8D28\u85CF\u54C1\u7684\u5360\u683C\u6570\u4E3A?\u683C"
     channels: 3
+    selectionMode: 160
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 32
   - level: 4
     text: "\u663E\u793A\u73E0\u5B9D\u9970\u54C1\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 1
+    category: 3
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 4
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u7684\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 6
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 31
   - level: 4
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u8F6E\u5ED3\u3001\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 4
+    selectionMode: 144
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 7
   - level: 4
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u6700\u9AD8\u54C1\u8D28\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 3
+    selectionMode: 160
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 4
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 6
   - level: 4
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u8F6E\u5ED3"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 3
   - level: 4
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 31
   - level: 4
     text: "\u968F\u673A\u663E\u793A2\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u3001\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 7
   - level: 4
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 2
   - level: 4
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 6
   - level: 4
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u548C\u54C1\u7C7B"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 5
   - level: 4
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 1
   - level: 4
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u548C\u54C1\u7C7B"
     channels: 5
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 5
   - level: 4
     text: "\u968F\u673A\u663E\u793A6\u4EF6\u85CF\u54C1\u7684\u54C1\u7C7B"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 6
+    revealEffects: 4
   - level: 4
     text: "\u968F\u673A\u9009\u62E92\u79CD\u54C1\u7C7B\uFF0C\u663E\u793A\u6240\u9009\u54C1\u7C7B\u5168\u90E8\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 3
+    selectionMode: 256
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 2
+    revealEffects: 2
   - level: 4
     text: "\u5DE5\u4E1A\u7269\u8D44\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 2
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u6218\u672F\u88C5\u5907\u7C7B\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 5
+    selectionMode: 1
+    category: 1
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u6240\u6709A\u7EA7\u85CF\u54C1\u7684\u603B\u5360\u683C\u6570\u4E3A?\u683C"
     channels: 3
+    selectionMode: 2
+    category: 0
+    quality: 3
+    occupiedCells: 1
+    count: 1
+    revealEffects: 128
   - level: 4
     text: "\u6240\u6709A\u7EA7\u85CF\u54C1\u7684\u603B\u6570\u91CF\u4E3A?\u4EF6"
     channels: 3
+    selectionMode: 2
+    category: 0
+    quality: 3
+    occupiedCells: 1
+    count: 1
+    revealEffects: 64
   - level: 4
     text: "\u6240\u6709\u5360\u683C\u6070\u597D\u4E3A1\u683C\u7684\u85CF\u54C1\uFF0C\u5176\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 2
+    selectionMode: 4
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u6240\u6709\u5360\u683C\u6070\u597D\u4E3A2\u683C\u7684\u85CF\u54C1\uFF0C\u5176\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 7
+    selectionMode: 4
+    category: 0
+    quality: 0
+    occupiedCells: 2
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u6240\u6709\u5360\u683C\u6070\u597D\u4E3A4\u683C\u7684\u85CF\u54C1\uFF0C\u5176\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 2
+    selectionMode: 4
+    category: 0
+    quality: 0
+    occupiedCells: 4
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u6240\u6709\u5360\u683C\u6070\u597D\u4E3A6\u683C\u7684\u85CF\u54C1\uFF0C\u5176\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 6
+    selectionMode: 4
+    category: 0
+    quality: 0
+    occupiedCells: 6
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u6536\u85CF\u7EAA\u5FF5\u7C7B\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 1
+    selectionMode: 1
+    category: 5
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u670D\u9970\u65E5\u7528\u7C7B\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 4
+    selectionMode: 1
+    category: 6
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 4
     text: "\u73E0\u5B9D\u9970\u54C1\u7C7B\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 1
+    selectionMode: 1
+    category: 3
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 5
     text: "\u663E\u793A\u6536\u85CF\u7EAA\u5FF5\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 1
+    selectionMode: 1
+    category: 5
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 5
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u6700\u9AD8\u4EF7\u503C\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 4
+    selectionMode: 192
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 6
   - level: 5
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u8F6E\u5ED3"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 3
   - level: 5
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 31
   - level: 5
     text: "\u968F\u673A\u663E\u793A3\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u3001\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 3
+    revealEffects: 7
   - level: 5
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 3
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 2
   - level: 5
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 6
   - level: 5
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u8F6E\u5ED3"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 3
   - level: 5
     text: "\u968F\u673A\u663E\u793A5\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 5
+    revealEffects: 2
   - level: 5
     text: "\u968F\u673A\u663E\u793A5\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 5
+    revealEffects: 6
   - level: 5
     text: "\u968F\u673A\u9009\u62E91\u79CD\u54C1\u7C7B\uFF0C\u663E\u793A\u8BE5\u54C1\u7C7B\u7684\u6240\u6709\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 1
+    selectionMode: 256
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 31
   - level: 5
     text: "\u6240\u6709S\u7EA7\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 1
+    selectionMode: 2
+    category: 0
+    quality: 4
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
   - level: 5
     text: "\u6240\u6709S\u7EA7\u85CF\u54C1\u7684\u603B\u5360\u683C\u6570\u4E3A?\u683C"
     channels: 3
+    selectionMode: 2
+    category: 0
+    quality: 4
+    occupiedCells: 1
+    count: 1
+    revealEffects: 128
   - level: 5
     text: "\u6240\u6709S\u7EA7\u85CF\u54C1\u7684\u603B\u6570\u91CF\u4E3A?\u4EF6"
     channels: 7
+    selectionMode: 2
+    category: 0
+    quality: 4
+    occupiedCells: 1
+    count: 1
+    revealEffects: 64
   - level: 5
     text: "\u968F\u673A1\u4EF6\u6700\u9AD8\u54C1\u8D28\u85CF\u54C1\u7684\u4EF7\u503C\u4E3A?"
     channels: 2
+    selectionMode: 160
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 16
   - level: 6
     text: "\u663E\u793A\u6240\u6709Z\u7EA7\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 1
+    selectionMode: 2
+    category: 0
+    quality: 5
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 6
     text: "\u663E\u793A\u6240\u6709\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 1
+    selectionMode: 0
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 2
   - level: 6
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u6700\u9AD8\u54C1\u8D28\u7684\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 1
+    selectionMode: 160
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 31
   - level: 6
     text: "\u968F\u673A\u663E\u793A4\u4EF6\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 4
+    revealEffects: 31
   - level: 6
     text: "\u968F\u673A\u663E\u793A5\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u8F6E\u5ED3"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 5
+    revealEffects: 3
   - level: 6
     text: "\u968F\u673A\u663E\u793A6\u4EF6\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 1
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 6
+    revealEffects: 2
   - level: 6
     text: "\u968F\u673A\u663E\u793A6\u4EF6\u85CF\u54C1\u7684\u8F6E\u5ED3\u548C\u54C1\u7C7B"
     channels: 2
+    selectionMode: 128
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 6
+    revealEffects: 5
   - level: 5
     text: "\u670D\u9970\u65E5\u7528\u7C7B\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 2
+    selectionMode: 1
+    category: 6
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 3
     text: "\u5DF2\u63ED\u793A\u73E0\u5B9D\u9970\u54C1\u54C1\u7C7B\u4E0B\u5168\u90E8\u85CF\u54C1\u7684\u54C1\u8D28\u4E0E\u54C1\u7C7B\u4FE1\u606F\u3002"
     channels: 4
+    selectionMode: 1
+    category: 3
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 6
   - level: 5
     text: "\u5DF2\u63ED\u793A\u6218\u672F\u88C5\u5907\u54C1\u7C7B\u4E0B\u5168\u90E8\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F\u3002"
     channels: 4
+    selectionMode: 1
+    category: 1
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 31
   - level: 3
     text: "\u663E\u793A\u6240\u6709\u54C1\u8D28\u5DF2\u77E5\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 4
+    selectionMode: 8
+    category: 0
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 1
   - level: 5
     text: "\u6218\u672F\u88C5\u5907\u7C7B\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 1
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 5
     text: "\u5DE5\u4E1A\u7269\u8D44\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 2
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 5
     text: "\u6536\u85CF\u7EAA\u5FF5\u7C7B\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 5
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 5
     text: "\u73E0\u5B9D\u9970\u54C1\u7C7B\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 3
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 5
     text: "\u97F3\u50CF\u6587\u4EF6\u7C7B\u85CF\u54C1\u7684\u603B\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 4
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 256
   - level: 4
     text: "\u97F3\u50CF\u6587\u4EF6\u7C7B\u85CF\u54C1\u7684\u5E73\u5747\u5355\u4EF6\u4EF7\u503C\u4E3A?"
     channels: 3
+    selectionMode: 1
+    category: 4
+    quality: 0
+    occupiedCells: 1
+    count: 1
+    revealEffects: 512
