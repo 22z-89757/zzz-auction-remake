@@ -7924,8 +7924,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1385056227}
   - {fileID: 1885468410}
+  - {fileID: 1385056227}
   - {fileID: 324635973}
   - {fileID: 796756625}
   - {fileID: 1536215372}
@@ -60756,7 +60756,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1385056224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85154,7 +85154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1885468407
 MonoBehaviour:
   m_ObjectHideFlags: 0
