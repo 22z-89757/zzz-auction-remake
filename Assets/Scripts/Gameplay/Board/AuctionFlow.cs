@@ -9,15 +9,26 @@ namespace AuctionRemake.Gameplay.Board
     {
         private readonly AuctionCollectibleCatalog catalog;
         private readonly ClueResolver resolver;
+        private readonly IBoardGenerator boardGenerator;
         private BoardDisclosure state;
         public event Action<int, BoardSnapshot> SnapshotReady;
         public event Action<int, BoardDelta> DeltaReady;
 
-        /// <summary>由服务端提供目录和可重现的随机源。</summary>
-        public AuctionFlow(AuctionCollectibleCatalog catalog, System.Random random)
+        /// <summary>由服务端装配根注入藏品目录、可重现随机源和棋盘生成接口。</summary>
+        public AuctionFlow(AuctionCollectibleCatalog catalog, System.Random random, IBoardGenerator boardGenerator)
         {
-            this.catalog = catalog;
-            resolver = new ClueResolver(catalog, random);
+            this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            this.boardGenerator = boardGenerator ?? throw new ArgumentNullException(nameof(boardGenerator));
+            resolver = new ClueResolver(this.catalog, random);
+        }
+
+        /// <summary>仅通过注入的棋盘生成接口产出本局棋盘，校验通过后开启新局并向四席推送开局快照。</summary>
+        public AuctionBoard StartRound(BoardGenerationRequest request)
+        {
+            AuctionBoard board = boardGenerator.Generate(request, catalog);
+            StartRound(board);
+            return board;
         }
 
         /// <summary>接收已摆好的棋盘并主动为四席提供开局快照。</summary>
