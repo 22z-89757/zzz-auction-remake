@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1253de20450c2c941923b4501fd70d13, type: 3}
+  m_Name: AuctionQualityPalette
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionQualityPalette
+  outlineBorderColor: {r: 0.741176, g: 0.713726, b: 0.662745, a: 1}
+  outlineSurfaceColor: {r: 0.12549, g: 0.129412, b: 0.14902, a: 1}
+  styles:
+  - quality: 1
+    label: C
+    catalogBackdropColor: {r: 0.239216, g: 0.439216, b: 0.352941, a: 1}
+    boardBorderColor: {r: 0.403922, g: 0.74902, b: 0.545098, a: 1}
+    boardSurfaceColor: {r: 0.233725, g: 0.379969, b: 0.307043, a: 1}
+  - quality: 2
+    label: B
+    catalogBackdropColor: {r: 0.27451, g: 0.423529, b: 0.568627, a: 1}
+    boardBorderColor: {r: 0.415686, g: 0.670588, b: 0.92549, a: 1}
+    boardSurfaceColor: {r: 0.238902, g: 0.345459, b: 0.474416, a: 1}
+  - quality: 3
+    label: A
+    catalogBackdropColor: {r: 0.447059, g: 0.317647, b: 0.592157, a: 1}
+    boardBorderColor: {r: 0.670588, g: 0.403922, b: 0.945098, a: 1}
+    boardSurfaceColor: {r: 0.351059, g: 0.228125, b: 0.483043, a: 1}
+  - quality: 4
+    label: S
+    catalogBackdropColor: {r: 0.71, g: 0.537, b: 0.18, a: 1}
+    boardBorderColor: {r: 0.980392, g: 0.780392, b: 0.294118, a: 1}
+    boardSurfaceColor: {r: 0.487373, g: 0.393773, b: 0.196612, a: 1}
+  - quality: 5
+    label: Z
+    catalogBackdropColor: {r: 0.596078, g: 0.286275, b: 0.227451, a: 1}
+    boardBorderColor: {r: 0.945098, g: 0.419608, b: 0.364706, a: 1}
+    boardSurfaceColor: {r: 0.47451, g: 0.223529, b: 0.203922, a: 1}

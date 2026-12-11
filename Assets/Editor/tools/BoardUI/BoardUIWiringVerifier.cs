@@ -1,0 +1,379 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Text;
+using AuctionRemake.Data;
+using AuctionRemake.EditorTools.BoardGeneration;
+using AuctionRemake.Gameplay;
+using AuctionRemake.Gameplay.Board;
+using AuctionRemake.UI;
+using Unity.Netcode;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Effect = AuctionRemake.Data.AuctionClueRevealEffects;
+
+namespace AuctionRemake.EditorTools.BoardUI
+{
+    /// <summary>
+    /// 主场景棋盘 UI 与单局装配根的编辑器自动化验证工具。
+    /// 覆盖 MainLogicScene 挂载完整性、BoardView 披露权限渲染、逐级线索升级、动态尺寸适配、对象池回收以及装配解绑清理。
+    /// </summary>
+    public static class BoardUIWiringVerifier
+    {
+        private const string CatalogAssetPath = "Assets/Data/SOdata/AuctionCollectibleCatalog.asset";
+        private const string QualityPaletteAssetPath = "Assets/Data/SOdata/AuctionQualityPalette.asset";
+        private const string TilePrefabAssetPath = "Assets/Prefab/AuctionBoardItemTile.prefab";
+
+        /// <summary>Unity 编辑器菜单入口：校验 MainLogicScene 挂载与棋盘 UI 渲染并输出结果到 Console。</summary>
+        [MenuItem("Tools/zzz-auction-remake/BoardUI/验证棋盘UI与场景装配")]
+        public static void RunFromMenu()
+        {
+            string summary = RunAllVerifications();
+            Debug.Log(summary);
+        }
+
+        /// <summary>运行全部场景挂载校验、BoardView 渲染断言与棋盘生成回归检查，失败时抛出明确异常。</summary>
+        public static string RunAllVerifications()
+        {
+            AuctionCollectibleCatalog catalog = AssetDatabase.LoadAssetAtPath<AuctionCollectibleCatalog>(CatalogAssetPath);
+            AssertTrue(catalog != null, $"未能加载藏品目录：{CatalogAssetPath}");
+
+            var report = new StringBuilder();
+            report.AppendLine("[BoardUI 自动化校验通过]");
+
+            AuctionBoardPanel sceneBoardPanel = VerifyMainLogicSceneWiring(catalog, report);
+            VerifyBoardPanelRendering(sceneBoardPanel, catalog, report);
+            VerifyBootstrapViewWiringAndCleanup(sceneBoardPanel, catalog, report);
+
+            string generationSummary = BoardGenerationVerifier.RunAllVerifications();
+            report.AppendLine("- 棋盘生成回归校验：全部通过");
+            report.AppendLine(generationSummary.TrimEnd());
+
+            return report.ToString();
+        }
+
+        /// <summary>核对 MainLogicScene 中的 BoardDisclosureSync、AuctionMatchBootstrap 和 AuctionBoardPanel 挂载与引用接线。</summary>
+        private static AuctionBoardPanel VerifyMainLogicSceneWiring(AuctionCollectibleCatalog catalog, StringBuilder report)
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            AssertTrue(scene.IsValid() && scene.name == "MainLogicScene",
+                $"当前活动场景应为 MainLogicScene，实际为 {scene.name}。");
+
+            GameObject syncGo = FindRootGameObject(scene, "BoardDisclosureSync");
+            AssertTrue(syncGo != null && syncGo.activeSelf, "MainLogicScene 根层级缺少激活的 BoardDisclosureSync 物体。");
+
+            NetworkObject netObj = syncGo.GetComponent<NetworkObject>();
+            BoardDisclosureSync sync = syncGo.GetComponent<BoardDisclosureSync>();
+            AssertTrue(netObj != null && sync != null, "BoardDisclosureSync 物体缺少 NetworkObject 或 BoardDisclosureSync 组件。");
+            AssertTrue(ReferenceEquals(sync.Catalog, catalog), "BoardDisclosureSync.Catalog 应指向 AuctionCollectibleCatalog.asset。");
+
+            GameObject bootstrapGo = FindRootGameObject(scene, "AuctionMatchBootstrap");
+            AssertTrue(bootstrapGo != null && bootstrapGo.activeSelf, "MainLogicScene 根层级缺少激活的 AuctionMatchBootstrap 物体。");
+
+            AuctionMatchBootstrap bootstrap = bootstrapGo.GetComponent<AuctionMatchBootstrap>();
+            AssertTrue(bootstrap != null, "AuctionMatchBootstrap 物体缺少 AuctionMatchBootstrap 组件。");
+            AssertTrue(ReferenceEquals(bootstrap.DisclosureSync, sync), "AuctionMatchBootstrap.DisclosureSync 应绑定场景中的 BoardDisclosureSync。");
+
+            AuctionCollectibleCatalog bootstrapCatalog = GetPrivateField<AuctionCollectibleCatalog>(bootstrap, "catalog");
+            AssertTrue(ReferenceEquals(bootstrapCatalog, catalog), "AuctionMatchBootstrap.catalog 应指向 AuctionCollectibleCatalog.asset。");
+
+            GameObject uiRoot = FindRootGameObject(scene, "UI");
+            AssertTrue(uiRoot != null, "MainLogicScene 缺少 UI 根物体。");
+
+            Transform boardTransform = uiRoot.transform.Find("MainAuctionUI/Layout/Blind Box Board");
+            AssertTrue(boardTransform != null, "未找到 UI/MainAuctionUI/Layout/Blind Box Board。");
+
+            AuctionBoardPanel boardPanel = boardTransform.GetComponent<AuctionBoardPanel>();
+            AssertTrue(boardPanel != null, "Blind Box Board 未挂载 AuctionBoardPanel。");
+            AssertTrue(ReferenceEquals(bootstrap.BoardPanel, boardPanel), "AuctionMatchBootstrap.BoardPanel 应绑定 Blind Box Board 上的 AuctionBoardPanel。");
+
+            GridLayoutGroup cellsGrid = GetPrivateField<GridLayoutGroup>(boardPanel, "cellsGrid");
+            RectTransform footprintsRoot = GetPrivateField<RectTransform>(boardPanel, "itemFootprintsRoot");
+            AuctionBoardItemTile tilePrefab = GetPrivateField<AuctionBoardItemTile>(boardPanel, "tilePrefab");
+            AuctionBoardItemTile expectedTilePrefab = AssetDatabase.LoadAssetAtPath<AuctionBoardItemTile>(TilePrefabAssetPath);
+            AuctionQualityPalette expectedPalette = AssetDatabase.LoadAssetAtPath<AuctionQualityPalette>(QualityPaletteAssetPath);
+
+            AssertTrue(expectedPalette != null, $"未能加载共享品质配色资产：{QualityPaletteAssetPath}");
+            AssertTrue(ReferenceEquals(boardPanel.QualityPalette, expectedPalette), $"AuctionBoardPanel.qualityPalette 应指向 {QualityPaletteAssetPath}。");
+
+            Transform catalogTransform = uiRoot.transform.Find("AuctionCatalogUI");
+            AuctionCatalogPanel catalogPanel = catalogTransform != null ? catalogTransform.GetComponent<AuctionCatalogPanel>() : null;
+            AssertTrue(catalogPanel != null, "未找到 UI/AuctionCatalogUI 上的 AuctionCatalogPanel。");
+            AuctionQualityPalette catalogPalette = GetPrivateField<AuctionQualityPalette>(catalogPanel, "qualityPalette");
+            AssertTrue(ReferenceEquals(catalogPalette, expectedPalette), $"AuctionCatalogPanel.qualityPalette 应与棋盘共用同一份 {QualityPaletteAssetPath}。");
+
+            AssertTrue(cellsGrid != null && cellsGrid.transform.childCount == 120, "AuctionBoardPanel.cellsGrid 应绑定 12×10（120 格）的 Cells 节点。");
+            AssertTrue(footprintsRoot != null && footprintsRoot.childCount == 0, "Item Footprints 不应残留静态美术样板子物体。");
+            AssertTrue(tilePrefab != null && ReferenceEquals(tilePrefab, expectedTilePrefab), $"AuctionBoardPanel.tilePrefab 应指向 {TilePrefabAssetPath}。");
+
+            report.AppendLine("- MainLogicScene 挂载与引用校验：BoardDisclosureSync、AuctionMatchBootstrap、AuctionBoardPanel、共享品质配色 SO 与预制体接线全部完整且无残留样板");
+            return boardPanel;
+        }
+
+        /// <summary>在临时隔离克隆面板上验证 BoardView 空盘、不泄露未揭示轮廓、逐级增量升级、全盘揭示、动态尺寸与清空回收。</summary>
+        private static void VerifyBoardPanelRendering(
+            AuctionBoardPanel sceneBoardPanel,
+            AuctionCollectibleCatalog catalog,
+            StringBuilder report)
+        {
+            GameObject tempCanvasGo = null;
+            try
+            {
+                // 克隆场景中的 Blind Box Board 到临时画布进行离线测试，避免污染已保存场景。
+                tempCanvasGo = new GameObject("Temp_BoardUIVerifyCanvas", typeof(RectTransform), typeof(Canvas));
+                AuctionBoardPanel panel = UnityEngine.Object.Instantiate(sceneBoardPanel, tempCanvasGo.transform, false);
+                panel.gameObject.SetActive(true);
+
+                var view = new BoardView(catalog);
+                var flow = new AuctionFlow(catalog, new System.Random(1001), new GaplessBoardGenerator());
+                flow.SnapshotReady += (seat, snapshot) => { if (seat == 0) view.ApplySnapshot(snapshot); };
+                flow.DeltaReady += (seat, delta) => { if (seat == 0) view.ApplyDelta(delta); };
+
+                MethodInfo onEnable = typeof(AuctionBoardPanel).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic);
+                MethodInfo onDisable = typeof(AuctionBoardPanel).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                panel.BindView(view);
+                onEnable.Invoke(panel, null);
+
+                // 1. 开局空快照：120 个背景格，0 个藏品地块。
+                AuctionBoard board = flow.StartRound(new BoardGenerationRequest(12, 10, 101, 42));
+                AssertEquals(120, panel.ActiveCellCount, "标准 12×10 开局快照应显示 120 个网格单元。");
+                AssertEquals(0, panel.ActiveTileCount, "开局未获得任何线索前不应渲染任何藏品地块。");
+
+                // 2. 仅获得非轮廓逐件线索（占格数/品质/品类）时，绝不在棋盘上泄露其位置。
+                BoardItem targetItem = board.BoardItems[0];
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, targetItem.InstanceId,
+                    Effect.OccupiedCells | Effect.Quality | Effect.Category);
+                AssertEquals(0, panel.ActiveTileCount, "未获得 Outline 权限的藏品不得绘制到棋盘格子上。");
+
+                // 3. 逐级增量揭示另一件藏品：Outline -> +Quality -> +Category -> +Identity。
+                BoardItem progressiveItem = board.BoardItems[1];
+                AssertTrue(catalog.TryGetById(progressiveItem.CollectibleId, out AuctionCollectibleCatalog.Entry entry),
+                    "测试藏品必须存在于目录中。");
+
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Outline);
+                AssertEquals(1, panel.ActiveTileCount, "仅揭示 Outline 后应恰好渲染 1 个藏品地块。");
+                AuctionBoardItemTile tile = panel.ActiveTiles[0];
+                AssertEquals(progressiveItem.InstanceId, tile.InstanceId, "渲染地块实例 ID 不匹配。");
+                AssertTrue(!tile.IsGridIconVisible && !tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible,
+                    "仅 Outline 态不应显示图标或品质菱形。");
+
+                // 核对像素坐标与尺寸公式（padding=2, cell=52, spacing=4）。
+                var tileRect = (RectTransform)tile.transform;
+                float expectedX = 2f + progressiveItem.Position.x * 56f;
+                float expectedY = -(2f + progressiveItem.Position.y * 56f);
+                float expectedW = entry.GridSize.x * 52f + (entry.GridSize.x - 1) * 4f;
+                float expectedH = entry.GridSize.y * 52f + (entry.GridSize.y - 1) * 4f;
+                AssertApprox(expectedX, tileRect.anchoredPosition.x, "地块左上 X 像素坐标与网格不对齐。");
+                AssertApprox(expectedY, tileRect.anchoredPosition.y, "地块左上 Y 像素坐标与网格不对齐。");
+                AssertApprox(expectedW, tileRect.sizeDelta.x, "地块宽度像素尺寸与占格不对齐。");
+                AssertApprox(expectedH, tileRect.sizeDelta.y, "地块高度像素尺寸与占格不对齐。");
+
+                Color outlineBorder = panel.QualityPalette.OutlineBorderColor;
+                AssertColorApprox(outlineBorder, tile.BorderColor, "纯 Outline 态外边框应为中性轮廓色。");
+
+                // 升级至 Outline + Quality：品质色 + 菱形。
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Quality);
+                AssertEquals(1, panel.ActiveTileCount, "追加 Quality 不应增加重复地块。");
+                tile = panel.ActiveTiles[0];
+                AssertTrue(tile.IsQualityMarkVisible && !tile.IsCategoryIconVisible && !tile.IsGridIconVisible,
+                    "Outline + Quality 态应显示品质菱形并隐藏图标。");
+                AssertTrue(!ColorsApprox(outlineBorder, tile.BorderColor), "Outline + Quality 态应切换为品质边框色。");
+
+                // 升级至 Outline + Quality + Category：品类图标替换菱形。
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Category);
+                tile = panel.ActiveTiles[0];
+                AssertTrue(tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible && !tile.IsGridIconVisible,
+                    "Outline + Quality + Category 态应显示品类图标并隐藏菱形。");
+
+                // 升级至 FullInformation（含 Identity）：格子图标替换品类图标。
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Identity | Effect.Value);
+                tile = panel.ActiveTiles[0];
+                AssertTrue(tile.IsGridIconVisible && !tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible,
+                    "Identity 揭示后应显示 GridIcon 并隐藏品类图标与品质菱形。");
+
+                // 4. 开启同布局新一局以与 AuctionFlow 版本号对齐，验证界面停用期间收到全盘揭示，重新启用后立即补刷全部 46 件藏品。
+                board = flow.StartRound(new BoardGenerationRequest(12, 10, 101, 42));
+                AssertEquals(0, panel.ActiveTileCount, "新局开局快照应重置回 0 个地块。");
+
+                onDisable.Invoke(panel, null);
+                AssertEquals(0, GetEventSubscriberCount(view, "Changed"), "停用棋盘面板后应退订 BoardView.Changed。");
+
+                flow.RevealAll();
+                AssertEquals(0, panel.ActiveTileCount, "停用期间不应触发无谓重绘。");
+
+                onEnable.Invoke(panel, null);
+                AssertEquals(1, GetEventSubscriberCount(view, "Changed"), "重新启用后应恢复订阅 BoardView.Changed。");
+                AssertEquals(board.BoardItems.Count, panel.ActiveTileCount, "RevealAll 后重新启用应渲染全部 46 件藏品。");
+                for (int i = 0; i < panel.ActiveTiles.Count; i++)
+                    AssertTrue(panel.ActiveTiles[i].IsGridIconVisible, $"全盘揭示后第 {i} 件应显示完整图标。");
+
+                // 5. 动态非标准尺寸（6×5）适配与 Clear() 回收还原。
+                AuctionBoard smallBoard = flow.StartRound(new BoardGenerationRequest(6, 5, 24, 9));
+                AssertEquals(30, panel.ActiveCellCount, "6×5 棋盘应激活 30 个背景网格单元。");
+                AssertEquals(0, panel.ActiveTileCount, "新局开局快照应回收上一局全部地块。");
+                flow.RevealAll();
+                AssertEquals(smallBoard.BoardItems.Count, panel.ActiveTileCount, "6×5 棋盘全盘揭示后地块数应与件数一致。");
+
+                view.Clear();
+                AssertEquals(0, panel.ActiveTileCount, "BoardView.Clear() 后应回收全部地块。");
+                AssertEquals(120, panel.ActiveCellCount, "清空视图后应恢复默认 12×10 空白网格。");
+
+                panel.UnbindView();
+                AssertTrue(panel.BoundView == null, "UnbindView 后 BoundView 应为空。");
+                AssertEquals(0, GetEventSubscriberCount(view, "Changed"), "UnbindView 后不得残留 BoardView.Changed 订阅。");
+            }
+            finally
+            {
+                if (tempCanvasGo != null)
+                    UnityEngine.Object.DestroyImmediate(tempCanvasGo);
+            }
+
+            report.AppendLine("- BoardView 渲染与披露边界校验：空盘、无轮廓防泄露、Outline→Quality→Category→Identity 逐级刷新、隐藏补刷、46 件全盘揭示、6×5 动态网格与对象池回收全部通过");
+        }
+
+        /// <summary>校验 AuctionMatchBootstrap 对 BoardDisclosureSync.ViewReady / ViewReleased 的客户端接线与反订阅清理。</summary>
+        private static void VerifyBootstrapViewWiringAndCleanup(
+            AuctionBoardPanel sceneBoardPanel,
+            AuctionCollectibleCatalog catalog,
+            StringBuilder report)
+        {
+            GameObject tempRoot = null;
+            GameObject tempSyncGo = null;
+            try
+            {
+                tempRoot = new GameObject("Temp_BootstrapViewVerify");
+                // NetworkObject 在未启动监听时修改父节点会触发 NGO 报错，因此保持根级并在 finally 独立销毁。
+                tempSyncGo = new GameObject("Temp_BoardDisclosureSync");
+                BoardDisclosureSync sync = tempSyncGo.AddComponent<BoardDisclosureSync>();
+
+                AuctionBoardPanel panel = UnityEngine.Object.Instantiate(sceneBoardPanel, tempRoot.transform, false);
+                panel.gameObject.SetActive(true);
+
+                AuctionMatchBootstrap bootstrap = new GameObject("Bootstrap").AddComponent<AuctionMatchBootstrap>();
+                bootstrap.transform.SetParent(tempRoot.transform, false);
+                bootstrap.SetCatalog(catalog);
+                bootstrap.AttachBoardPanel(panel);
+                bootstrap.AttachSync(sync);
+
+                AssertEquals(1, GetEventSubscriberCount(sync, "ViewReady"), "AttachSync 后应订阅 Sync.ViewReady。");
+                AssertEquals(1, GetEventSubscriberCount(sync, "ViewReleased"), "AttachSync 后应订阅 Sync.ViewReleased。");
+
+                var mockView = new BoardView(catalog);
+                InvokeEvent(sync, "ViewReady", mockView);
+                AssertTrue(ReferenceEquals(panel.BoundView, mockView), "Sync.ViewReady 应将本地 BoardView 自动绑定到棋盘面板。");
+
+                InvokeEvent(sync, "ViewReleased", mockView);
+                AssertTrue(panel.BoundView == null, "Sync.ViewReleased 应解绑并清空棋盘面板。");
+
+                MethodInfo onDisable = typeof(AuctionMatchBootstrap).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
+                onDisable.Invoke(bootstrap, null);
+                AssertEquals(0, GetEventSubscriberCount(sync, "ViewReady"), "停用装配根后 Sync.ViewReady 应清空。");
+                AssertEquals(0, GetEventSubscriberCount(sync, "ViewReleased"), "停用装配根后 Sync.ViewReleased 应清空。");
+            }
+            finally
+            {
+                if (tempRoot != null)
+                    UnityEngine.Object.DestroyImmediate(tempRoot);
+                if (tempSyncGo != null)
+                    UnityEngine.Object.DestroyImmediate(tempSyncGo);
+            }
+
+            report.AppendLine("- AuctionMatchBootstrap 客户端视图接线校验：ViewReady 自动绑定、ViewReleased 自动解绑与停用反订阅清理全部通过");
+        }
+
+        /// <summary>通过内部构造函数构造单次增量并应用到本地 BoardView，用于精确验证单种揭示标记。</summary>
+        private static void ApplySyntheticDelta(BoardView view, int roundId, int version, int instanceId, Effect addedEffect)
+        {
+            ConstructorInfo ctor = typeof(BoardDelta).GetConstructor(
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(int), typeof(int), typeof(Dictionary<int, Effect>), typeof(ClueEntry) },
+                null);
+            AssertTrue(ctor != null, "未能定位 BoardDelta 内部构造函数。");
+
+            var delta = (BoardDelta)ctor.Invoke(new object[]
+            {
+                roundId,
+                version,
+                new Dictionary<int, Effect> { { instanceId, addedEffect } },
+                null
+            });
+            view.ApplyDelta(delta);
+        }
+
+        /// <summary>按名称查找指定场景的根物体。</summary>
+        private static GameObject FindRootGameObject(Scene scene, string name)
+        {
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i].name == name)
+                    return roots[i];
+            }
+
+            return null;
+        }
+
+        /// <summary>读取目标对象的私有实例字段。</summary>
+        private static T GetPrivateField<T>(object target, string fieldName)
+        {
+            FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            AssertTrue(field != null, $"类型 {target.GetType().Name} 缺少私有字段 {fieldName}。");
+            return (T)field.GetValue(target);
+        }
+
+        /// <summary>读取指定事件的当前订阅者数量。</summary>
+        private static int GetEventSubscriberCount(object target, string eventName)
+        {
+            FieldInfo field = target.GetType().GetField(eventName, BindingFlags.Instance | BindingFlags.NonPublic);
+            var del = field?.GetValue(target) as Delegate;
+            return del == null ? 0 : del.GetInvocationList().Length;
+        }
+
+        /// <summary>在离线校验中触发目标对象上的单参数事件。</summary>
+        private static void InvokeEvent<TArg>(object target, string eventName, TArg arg)
+        {
+            FieldInfo field = target.GetType().GetField(eventName, BindingFlags.Instance | BindingFlags.NonPublic);
+            var handler = field?.GetValue(target) as Action<TArg>;
+            handler?.Invoke(arg);
+        }
+
+        /// <summary>判断两个颜色各通道是否近似相等。</summary>
+        private static bool ColorsApprox(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) < 0.01f &&
+            Mathf.Abs(a.g - b.g) < 0.01f &&
+            Mathf.Abs(a.b - b.b) < 0.01f &&
+            Mathf.Abs(a.a - b.a) < 0.01f;
+
+        /// <summary>断言两个颜色近似一致。</summary>
+        private static void AssertColorApprox(Color expected, Color actual, string message)
+        {
+            if (!ColorsApprox(expected, actual))
+                throw new InvalidOperationException($"[校验失败] {message} (expected={expected}, actual={actual})");
+        }
+
+        /// <summary>断言两个浮点数在 0.05 像素容差内一致。</summary>
+        private static void AssertApprox(float expected, float actual, string message)
+        {
+            if (Mathf.Abs(expected - actual) > 0.05f)
+                throw new InvalidOperationException($"[校验失败] {message} (expected={expected}, actual={actual})");
+        }
+
+        /// <summary>断言布尔条件为真。</summary>
+        private static void AssertTrue(bool condition, string message)
+        {
+            if (!condition)
+                throw new InvalidOperationException($"[校验失败] {message}");
+        }
+
+        /// <summary>断言两个值相等。</summary>
+        private static void AssertEquals<T>(T expected, T actual, string message)
+        {
+            if (!EqualityComparer<T>.Default.Equals(expected, actual))
+                throw new InvalidOperationException($"[校验失败] {message} (expected={expected}, actual={actual})");
+        }
+    }
+}

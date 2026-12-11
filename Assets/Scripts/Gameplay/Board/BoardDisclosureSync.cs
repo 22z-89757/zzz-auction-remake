@@ -23,6 +23,12 @@ namespace AuctionRemake.Gameplay.Board
         /// <summary>本地客户端缓存的棋盘可见视图。</summary>
         public BoardView View { get; private set; }
 
+        /// <summary>本地客户端缓存的棋盘可见视图就绪后触发，供装配根绑定棋盘界面。</summary>
+        public event Action<BoardView> ViewReady;
+
+        /// <summary>网络对象销毁并清空本地视图后触发，供装配根解绑并重置棋盘界面。</summary>
+        public event Action<BoardView> ViewReleased;
+
         /// <summary>服务端网络对象就绪后触发，供场景装配根挂载服务端业务流程。</summary>
         public event Action ServerReady;
 
@@ -32,11 +38,13 @@ namespace AuctionRemake.Gameplay.Board
         /// <summary>新席位绑定成功或已绑定客户端请求恢复快照时触发，参数为目标席位索引。</summary>
         public event Action<int> SeatResyncRequested;
 
-        /// <summary>在网络对象就绪后建立本地视图，并在服务端注册断连监听后通知装配根。</summary>
+        /// <summary>在网络对象就绪后建立本地视图并通知界面绑定，并在服务端注册断连监听后通知装配根。</summary>
         public override void OnNetworkSpawn()
         {
             View = new BoardView(catalog);
             View.SnapshotNeeded += RequestSnapshot;
+            // 主机本地客户端与纯远程客户端共用同一视图就绪通知路径。
+            ViewReady?.Invoke(View);
             if (!IsServer) return;
             NetworkManager.OnClientDisconnectCallback += Unbind;
             ServerReady?.Invoke();
@@ -117,8 +125,11 @@ namespace AuctionRemake.Gameplay.Board
             Array.Clear(clients, 0, clients.Length);
             if (View != null)
             {
-                View.SnapshotNeeded -= RequestSnapshot;
-                View.Clear();
+                BoardView releasedView = View;
+                releasedView.SnapshotNeeded -= RequestSnapshot;
+                releasedView.Clear();
+                View = null;
+                ViewReleased?.Invoke(releasedView);
             }
         }
     }

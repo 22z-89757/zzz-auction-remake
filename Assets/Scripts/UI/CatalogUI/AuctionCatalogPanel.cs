@@ -47,7 +47,7 @@ namespace AuctionRemake.UI
         [SerializeField] private ShapeOption[] shapeOptions;
         [SerializeField] private FilterOption[] qualityOptions;
         [SerializeField] private FilterOption[] categoryOptions;
-        [SerializeField] private Color[] qualityColors;
+        [SerializeField] private AuctionQualityPalette qualityPalette;
         [SerializeField] private Color optionColor;
         [SerializeField] private Color selectedColor;
         [SerializeField] private Vector2 listPadding = new(10, 9);
@@ -276,8 +276,9 @@ namespace AuctionRemake.UI
             var card = availableCards.Count > 0 ? availableCards.Pop() : Instantiate(cardPrefab, scroll.content, false);
             int entryIndex = result.Indices[resultIndex];
             var entry = catalog.Entries[entryIndex];
-            int colorIndex = entry.Quality - 1;
-            Color color = colorIndex >= 0 && colorIndex < qualityColors.Length ? qualityColors[colorIndex] : optionColor;
+            Color color = qualityPalette != null
+                ? qualityPalette.GetCatalogBackdropColor(entry.Quality, optionColor)
+                : optionColor;
             shapeIcons.TryGetValue(entry.GridSize, out var shape);
             card.Bind(entry, valueDisplays[entryIndex], color, shape);
             ((RectTransform)card.transform).anchoredPosition = new Vector2(

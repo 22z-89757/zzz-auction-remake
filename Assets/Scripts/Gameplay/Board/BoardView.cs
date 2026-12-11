@@ -15,8 +15,10 @@ namespace AuctionRemake.Gameplay.Board
         public IReadOnlyList<Vector2Int> Outline { get; }
         public string Name { get; }
         public Sprite Icon { get; }
+        public Sprite GridIcon { get; }
         public int? Quality { get; }
         public int? Category { get; }
+        public Sprite CategoryIcon { get; }
         public int? Value { get; }
         public int? OccupiedCells { get; }
 
@@ -33,9 +35,14 @@ namespace AuctionRemake.Gameplay.Board
             {
                 Name = data.DisplayName;
                 Icon = data.OriginalIcon;
+                GridIcon = data.GridIcon;
             }
             if (fields.HasFlag(Effect.Quality)) Quality = data.Quality;
-            if (fields.HasFlag(Effect.Category)) Category = data.CategoryId;
+            if (fields.HasFlag(Effect.Category))
+            {
+                Category = data.CategoryId;
+                CategoryIcon = data.CategoryIcon;
+            }
             if (fields.HasFlag(Effect.Value)) Value = data.Value;
             if (fields.HasFlag(Effect.OccupiedCells)) OccupiedCells = item.OccupiedCells.Count;
         }
