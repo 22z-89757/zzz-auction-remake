@@ -60,6 +60,7 @@ crashlytics-build.properties
 
 # Agent local state and histories (keep shared instructions and configuration)
 /.codex/cache/
+/.codex/config.toml
 /.codex/log/
 /.codex/logs/
 /.codex/sessions/
