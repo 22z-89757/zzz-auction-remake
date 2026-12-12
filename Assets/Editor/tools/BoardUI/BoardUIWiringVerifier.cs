@@ -9,6 +9,7 @@ using AuctionRemake.Gameplay.Board;
 using AuctionRemake.UI;
 using Unity.Netcode;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -17,16 +18,17 @@ using Effect = AuctionRemake.Data.AuctionClueRevealEffects;
 namespace AuctionRemake.EditorTools.BoardUI
 {
     /// <summary>
-    /// 主场景棋盘 UI 与单局装配根的编辑器自动化验证工具。
-    /// 覆盖 MainLogicScene 挂载完整性、BoardView 披露权限渲染、逐级线索升级、动态尺寸适配、对象池回收以及装配解绑清理。
+    /// 验证大厅与棋盘场景的职责分离、单局装配及棋盘渲染。
     /// </summary>
     public static class BoardUIWiringVerifier
     {
+        private const string MainScenePath = "Assets/Scenes/MainLogicScene.unity";
+        private const string BoardScenePath = "Assets/Scenes/" + AuctionBoardSceneFlow.SceneName + ".unity";
         private const string CatalogAssetPath = "Assets/Data/SOdata/AuctionCollectibleCatalog.asset";
         private const string QualityPaletteAssetPath = "Assets/Data/SOdata/AuctionQualityPalette.asset";
         private const string TilePrefabAssetPath = "Assets/Prefab/AuctionBoardItemTile.prefab";
 
-        /// <summary>Unity 编辑器菜单入口：校验 MainLogicScene 挂载与棋盘 UI 渲染并输出结果到 Console。</summary>
+        /// <summary>从编辑器菜单校验场景装配与棋盘 UI 渲染并输出结果。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/验证棋盘UI与场景装配")]
         public static void RunFromMenu()
         {
@@ -37,15 +39,39 @@ namespace AuctionRemake.EditorTools.BoardUI
         /// <summary>运行全部场景挂载校验、BoardView 渲染断言与棋盘生成回归检查，失败时抛出明确异常。</summary>
         public static string RunAllVerifications()
         {
+            AssertTrue(!EditorApplication.isPlayingOrWillChangePlaymode, "请在编辑模式下验证棋盘 UI 与场景装配。");
+            AssertTrue(SceneUtility.GetBuildIndexByScenePath(BoardScenePath) >= 0, "棋盘场景未加入构建列表。");
             AuctionCollectibleCatalog catalog = AssetDatabase.LoadAssetAtPath<AuctionCollectibleCatalog>(CatalogAssetPath);
             AssertTrue(catalog != null, $"未能加载藏品目录：{CatalogAssetPath}");
 
             var report = new StringBuilder();
             report.AppendLine("[BoardUI 自动化校验通过]");
 
-            AuctionBoardPanel sceneBoardPanel = VerifyMainLogicSceneWiring(catalog, report);
-            VerifyBoardPanelRendering(sceneBoardPanel, catalog, report);
-            VerifyBootstrapViewWiringAndCleanup(sceneBoardPanel, catalog, report);
+            Scene mainScene = SceneManager.GetSceneByPath(MainScenePath);
+            Scene boardScene = SceneManager.GetSceneByPath(BoardScenePath);
+            bool mainWasLoaded = mainScene.isLoaded;
+            bool boardWasLoaded = boardScene.isLoaded;
+            bool removeMain = !mainScene.IsValid();
+            bool removeBoard = !boardScene.IsValid();
+            try
+            {
+                if (!mainWasLoaded)
+                    mainScene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+                if (!boardWasLoaded)
+                    boardScene = EditorSceneManager.OpenScene(BoardScenePath, OpenSceneMode.Additive);
+
+                AuctionBoardPanel sceneBoardPanel = VerifySceneWiring(mainScene, boardScene, catalog, report);
+                VerifyBoardPanelRendering(sceneBoardPanel, catalog, report);
+                VerifyBootstrapViewWiringAndCleanup(sceneBoardPanel, catalog, report);
+            }
+            finally
+            {
+                // 只关闭此次校验加载的场景，保留用户原先打开或卸载的场景。
+                if (!boardWasLoaded && boardScene.isLoaded)
+                    EditorSceneManager.CloseScene(boardScene, removeBoard);
+                if (!mainWasLoaded && mainScene.isLoaded)
+                    EditorSceneManager.CloseScene(mainScene, removeMain);
+            }
 
             string generationSummary = BoardGenerationVerifier.RunAllVerifications();
             report.AppendLine("- 棋盘生成回归校验：全部通过");
@@ -54,23 +80,47 @@ namespace AuctionRemake.EditorTools.BoardUI
             return report.ToString();
         }
 
-        /// <summary>核对 MainLogicScene 中的 BoardDisclosureSync、AuctionMatchBootstrap 和 AuctionBoardPanel 挂载与引用接线。</summary>
-        private static AuctionBoardPanel VerifyMainLogicSceneWiring(AuctionCollectibleCatalog catalog, StringBuilder report)
+        /// <summary>检查指定界面只挂在所属场景的 UI 根节点下。</summary>
+        private static void VerifyExclusivePanels(Transform owner, Transform other, params string[] names)
         {
-            Scene scene = SceneManager.GetActiveScene();
-            AssertTrue(scene.IsValid() && scene.name == "MainLogicScene",
-                $"当前活动场景应为 MainLogicScene，实际为 {scene.name}。");
+            foreach (string name in names)
+            {
+                AssertTrue(owner.Find(name) != null, $"{owner.gameObject.scene.name} 缺少 UI/{name}。");
+                AssertTrue(other.Find(name) == null, $"{other.gameObject.scene.name} 不应包含 UI/{name}。");
+            }
+        }
 
-            GameObject syncGo = FindRootGameObject(scene, "BoardDisclosureSync");
-            AssertTrue(syncGo != null && syncGo.activeSelf, "MainLogicScene 根层级缺少激活的 BoardDisclosureSync 物体。");
+        /// <summary>核对大厅与棋盘界面归属、单局组件接线与共享配色，返回棋盘面板供渲染校验复用。</summary>
+        private static AuctionBoardPanel VerifySceneWiring(
+            Scene mainScene, Scene boardScene, AuctionCollectibleCatalog catalog, StringBuilder report)
+        {
+            foreach (GameObject root in mainScene.GetRootGameObjects())
+            {
+                AssertTrue(root.GetComponentInChildren<BoardDisclosureSync>(true) == null, "大厅不应提前创建 BoardDisclosureSync。");
+                AssertTrue(root.GetComponentInChildren<AuctionMatchBootstrap>(true) == null, "大厅不应提前创建 AuctionMatchBootstrap。");
+            }
+
+            GameObject mainUI = FindRootGameObject(mainScene, "UI");
+            GameObject boardUI = FindRootGameObject(boardScene, "UI");
+            AssertTrue(mainUI != null && boardUI != null, "大厅和棋盘场景都应包含 UI 根物体。");
+            VerifyExclusivePanels(mainUI.transform, boardUI.transform,
+                "AuctionLobbyUI", "CharacterSelectionUI", "AuctionCatalogUI", "AuctionTutorialUI");
+            VerifyExclusivePanels(boardUI.transform, mainUI.transform,
+                "MainAuctionUI", "AuctionBidUI", "ClueHistoryUI", "AuctionPhaseTransitionUI", "AuctionSettlementUI", "AuctionVictoryRewardUI");
+            AssertTrue(boardUI.transform.Find("MainAuctionUI").gameObject.activeInHierarchy, "棋盘场景应默认显示 MainAuctionUI。");
+            VerifyNavigation(mainUI.GetComponent<AuctionBoardSceneFlow>());
+            VerifyNavigation(boardUI.GetComponent<AuctionBoardNavigation>());
+
+            GameObject syncGo = FindRootGameObject(boardScene, "BoardDisclosureSync");
+            AssertTrue(syncGo != null && syncGo.activeSelf, "AuctionBoardScene 根层级缺少激活的 BoardDisclosureSync 物体。");
 
             NetworkObject netObj = syncGo.GetComponent<NetworkObject>();
             BoardDisclosureSync sync = syncGo.GetComponent<BoardDisclosureSync>();
             AssertTrue(netObj != null && sync != null, "BoardDisclosureSync 物体缺少 NetworkObject 或 BoardDisclosureSync 组件。");
             AssertTrue(ReferenceEquals(sync.Catalog, catalog), "BoardDisclosureSync.Catalog 应指向 AuctionCollectibleCatalog.asset。");
 
-            GameObject bootstrapGo = FindRootGameObject(scene, "AuctionMatchBootstrap");
-            AssertTrue(bootstrapGo != null && bootstrapGo.activeSelf, "MainLogicScene 根层级缺少激活的 AuctionMatchBootstrap 物体。");
+            GameObject bootstrapGo = FindRootGameObject(boardScene, "AuctionMatchBootstrap");
+            AssertTrue(bootstrapGo != null && bootstrapGo.activeSelf, "AuctionBoardScene 根层级缺少激活的 AuctionMatchBootstrap 物体。");
 
             AuctionMatchBootstrap bootstrap = bootstrapGo.GetComponent<AuctionMatchBootstrap>();
             AssertTrue(bootstrap != null, "AuctionMatchBootstrap 物体缺少 AuctionMatchBootstrap 组件。");
@@ -79,10 +129,7 @@ namespace AuctionRemake.EditorTools.BoardUI
             AuctionCollectibleCatalog bootstrapCatalog = GetPrivateField<AuctionCollectibleCatalog>(bootstrap, "catalog");
             AssertTrue(ReferenceEquals(bootstrapCatalog, catalog), "AuctionMatchBootstrap.catalog 应指向 AuctionCollectibleCatalog.asset。");
 
-            GameObject uiRoot = FindRootGameObject(scene, "UI");
-            AssertTrue(uiRoot != null, "MainLogicScene 缺少 UI 根物体。");
-
-            Transform boardTransform = uiRoot.transform.Find("MainAuctionUI/Layout/Blind Box Board");
+            Transform boardTransform = boardUI.transform.Find("MainAuctionUI/Layout/Blind Box Board");
             AssertTrue(boardTransform != null, "未找到 UI/MainAuctionUI/Layout/Blind Box Board。");
 
             AuctionBoardPanel boardPanel = boardTransform.GetComponent<AuctionBoardPanel>();
@@ -98,7 +145,7 @@ namespace AuctionRemake.EditorTools.BoardUI
             AssertTrue(expectedPalette != null, $"未能加载共享品质配色资产：{QualityPaletteAssetPath}");
             AssertTrue(ReferenceEquals(boardPanel.QualityPalette, expectedPalette), $"AuctionBoardPanel.qualityPalette 应指向 {QualityPaletteAssetPath}。");
 
-            Transform catalogTransform = uiRoot.transform.Find("AuctionCatalogUI");
+            Transform catalogTransform = mainUI.transform.Find("AuctionCatalogUI");
             AuctionCatalogPanel catalogPanel = catalogTransform != null ? catalogTransform.GetComponent<AuctionCatalogPanel>() : null;
             AssertTrue(catalogPanel != null, "未找到 UI/AuctionCatalogUI 上的 AuctionCatalogPanel。");
             AuctionQualityPalette catalogPalette = GetPrivateField<AuctionQualityPalette>(catalogPanel, "qualityPalette");
@@ -108,8 +155,26 @@ namespace AuctionRemake.EditorTools.BoardUI
             AssertTrue(footprintsRoot != null && footprintsRoot.childCount == 0, "Item Footprints 不应残留静态美术样板子物体。");
             AssertTrue(tilePrefab != null && ReferenceEquals(tilePrefab, expectedTilePrefab), $"AuctionBoardPanel.tilePrefab 应指向 {TilePrefabAssetPath}。");
 
-            report.AppendLine("- MainLogicScene 挂载与引用校验：BoardDisclosureSync、AuctionMatchBootstrap、AuctionBoardPanel、共享品质配色 SO 与预制体接线全部完整且无残留样板");
+            report.AppendLine("- 大厅与棋盘界面已分离，棋盘场景的同步、单局装配、棋盘面板、共享配色与预制体引用校验通过");
             return boardPanel;
+        }
+
+        /// <summary>确保两端导航组件的序列化引用均已接线，并且只引用各自场景内的对象。</summary>
+        private static void VerifyNavigation(MonoBehaviour navigation)
+        {
+            AssertTrue(navigation != null, "场景 UI 根节点缺少导航组件。");
+            using var serialized = new SerializedObject(navigation);
+            var property = serialized.GetIterator();
+            while (property.NextVisible(true))
+            {
+                if (property.propertyType != SerializedPropertyType.ObjectReference || property.name == "m_Script")
+                    continue;
+
+                var target = property.objectReferenceValue;
+                var owner = target is Component component ? component.gameObject : target as GameObject;
+                AssertTrue(owner != null && owner.scene == navigation.gameObject.scene,
+                    $"{navigation.GetType().Name}.{property.name} 未绑定到所在场景的物体。");
+            }
         }
 
         /// <summary>在临时隔离克隆面板上验证 BoardView 空盘、不泄露未揭示轮廓、逐级增量升级、全盘揭示、动态尺寸与清空回收。</summary>

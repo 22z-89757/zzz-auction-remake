@@ -3,13 +3,14 @@ using UnityEngine.UI;
 
 namespace AuctionRemake.Networking
 {
-    /// <summary>在主场景提供临时的直连测试操作和状态显示。</summary>
+    /// <summary>处理开始页的房间连接与选场次页的成员显示。</summary>
     [DisallowMultipleComponent]
     public sealed class DirectIpConnectionPanel : MonoBehaviour
     {
         [SerializeField] private DirectIpConnectionEntry connection;
-        [SerializeField] private GameObject details;
-        [SerializeField] private Button toggleButton;
+        [SerializeField] private AuctionRoom room;
+        [SerializeField] private Text[] members;
+        [SerializeField] private Button copyButton;
         [SerializeField] private InputField address;
         [SerializeField] private InputField port;
         [SerializeField] private Button hostButton;
@@ -18,6 +19,15 @@ namespace AuctionRemake.Networking
         [SerializeField] private Text status;
         [SerializeField] private Text error;
 
+        [SerializeField] private GameObject menu;
+        [SerializeField] private GameObject form;
+        [SerializeField] private Text heading;
+        [SerializeField] private Text hint;
+        [SerializeField] private Text roomAddress;
+        [SerializeField] private Text menuError;
+        private string localAddress;
+        private string remoteAddress = "";
+        private bool creating;
         private NetworkSession session;
         private string inputError;
 
@@ -25,8 +35,24 @@ namespace AuctionRemake.Networking
         private void OnEnable()
         {
             session = connection.Session;
+            address.characterLimit = 21;
+            if (session.State == NetworkSessionState.Offline && address.text == "127.0.0.1")
+            {
+                try
+                {
+                    foreach (var ip in System.Net.Dns.GetHostAddresses(System.Net.Dns.GetHostName()))
+                    {
+                        if (ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork || System.Net.IPAddress.IsLoopback(ip)) continue;
+                        address.text = ip.ToString();
+                        break;
+                    }
+                }
+                catch (System.Net.Sockets.SocketException) { /* 无网卡时仍可本机测试。 */ }
+            }
+            localAddress = address.text;
             session.Changed += Refresh;
-            toggleButton.onClick.AddListener(Toggle);
+            room.Changed += Refresh;
+            copyButton.onClick.AddListener(CopyAddress);
             hostButton.onClick.AddListener(Host);
             joinButton.onClick.AddListener(Join);
             disconnectButton.onClick.AddListener(session.Stop);
@@ -37,21 +63,65 @@ namespace AuctionRemake.Networking
         private void OnDisable()
         {
             session.Changed -= Refresh;
-            toggleButton.onClick.RemoveListener(Toggle);
+            room.Changed -= Refresh;
+            copyButton.onClick.RemoveListener(CopyAddress);
             hostButton.onClick.RemoveListener(Host);
             joinButton.onClick.RemoveListener(Join);
             disconnectButton.onClick.RemoveListener(session.Stop);
         }
 
-        /// <summary>展开或收起直连操作区。</summary>
-        private void Toggle()
+        /// <summary>切换创建与加入表单，分别保存本机和远端地址。</summary>
+        public void OpenForm(bool host)
         {
-            details.SetActive(!details.activeSelf);
+            creating = host;
+            heading.text = host ? "创建房间" : "加入房间";
+            hint.text = host ? "选择本机局域网 IP，建房后可复制地址。" : "输入房主 IP，也可直接粘贴 IP:端口。";
+            address.text = host ? localAddress : remoteAddress;
+            hostButton.gameObject.SetActive(host);
+            joinButton.gameObject.SetActive(!host);
+            menu.SetActive(false);
+            form.SetActive(true);
+            error.text = "";
         }
 
-        /// <summary>用输入的监听地址创建主机。</summary>
+        /// <summary>取消连接并返回开始菜单。</summary>
+        public void Back()
+        {
+            if (creating) localAddress = address.text;
+            else remoteAddress = address.text;
+            if (session.State == NetworkSessionState.Connecting) session.Stop();
+            form.SetActive(false);
+            menu.SetActive(true);
+            menuError.text = "";
+        }
+
+        /// <summary>创建只允许自己的房间并进入场次选择。</summary>
+        public void Solo()
+        {
+            inputError = null;
+            room.StartSolo(connection);
+        }
+
+        /// <summary>退出独立程序，编辑器内结束运行。</summary>
+        public void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>复制房间地址及端口。</summary>
+        private void CopyAddress()
+        {
+            GUIUtility.systemCopyBuffer = $"{address.text}:{port.text}";
+        }
+
+        /// <summary>使用指定的本机 IPv4 地址监听。</summary>
         private void Host()
         {
+            localAddress = address.text;
             if (TryReadPort(out int value))
                 connection.StartHost(address.text, value);
         }
@@ -59,6 +129,13 @@ namespace AuctionRemake.Networking
         /// <summary>加入输入地址对应的主机。</summary>
         private void Join()
         {
+            string[] endpoint = address.text.Trim().Split(':');
+            if (endpoint.Length == 2 && ushort.TryParse(endpoint[1], out ushort pastedPort))
+            {
+                address.text = endpoint[0];
+                port.text = pastedPort.ToString();
+            }
+            remoteAddress = address.text;
             if (TryReadPort(out int value))
                 connection.Connect(address.text, value);
         }
@@ -79,8 +156,35 @@ namespace AuctionRemake.Networking
             bool offline = session.State == NetworkSessionState.Offline;
             address.interactable = port.interactable = hostButton.interactable = joinButton.interactable = offline;
             disconnectButton.interactable = !offline && session.State != NetworkSessionState.Stopping;
-            status.text = $"{session.State}  |  {session.Role}  |  ID {session.LocalClientId?.ToString() ?? "—"}";
-            error.text = inputError ?? session.LastError ?? string.Empty;
+            bool active = session.State == NetworkSessionState.Active;
+            if (active && session.Role == NetworkSessionRole.Host)
+            {
+                // 单人快捷开局使用回环地址，回到大厅后显示实际监听端点。
+                var endpoint = connection.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData;
+                address.text = endpoint.ServerListenAddress;
+                port.text = endpoint.Port.ToString();
+            }
+            if (active)
+            {
+                form.SetActive(false);
+                menu.SetActive(true);
+            }
+            copyButton.interactable = active && !room.Solo;
+            roomAddress.text = room.Solo ? "单人游戏" : $"{address.text}:{port.text}";
+            menuError.text = offline ? session.LastError ?? "" : "";
+            if (session.State == NetworkSessionState.Connecting) error.text = "正在连接…";
+            status.text = active ? $"联机房间   {room.Count}/4" : offline ? "联机房间   0/4" :
+                session.State == NetworkSessionState.Stopping ? "正在退出" : "正在连接";
+            for (int i = 0; i < members.Length; i++)
+            {
+                ulong id = active ? room.Member(i) : AuctionRoom.Empty;
+                string label = id == AuctionRoom.Empty ? "等待加入" : id == 0 ? "房主" : $"玩家 {id}";
+                if (id != AuctionRoom.Empty && id == session.LocalClientId) label += "（我）";
+                members[i].text = $"  0{i + 1}     {label}";
+                members[i].color = id == AuctionRoom.Empty ? new Color(0.61f, 0.63f, 0.65f) :
+                    id == 0 ? new Color(1f, 0.86f, 0.19f) : Color.white;
+            }
+            if (offline) error.text = inputError ?? session.LastError ?? string.Empty;
         }
     }
 }

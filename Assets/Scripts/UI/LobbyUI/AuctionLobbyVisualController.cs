@@ -21,6 +21,8 @@ namespace AuctionRemake.UI.Lobby
 
         private CanvasGroup statisticsCanvasGroup;
         private Tween statisticsTween;
+        public bool CanSelectHall { get; set; } = true;
+        public event System.Action<int> HallSelected;
         private int selectedIndex = -1;
 
         /// <summary>当前选中的场次索引（默认 0 为大众场）。</summary>
@@ -110,8 +112,11 @@ namespace AuctionRemake.UI.Lobby
             {
                 if (hallCards[i] == card)
                 {
-                    if (selectedIndex != i)
+                    if (CanSelectHall && selectedIndex != i)
+                    {
                         SelectHall(i, instant: false);
+                        HallSelected?.Invoke(selectedIndex);
+                    }
                     return;
                 }
             }

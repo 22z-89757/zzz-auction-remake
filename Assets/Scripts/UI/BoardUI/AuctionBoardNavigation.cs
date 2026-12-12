@@ -1,0 +1,138 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace AuctionRemake.UI
+{
+    /// <summary>保存棋盘场景内的导航按钮，管理退出对局二次确认弹窗，并随单局加载连接到大厅的共用界面。</summary>
+    public sealed class AuctionBoardNavigation : MonoBehaviour
+    {
+        [Header("主导航按钮")]
+        [SerializeField] private Button backButton;
+        [SerializeField] private Button rewardConfirmButton;
+        [SerializeField] private Button tutorialButton;
+        [SerializeField] private Button catalogButton;
+
+        [Header("退出确认弹窗")]
+        [SerializeField] private GameObject exitConfirmDialog;
+        [SerializeField] private RectTransform exitConfirmFrame;
+        [SerializeField] private CanvasGroup exitConfirmBackdropGroup;
+        [SerializeField] private Button exitConfirmButton;
+        [SerializeField] private Button[] exitCancelButtons;
+
+        private CanvasGroup frameGroup;
+        private Sequence modalSequence;
+        private UnityAction pendingReturnToLobby;
+
+        /// <summary>只在本局按钮上添加监听，避免在场景文件中保存跨场景引用；对局中返回先弹出确认弹窗。</summary>
+        public void Bind(UnityAction returnToLobby, GameObject tutorial, GameObject catalog)
+        {
+            pendingReturnToLobby = returnToLobby;
+
+            if (exitConfirmDialog != null)
+            {
+                exitConfirmDialog.SetActive(false);
+                if (exitConfirmFrame != null)
+                {
+                    frameGroup = exitConfirmFrame.GetComponent<CanvasGroup>();
+                    if (frameGroup == null)
+                        frameGroup = exitConfirmFrame.gameObject.AddComponent<CanvasGroup>();
+                }
+
+                backButton.onClick.AddListener(ShowExitConfirm);
+                if (exitConfirmButton != null)
+                    exitConfirmButton.onClick.AddListener(ConfirmExit);
+
+                if (exitCancelButtons != null)
+                {
+                    for (int i = 0; i < exitCancelButtons.Length; i++)
+                    {
+                        if (exitCancelButtons[i] != null)
+                            exitCancelButtons[i].onClick.AddListener(HideExitConfirm);
+                    }
+                }
+            }
+            else
+            {
+                backButton.onClick.AddListener(returnToLobby);
+            }
+
+            rewardConfirmButton.onClick.AddListener(returnToLobby);
+            tutorialButton.onClick.AddListener(() => tutorial.SetActive(true));
+            catalogButton.onClick.AddListener(() => catalog.SetActive(true));
+        }
+
+        /// <summary>退出确认弹窗开启时允许按 Esc 取消并返回对局。</summary>
+        private void Update()
+        {
+            if (exitConfirmDialog != null && exitConfirmDialog.activeSelf && WasEscapePressedThisFrame())
+                HideExitConfirm();
+        }
+
+        /// <summary>销毁时清理弹窗补间，防止卸载棋盘场景时残留补间回调。</summary>
+        private void OnDestroy()
+        {
+            modalSequence?.Kill();
+            modalSequence = null;
+        }
+
+        /// <summary>打开「游戏还在进行中，确定退出吗」确认弹窗并播放轻量弹出过渡。</summary>
+        public void ShowExitConfirm()
+        {
+            if (exitConfirmDialog == null)
+                return;
+
+            exitConfirmDialog.SetActive(true);
+            modalSequence?.Kill();
+            modalSequence = DOTween.Sequence().SetUpdate(true);
+
+            if (exitConfirmBackdropGroup != null)
+            {
+                exitConfirmBackdropGroup.alpha = 0f;
+                modalSequence.Join(exitConfirmBackdropGroup.DOFade(1f, 0.18f).SetEase(Ease.OutQuad));
+            }
+
+            if (exitConfirmFrame != null)
+            {
+                exitConfirmFrame.localScale = Vector3.one * 0.93f;
+                modalSequence.Join(exitConfirmFrame.DOScale(Vector3.one, 0.22f).SetEase(Ease.OutBack));
+            }
+
+            if (frameGroup != null)
+            {
+                frameGroup.alpha = 0f;
+                modalSequence.Join(frameGroup.DOFade(1f, 0.16f).SetEase(Ease.OutQuad));
+            }
+        }
+
+        /// <summary>关闭退出确认弹窗，继续当前对局。</summary>
+        public void HideExitConfirm()
+        {
+            modalSequence?.Kill();
+            modalSequence = null;
+            if (exitConfirmDialog != null)
+                exitConfirmDialog.SetActive(false);
+        }
+
+        /// <summary>确认退出后先隐藏弹窗再执行返回大厅流程。</summary>
+        private void ConfirmExit()
+        {
+            HideExitConfirm();
+            pendingReturnToLobby?.Invoke();
+        }
+
+        /// <summary>兼容项目当前输入系统配置，检测本帧是否按下了 Esc 键。</summary>
+        private static bool WasEscapePressedThisFrame()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Escape);
+#endif
+        }
+    }
+}

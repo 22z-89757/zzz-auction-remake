@@ -28,7 +28,8 @@ namespace AuctionRemake.EditorTools.BoardUI
         private static int nextSeed = 42;
         private static int nextGrantId = 1;
         private static int clueCursor;
-        private static bool waitingForHostReady;
+        private static AuctionBoardSceneFlow pendingSceneFlow;
+        private static NetworkSession pendingSession;
         private static double hostWaitDeadline;
 
         /// <summary>注册 Play Mode 状态变化监听，确保退出运行态时重置全部调试状态。</summary>
@@ -55,31 +56,26 @@ namespace AuctionRemake.EditorTools.BoardUI
         /// <summary>校验线索与揭示菜单项需在 Play Mode 且服务端流程已就绪时可用。</summary>
         private static bool IsServerFlowReady()
         {
-            if (!EditorApplication.isPlaying) return false;
-            var bootstrap = UnityEngine.Object.FindFirstObjectByType<AuctionMatchBootstrap>(FindObjectsInactive.Include);
-            var sync = UnityEngine.Object.FindFirstObjectByType<BoardDisclosureSync>(FindObjectsInactive.Include);
-            return bootstrap != null && bootstrap.ServerFlow != null && sync != null && sync.IsServerReady;
+            if (!EditorApplication.isPlaying || pendingSceneFlow != null) return false;
+            var flow = UnityEngine.Object.FindFirstObjectByType<AuctionBoardSceneFlow>();
+            return flow != null && !flow.IsTransitioning && TryGetServerBoard(out _, out _);
         }
 
         /// <summary>一键准备并开启 12×10 盲盒对局：若尚未建房则自动启动 Host，切到主棋盘界面并绑定全部已连接席位。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：一键开局（12×10）", false, 100)]
         public static void QuickStartMatch()
         {
-            if (!TryFindSceneComponents(out DirectIpConnectionEntry directIp, out NetworkSession session,
-                    out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
+            var directIp = UnityEngine.Object.FindFirstObjectByType<DirectIpConnectionEntry>();
+            var sceneFlow = UnityEngine.Object.FindFirstObjectByType<AuctionBoardSceneFlow>();
+            if (directIp == null || directIp.Session == null || sceneFlow == null)
             {
+                Debug.LogError("[BoardUI 调试] 请从 MainLogicScene 启动，确保已挂载直连入口和棋盘场景控制器。");
                 return;
             }
 
-            SwitchToMainAuctionUI();
+            if (pendingSceneFlow != null || sceneFlow.IsTransitioning) return;
 
-            if (sync.IsServerReady && bootstrap.ServerFlow != null)
-            {
-                StartRoundInternal(sync, bootstrap, 42);
-                nextSeed = 43;
-                return;
-            }
-
+            NetworkSession session = directIp.Session;
             if (session.State == NetworkSessionState.Offline)
             {
                 if (!directIp.StartHost(DefaultListenAddress, DefaultPort))
@@ -94,12 +90,21 @@ namespace AuctionRemake.EditorTools.BoardUI
                 return;
             }
 
-            StartWaitingForHostThenBeginRound();
+            if (TryGetServerBoard(out var sync, out var bootstrap))
+            {
+                StartRoundInternal(sync, bootstrap, 42);
+                nextSeed = 43;
+                return;
+            }
+            pendingSceneFlow = sceneFlow;
+            pendingSession = session;
+            hostWaitDeadline = EditorApplication.timeSinceStartup + 30.0;
+            EditorApplication.update += PollHostReady;
         }
 
         /// <summary>控制「一键开局」菜单项的启用状态。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：一键开局（12×10）", true)]
-        private static bool ValidateQuickStartMatch() => IsPlaying();
+        private static bool ValidateQuickStartMatch() => IsPlaying() && pendingSceneFlow == null;
 
         /// <summary>向全部席位下发 1 条仅揭示轮廓的真实公共线索。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：下发公共线索 — 纯轮廓", false, 120)]
@@ -158,10 +163,9 @@ namespace AuctionRemake.EditorTools.BoardUI
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：全盘揭示（RevealAll）", false, 140)]
         public static void RevealAll()
         {
-            if (!TryFindSceneComponents(out _, out _, out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
+            if (!TryGetServerBoard(out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
                 return;
 
-            BindAllConnectedClients(sync);
             bootstrap.ServerFlow.RevealAll();
             Debug.Log($"[BoardUI 调试] 已执行 RevealAll（当前本地版本 v{sync.View?.Version ?? 0}）。");
         }
@@ -174,10 +178,9 @@ namespace AuctionRemake.EditorTools.BoardUI
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：重开新种子盲盒", false, 141)]
         public static void RestartWithNextSeed()
         {
-            if (!TryFindSceneComponents(out _, out _, out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
+            if (!TryGetServerBoard(out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
                 return;
 
-            SwitchToMainAuctionUI();
             StartRoundInternal(sync, bootstrap, nextSeed++);
         }
 
@@ -185,20 +188,11 @@ namespace AuctionRemake.EditorTools.BoardUI
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：重开新种子盲盒", true)]
         private static bool ValidateRestartWithNextSeed() => IsServerFlowReady();
 
-        /// <summary>开始在编辑器帧更新中等待 Host 启动完成，就绪后自动开局。</summary>
-        private static void StartWaitingForHostThenBeginRound()
-        {
-            StopWaitingForHost();
-            waitingForHostReady = true;
-            hostWaitDeadline = EditorApplication.timeSinceStartup + 8.0;
-            EditorApplication.update += PollHostReady;
-            Debug.Log("[BoardUI 调试] 正在启动 Host，就绪后将自动开局...");
-        }
-
-        /// <summary>轮询 Host 与场景网络对象就绪状态，就绪后绑定席位并开启首局。</summary>
+        /// <summary>等待联机场景加载完成再绑定席位，避免客户端尚未生成同步对象时发送快照。</summary>
         private static void PollHostReady()
         {
-            if (!waitingForHostReady || !EditorApplication.isPlaying)
+            if (!EditorApplication.isPlaying || pendingSceneFlow == null || pendingSession == null ||
+                pendingSession.State == NetworkSessionState.Offline || pendingSession.State == NetworkSessionState.Stopping)
             {
                 StopWaitingForHost();
                 return;
@@ -211,28 +205,37 @@ namespace AuctionRemake.EditorTools.BoardUI
                 return;
             }
 
-            var sync = UnityEngine.Object.FindFirstObjectByType<BoardDisclosureSync>(FindObjectsInactive.Include);
-            var bootstrap = UnityEngine.Object.FindFirstObjectByType<AuctionMatchBootstrap>(FindObjectsInactive.Include);
-            if (sync == null || bootstrap == null || !sync.IsServerReady || bootstrap.ServerFlow == null)
+            if (pendingSession.State != NetworkSessionState.Active || pendingSceneFlow.IsTransitioning)
                 return;
 
+            if (!TryGetServerBoard(out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
+            {
+                pendingSceneFlow.EnterBoardWithSeed(42);
+                if (!pendingSceneFlow.IsTransitioning)
+                {
+                    StopWaitingForHost();
+                    Debug.LogError("[BoardUI 调试] 无法加载棋盘场景或装配服务端。");
+                }
+                return;
+            }
+
             StopWaitingForHost();
-            StartRoundInternal(sync, bootstrap, 42);
+            nextGrantId = 1;
             nextSeed = 43;
         }
 
         /// <summary>停止轮询 Host 就绪状态。</summary>
         private static void StopWaitingForHost()
         {
-            if (!waitingForHostReady) return;
-            waitingForHostReady = false;
+            pendingSceneFlow = null;
+            pendingSession = null;
             EditorApplication.update -= PollHostReady;
         }
 
         /// <summary>绑定全部已连接客户端并调用服务端流程生成新一局棋盘。</summary>
         private static void StartRoundInternal(BoardDisclosureSync sync, AuctionMatchBootstrap bootstrap, int seed)
         {
-            int boundCount = BindAllConnectedClients(sync);
+            int boundCount = NetworkManager.Singleton.ConnectedClientsIds.Count;
             AuctionBoard board = bootstrap.ServerFlow.StartRound(
                 new BoardGenerationRequest(DefaultColumns, DefaultRows, DefaultTargetCells, seed));
             nextGrantId = 1;
@@ -242,10 +245,9 @@ namespace AuctionRemake.EditorTools.BoardUI
         /// <summary>从线索目录中轮询选取匹配揭示效果的线索并下发，自动跳过当前盘面无有效目标的条目。</summary>
         private static void GrantClueByEffect(Effect wantedEffect, int audience, string label)
         {
-            if (!TryFindSceneComponents(out _, out _, out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
+            if (!TryGetServerBoard(out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
                 return;
 
-            BindAllConnectedClients(sync);
 
             AuctionClueCatalog clueCatalog = AssetDatabase.LoadAssetAtPath<AuctionClueCatalog>(ClueCatalogAssetPath);
             if (clueCatalog == null || clueCatalog.Entries.Count == 0)
@@ -286,64 +288,12 @@ namespace AuctionRemake.EditorTools.BoardUI
             Debug.LogWarning($"[BoardUI 调试] 当前盘面下未能为「{label}」结算到有效线索（请先执行「一键开局」或换一种线索）。");
         }
 
-        /// <summary>将当前所有已连接的 NGO 客户端按顺序绑定到 0..3 号席位，兼容后加入的远程客户端。</summary>
-        private static int BindAllConnectedClients(BoardDisclosureSync sync)
+        /// <summary>通过当前单局装配根取得配套的服务端同步对象。</summary>
+        private static bool TryGetServerBoard(out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap)
         {
-            NetworkManager manager = NetworkManager.Singleton;
-            if (manager == null || !sync.IsServerReady) return 0;
-
-            var clientIds = new List<ulong>(manager.ConnectedClientsIds);
-            clientIds.Sort();
-
-            int boundCount = 0;
-            for (int i = 0; i < clientIds.Count && i < BoardDisclosure.SeatCount; i++)
-            {
-                ulong clientId = clientIds[i];
-                // 优先按序号绑定空闲席位；已绑定过的连接会被 BindSeat 幂等跳过。
-                for (int seat = 0; seat < BoardDisclosure.SeatCount; seat++)
-                {
-                    if (sync.BindSeat(clientId, seat))
-                    {
-                        boundCount++;
-                        break;
-                    }
-                }
-            }
-
-            return boundCount;
-        }
-
-        /// <summary>查找 MainLogicScene 中的网络、同步与装配根组件。</summary>
-        private static bool TryFindSceneComponents(
-            out DirectIpConnectionEntry directIp,
-            out NetworkSession session,
-            out BoardDisclosureSync sync,
-            out AuctionMatchBootstrap bootstrap)
-        {
-            directIp = UnityEngine.Object.FindFirstObjectByType<DirectIpConnectionEntry>(FindObjectsInactive.Include);
-            session = directIp != null ? directIp.Session : UnityEngine.Object.FindFirstObjectByType<NetworkSession>(FindObjectsInactive.Include);
-            sync = UnityEngine.Object.FindFirstObjectByType<BoardDisclosureSync>(FindObjectsInactive.Include);
-            bootstrap = UnityEngine.Object.FindFirstObjectByType<AuctionMatchBootstrap>(FindObjectsInactive.Include);
-
-            if (directIp == null || session == null || sync == null || bootstrap == null)
-            {
-                Debug.LogError("[BoardUI 调试] 当前场景缺少 DirectIpConnectionEntry / NetworkSession / BoardDisclosureSync / AuctionMatchBootstrap，请确认已打开 MainLogicScene。");
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>隐藏大厅界面并显示主拍卖棋盘界面，便于直接观察棋盘动态变化。</summary>
-        private static void SwitchToMainAuctionUI()
-        {
-            GameObject uiRoot = GameObject.Find("UI");
-            if (uiRoot == null) return;
-
-            Transform lobby = uiRoot.transform.Find("AuctionLobbyUI");
-            Transform mainAuction = uiRoot.transform.Find("MainAuctionUI");
-            if (lobby != null) lobby.gameObject.SetActive(false);
-            if (mainAuction != null) mainAuction.gameObject.SetActive(true);
+            bootstrap = UnityEngine.Object.FindFirstObjectByType<AuctionMatchBootstrap>();
+            sync = bootstrap != null ? bootstrap.DisclosureSync : null;
+            return sync != null && sync.IsServerReady && bootstrap.ServerFlow != null;
         }
     }
 }
