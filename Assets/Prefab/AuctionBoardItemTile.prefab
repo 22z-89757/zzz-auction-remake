@@ -185,10 +185,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2631794059828709036}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -16, y: -16}
+  m_SizeDelta: {x: 32, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2087915329829727953
 CanvasRenderer:
@@ -240,6 +240,7 @@ GameObject:
   - component: {fileID: 38309888813572043}
   - component: {fileID: 2802744934637396599}
   - component: {fileID: 6992684820011264614}
+  - component: {fileID: 2127351058521682037}
   m_Layer: 0
   m_Name: AuctionBoardItemTile
   m_TagString: Untagged
@@ -289,7 +290,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.741176, g: 0.713726, b: 0.662745, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -318,10 +319,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.UI.AuctionBoardItemTile
   borderImage: {fileID: 2802744934637396599}
+  dashedBorder: {fileID: 2127351058521682037}
   surfaceImage: {fileID: 5935527815377363032}
   gridIconImage: {fileID: 6490731906928293930}
   categoryIconImage: {fileID: 7661775944456795338}
   qualityMarkLabel: {fileID: 5713056028858267310}
+--- !u!114 &2127351058521682037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6206156206974401023}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2704c10e8e3a4f4292df0006c654b7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.UI.AuctionDashedBorder
 --- !u!1 &9209496375731108966
 GameObject:
   m_ObjectHideFlags: 0

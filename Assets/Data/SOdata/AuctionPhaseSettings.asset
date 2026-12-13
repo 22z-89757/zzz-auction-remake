@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 170076b24a854064b3eb1e9e3e002af6, type: 3}
+  m_Name: AuctionPhaseSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionPhaseSettings
+  personalClue: 20
+  publicClue: 10
+  rareClueAuction: 15
+  rareExtensionSeconds: 5
+  finalAuction: 30
+  transition: 2
+  openingBalance: 9510197
+  cluePrice: 6000
+  rareOpeningPrice: 6000
+  rareIncrement: 1000

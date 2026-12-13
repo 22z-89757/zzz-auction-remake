@@ -129,7 +129,7 @@ MonoBehaviour:
     quality: 0
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 5
   - level: 3
     text: "\u663E\u793A\u6218\u672F\u88C5\u5907\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
@@ -138,7 +138,7 @@ MonoBehaviour:
     quality: 0
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 5
   - level: 3
     text: "\u663E\u793A\u6240\u6709B\u7EA7\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
@@ -147,7 +147,7 @@ MonoBehaviour:
     quality: 2
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 3
   - level: 3
     text: "\u663E\u793A\u670D\u9970\u65E5\u7528\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 7
@@ -156,7 +156,7 @@ MonoBehaviour:
     quality: 0
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 5
   - level: 3
     text: "\u663E\u793A\u97F3\u50CF\u6587\u4EF6\u7C7B\u85CF\u54C1\u7684\u8F6E\u5ED3"
     channels: 2
@@ -165,7 +165,7 @@ MonoBehaviour:
     quality: 0
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 5
   - level: 3
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 3
@@ -327,7 +327,7 @@ MonoBehaviour:
     quality: 0
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 5
   - level: 4
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u5360\u683C\u6700\u591A\u7684\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
     channels: 6
@@ -561,7 +561,7 @@ MonoBehaviour:
     quality: 0
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 5
   - level: 5
     text: "\u968F\u673A\u663E\u793A1\u4EF6\u6700\u9AD8\u4EF7\u503C\u85CF\u54C1\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
     channels: 4
@@ -696,7 +696,7 @@ MonoBehaviour:
     quality: 5
     occupiedCells: 1
     count: 1
-    revealEffects: 1
+    revealEffects: 3
   - level: 6
     text: "\u663E\u793A\u6240\u6709\u85CF\u54C1\u7684\u54C1\u8D28"
     channels: 1

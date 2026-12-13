@@ -122,6 +122,8 @@ namespace AuctionRemake.EditorTools.BoardGeneration
         {
             AuctionCollectibleCatalog catalog = AssetDatabase.LoadAssetAtPath<AuctionCollectibleCatalog>(CatalogAssetPath);
             AssertTrue(catalog != null && catalog.Entries.Count > 0, $"未能加载藏品目录资产：{CatalogAssetPath}");
+            var settings = AssetDatabase.LoadAssetAtPath<AuctionPhaseSettings>("Assets/Data/SOdata/AuctionPhaseSettings.asset");
+            AssertTrue(settings != null, "未能加载阶段时长配置。");
 
             var report = new StringBuilder();
             report.AppendLine("[BoardGenerationVerifier] 全部校验通过：");
@@ -130,8 +132,8 @@ namespace AuctionRemake.EditorTools.BoardGeneration
             VerifyEdgeCases(catalog, report);
             VerifyMultiSeedCoverageAndDeterminism(catalog, report);
             VerifyInvalidRequestsAndCatalogs(catalog, report);
-            VerifyAuctionFlowInterfaceDecoupling(catalog, report);
-            VerifyMatchBootstrapAssemblyAndCleanup(catalog, report);
+            VerifyAuctionFlowInterfaceDecoupling(catalog, settings, report);
+            VerifyMatchBootstrapAssemblyAndCleanup(catalog, settings, report);
 
             return report.ToString();
         }
@@ -277,12 +279,13 @@ namespace AuctionRemake.EditorTools.BoardGeneration
         }
 
         /// <summary>校验 AuctionFlow 仅通过 IBoardGenerator 接口开局、支持假生成器替换，并拒绝空盘对象或非法目录 ID。</summary>
-        private static void VerifyAuctionFlowInterfaceDecoupling(AuctionCollectibleCatalog catalog, StringBuilder report)
+        private static void VerifyAuctionFlowInterfaceDecoupling(AuctionCollectibleCatalog catalog,
+            AuctionPhaseSettings settings, StringBuilder report)
         {
-            AssertThrows<ArgumentNullException>(() => new AuctionFlow(catalog, new System.Random(1), null), "空生成器应被 AuctionFlow 构造拒绝。");
+            AssertThrows<ArgumentNullException>(() => new AuctionFlow(catalog, new System.Random(1), null, settings), "空生成器应被 AuctionFlow 构造拒绝。");
 
             // 1. 真实生成器通过 AuctionFlow.StartRound(request) 向四席发布一致的开局快照。
-            var realFlow = new AuctionFlow(catalog, new System.Random(7), new GaplessBoardGenerator());
+            var realFlow = new AuctionFlow(catalog, new System.Random(7), new GaplessBoardGenerator(), settings);
             var snapshots = new Dictionary<int, BoardSnapshot>();
             realFlow.SnapshotReady += (seat, snapshot) => snapshots[seat] = snapshot;
 
@@ -308,7 +311,7 @@ namespace AuctionRemake.EditorTools.BoardGeneration
                     new BoardItem(2, oneByOne.Id, new Vector2Int(1, 0), new[] { new Vector2Int(1, 0) }),
                 }));
 
-            var swappedFlow = new AuctionFlow(catalog, new System.Random(7), fake);
+            var swappedFlow = new AuctionFlow(catalog, new System.Random(7), fake, settings);
             var swappedSnapshots = new List<(int seat, BoardSnapshot snapshot)>();
             swappedFlow.SnapshotReady += (seat, snap) => swappedSnapshots.Add((seat, snap));
 
@@ -321,7 +324,7 @@ namespace AuctionRemake.EditorTools.BoardGeneration
 
             // 3. 假生成器返回 null 或未登记目录 ID 时拒绝提交，且局号不变、不发快照。
             var nullGenerator = new FakeBoardGenerator((_, _) => null);
-            var nullFlow = new AuctionFlow(catalog, new System.Random(7), nullGenerator);
+            var nullFlow = new AuctionFlow(catalog, new System.Random(7), nullGenerator, settings);
             int nullSnapCount = 0;
             nullFlow.SnapshotReady += (_, _) => nullSnapCount++;
             nullFlow.StartRound(customBoard);
@@ -335,7 +338,7 @@ namespace AuctionRemake.EditorTools.BoardGeneration
                 req.Columns,
                 req.Rows,
                 new[] { new BoardItem(1, -999999, new Vector2Int(0, 0), new[] { new Vector2Int(0, 0) }) }));
-            var invalidIdFlow = new AuctionFlow(catalog, new System.Random(7), invalidIdGenerator);
+            var invalidIdFlow = new AuctionFlow(catalog, new System.Random(7), invalidIdGenerator, settings);
             int lastRoundId = 0;
             int invalidSnapCount = 0;
             invalidIdFlow.SnapshotReady += (_, snap) =>
@@ -358,7 +361,8 @@ namespace AuctionRemake.EditorTools.BoardGeneration
         }
 
         /// <summary>校验单局装配根 AuctionMatchBootstrap 的策略替换、事件接线（含补同步）与停用反订阅清理。</summary>
-        private static void VerifyMatchBootstrapAssemblyAndCleanup(AuctionCollectibleCatalog catalog, StringBuilder report)
+        private static void VerifyMatchBootstrapAssemblyAndCleanup(AuctionCollectibleCatalog catalog,
+            AuctionPhaseSettings settings, StringBuilder report)
         {
             GameObject syncGo = null;
             GameObject bootstrapGo = null;
@@ -370,6 +374,7 @@ namespace AuctionRemake.EditorTools.BoardGeneration
                 bootstrapGo = new GameObject("Temp_AuctionMatchBootstrap");
                 AuctionMatchBootstrap bootstrap = bootstrapGo.AddComponent<AuctionMatchBootstrap>();
                 bootstrap.SetCatalog(catalog);
+                bootstrap.SetPhaseSettings(settings);
                 bootstrap.AttachSync(sync);
 
                 // 1. 默认装配与三条事件线校验。

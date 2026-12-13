@@ -20,7 +20,7 @@ namespace AuctionRemake.Gameplay.Board
 
         /// <summary>计算一条历史的精确字节数，提交前核对各接收席剩余容量。</summary>
         internal static long EntrySize(ClueEntry entry) =>
-            40L + Encoding.UTF8.GetByteCount(entry.RuleJson) + 4L * entry.Result.ItemIds.Count;
+            48L + Encoding.UTF8.GetByteCount(entry.RuleJson) + 4L * entry.Result.ItemIds.Count;
 
         /// <summary>编码布局、有效标记和本席全部历史。</summary>
         public static byte[] Encode(BoardSnapshot snapshot)
@@ -76,7 +76,7 @@ namespace AuctionRemake.Gameplay.Board
             }
             var board = new AuctionBoard(width, height, items);
             var fields = ReadFields(r);
-            var history = new ClueEntry[ReadCount(r, 40)];
+            var history = new ClueEntry[ReadCount(r, 48)];
             for (int i = 0; i < history.Length; i++) history[i] = ReadEntry(r);
             CheckEnd(r);
             return new BoardSnapshot(round, version, board, fields, history);
@@ -98,6 +98,7 @@ namespace AuctionRemake.Gameplay.Board
         {
             w.Write(entry.GrantId);
             w.Write(entry.Audience);
+            w.Write(entry.AuctionPrice);
             byte[] rule = Encoding.UTF8.GetBytes(entry.RuleJson);
             w.Write(rule.Length);
             w.Write(rule);
@@ -115,6 +116,7 @@ namespace AuctionRemake.Gameplay.Board
         private static ClueEntry ReadEntry(BinaryReader r)
         {
             int grant = r.ReadInt32(), audience = r.ReadInt32();
+            long auctionPrice = r.ReadInt64();
             string rule = Encoding.UTF8.GetString(r.ReadBytes(ReadCount(r, 1)));
             var effects = (Effect)r.ReadInt32();
             int count = r.ReadInt32();
@@ -122,7 +124,7 @@ namespace AuctionRemake.Gameplay.Board
             int cells = r.ReadInt32(), quality = r.ReadInt32();
             var ids = new int[ReadCount(r, 4)];
             for (int i = 0; i < ids.Length; i++) ids[i] = r.ReadInt32();
-            return new ClueEntry(grant, audience, rule, new ClueResult(effects, ids, count, sum, cells, quality));
+            return new ClueEntry(grant, audience, rule, new ClueResult(effects, ids, count, sum, cells, quality), auctionPrice);
         }
 
         /// <summary>写入实例编号及揭示位。</summary>

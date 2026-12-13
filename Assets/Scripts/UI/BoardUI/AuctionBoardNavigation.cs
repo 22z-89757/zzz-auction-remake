@@ -29,7 +29,7 @@ namespace AuctionRemake.UI
         private UnityAction pendingReturnToLobby;
 
         /// <summary>只在本局按钮上添加监听，避免在场景文件中保存跨场景引用；对局中返回先弹出确认弹窗。</summary>
-        public void Bind(UnityAction returnToLobby, GameObject tutorial, GameObject catalog)
+        public void Bind(UnityAction returnToLobby, UnityAction openTutorial, UnityAction openCatalog)
         {
             pendingReturnToLobby = returnToLobby;
 
@@ -62,8 +62,8 @@ namespace AuctionRemake.UI
             }
 
             rewardConfirmButton.onClick.AddListener(returnToLobby);
-            tutorialButton.onClick.AddListener(() => tutorial.SetActive(true));
-            catalogButton.onClick.AddListener(() => catalog.SetActive(true));
+            tutorialButton.onClick.AddListener(openTutorial);
+            catalogButton.onClick.AddListener(openCatalog);
         }
 
         /// <summary>退出确认弹窗开启时允许按 Esc 取消并返回对局。</summary>

@@ -11,6 +11,8 @@ namespace AuctionRemake.Gameplay.Board
     public sealed class VisibleBoardItem
     {
         public int InstanceId { get; }
+        /// <summary>仅在已揭示身份时提供用于图鉴精确定位的目录编号。</summary>
+        public int? CollectibleId { get; }
         public Vector2Int? Position { get; }
         public IReadOnlyList<Vector2Int> Outline { get; }
         public string Name { get; }
@@ -18,6 +20,7 @@ namespace AuctionRemake.Gameplay.Board
         public Sprite GridIcon { get; }
         public int? Quality { get; }
         public int? Category { get; }
+        public string CategoryName { get; }
         public Sprite CategoryIcon { get; }
         public int? Value { get; }
         public int? OccupiedCells { get; }
@@ -26,13 +29,14 @@ namespace AuctionRemake.Gameplay.Board
         internal VisibleBoardItem(BoardItem item, AuctionCollectibleCatalog.Entry data, Effect fields)
         {
             InstanceId = item.InstanceId;
-            if (fields.HasFlag(Effect.Outline))
-            {
+            // 品质或品类只定位到左上角，实际占格仍由轮廓权限单独控制。
+            if ((fields & (Effect.Outline | Effect.Quality | Effect.Category)) != 0)
                 Position = item.Position;
+            if (fields.HasFlag(Effect.Outline))
                 Outline = item.OccupiedCells;
-            }
             if (fields.HasFlag(Effect.Identity))
             {
+                CollectibleId = item.CollectibleId;
                 Name = data.DisplayName;
                 Icon = data.OriginalIcon;
                 GridIcon = data.GridIcon;
@@ -41,6 +45,7 @@ namespace AuctionRemake.Gameplay.Board
             if (fields.HasFlag(Effect.Category))
             {
                 Category = data.CategoryId;
+                CategoryName = data.CategoryName;
                 CategoryIcon = data.CategoryIcon;
             }
             if (fields.HasFlag(Effect.Value)) Value = data.Value;
@@ -60,6 +65,9 @@ namespace AuctionRemake.Gameplay.Board
         public int Version { get; private set; }
         public int Width => board?.Width ?? 0;
         public int Height => board?.Height ?? 0;
+        /// <summary>完整布局与全部逐件信息到齐后才能展示结算统计，空盘也可正常结算。</summary>
+        public bool IsFullyRevealed => board != null && fields.Count == board.BoardItems.Count &&
+            fields.Values.All(value => (value & ClueResult.ItemFields) == ClueResult.ItemFields);
         public IReadOnlyList<ClueEntry> History => history.AsReadOnly();
         public event Action SnapshotNeeded;
         public event Action Changed;

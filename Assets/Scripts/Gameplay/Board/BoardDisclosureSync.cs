@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace AuctionRemake.Gameplay.Board
 {
-    /// <summary>纯 NGO 棋盘同步桥接组件：维护席位连接映射、转发快照与增量 RPC，并在接收端更新本地棋盘视图。</summary>
+    /// <summary>维护 NGO 席位路由，转发单局进度、继续请求及棋盘快照与增量。</summary>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class BoardDisclosureSync : NetworkBehaviour
     {
@@ -16,6 +16,18 @@ namespace AuctionRemake.Gameplay.Board
 
         /// <summary>指示服务端网络对象是否已生成并可发送定向同步消息。</summary>
         public bool IsServerReady => IsSpawned && IsServer;
+
+        /// <summary>服务端与客户端共用 NGO 服务端时间轴，界面只据此推算倒计时。</summary>
+        public double ServerNow => IsSpawned ? NetworkManager.ServerTime.Time : 0;
+        public AuctionProgress Progress { get; private set; }
+        public int LocalSeat { get; private set; } = -1;
+        public event Action<AuctionProgress> ProgressChanged;
+        public ClueSheet Clues { get; private set; }
+        public event Action<int, int, int> BuyRequested;
+        public event Action<int, int, int, long> RareBidRequested;
+        public event Action<int, int> ContinueRequested;
+        public event Action<int, double> SeatLeft;
+        public event Action<int> SeatBound;
 
         /// <summary>获取本地客户端用于解释静态属性的藏品目录。</summary>
         public AuctionCollectibleCatalog Catalog => catalog;
@@ -59,6 +71,7 @@ namespace AuctionRemake.Gameplay.Board
             if (clients[seat].HasValue) return false;
             clients[seat] = clientId;
             seats.Add(clientId, seat);
+            SeatBound?.Invoke(seat);
             SeatResyncRequested?.Invoke(seat);
             return true;
         }
@@ -69,6 +82,70 @@ namespace AuctionRemake.Gameplay.Board
             if (!seats.TryGetValue(clientId, out int seat)) return;
             clients[seat] = null;
             seats.Remove(clientId);
+            SeatLeft?.Invoke(seat, ServerNow);
+        }
+
+        /// <summary>仅向已绑定的连接发送阶段快照和本地席号，补同步沿用同一条路径。</summary>
+        public void SendProgress(int seat, AuctionProgress progress, ClueSheet sheet)
+        {
+            if (!IsServerReady || seat < 0 || seat >= clients.Length) return;
+            if (clients[seat] is ulong id)
+                SendProgressRpc(seat, progress.Sequence, progress.Round, progress.Phase, progress.Deadline,
+                    progress.ActiveSeats, progress.ReadySeats, progress.NextPhase, progress.TransitionDuration, JsonUtility.ToJson(sheet),
+                    RpcTarget.Single(id, RpcTargetUse.Temp));
+        }
+
+        /// <summary>缓存最新阶段，允许后绑定的界面立即恢复状态。</summary>
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+        private void SendProgressRpc(int seat, int sequence, int round, AuctionPhase phase, double deadline,
+            int active, int ready, AuctionPhase nextPhase, float transitionDuration, string clues, RpcParams rpcParams = default)
+        {
+            Clues = JsonUtility.FromJson<ClueSheet>(clues);
+            LocalSeat = seat;
+            Progress = new AuctionProgress(sequence, round, phase, deadline, active, ready, nextPhase, transitionDuration);
+            ProgressChanged?.Invoke(Progress);
+        }
+
+        /// <summary>按玩家所见价格申请报价或放弃本轮。</summary>
+        public void RequestRareBid(int sequence, int index, long amount)
+        {
+            if (IsSpawned && IsClient) RequestRareBidRpc(sequence, index, amount);
+        }
+
+        /// <summary>由发件连接确定席位，服务端统一验证拍品及金额。</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void RequestRareBidRpc(int sequence, int index, long amount, RpcParams rpcParams = default)
+        {
+            if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
+                RareBidRequested?.Invoke(seat, sequence, index, amount);
+        }
+
+        /// <summary>购买请求只携带当前阶段序号和候选下标。</summary>
+        public void RequestBuy(int sequence, int index)
+        {
+            if (IsSpawned && IsClient) RequestBuyRpc(sequence, index);
+        }
+
+        /// <summary>以发件连接确定购买席位，客户端不能指定价格或线索内容。</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void RequestBuyRpc(int sequence, int index, RpcParams rpcParams = default)
+        {
+            if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
+                BuyRequested?.Invoke(seat, sequence, index);
+        }
+
+        /// <summary>提交界面所显示的阶段序号，不允许客户端指定席位。</summary>
+        public void RequestContinue(int sequence)
+        {
+            if (IsSpawned && IsClient) RequestContinueRpc(sequence);
+        }
+
+        /// <summary>用发送连接解析席号，由服务端流程判断能否继续。</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void RequestContinueRpc(int sequence, RpcParams rpcParams = default)
+        {
+            if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
+                ContinueRequested?.Invoke(seat, sequence);
         }
 
         /// <summary>把开局或恢复快照定向发送到对应席位当前已绑定的唯一连接。</summary>
@@ -123,6 +200,10 @@ namespace AuctionRemake.Gameplay.Board
 
             seats.Clear();
             Array.Clear(clients, 0, clients.Length);
+            LocalSeat = -1;
+            Clues = null;
+            Progress = default;
+            ProgressChanged?.Invoke(Progress);
             if (View != null)
             {
                 BoardView releasedView = View;

@@ -3,6 +3,7 @@ using AuctionRemake.Data;
 using AuctionRemake.Gameplay.Board;
 using AuctionRemake.UI;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace AuctionRemake.Gameplay
 {
@@ -17,6 +18,9 @@ namespace AuctionRemake.Gameplay
         [SerializeField] private BoardDisclosureSync disclosureSync;
         [SerializeField] private AuctionCollectibleCatalog catalog;
         [SerializeField] private AuctionBoardPanel boardPanel;
+        [SerializeField] private MatchUIManager matchUI;
+        [SerializeField] private AuctionClueCatalog clueCatalog;
+        [SerializeField] private AuctionPhaseSettings phaseSettings;
 
         private IBoardGenerator boardGenerator;
         private bool syncSubscribed;
@@ -24,11 +28,87 @@ namespace AuctionRemake.Gameplay
         /// <summary>获取当前已装配的服务端棋盘与线索流程；停服或未装配时为空。</summary>
         public AuctionFlow ServerFlow { get; private set; }
 
+        /// <summary>当前服务端成功开局时的快照，随单局装配一起释放。</summary>
+        public AuctionMatchContext Context { get; private set; }
+
         /// <summary>获取当前绑定的 NGO 棋盘同步组件。</summary>
         public BoardDisclosureSync DisclosureSync => disclosureSync;
 
         /// <summary>获取当前绑定的主棋盘 UI 面板。</summary>
         public AuctionBoardPanel BoardPanel => boardPanel;
+
+        /// <summary>主机与客户端在本地场景加载后接入共享界面，独立于服务端开局时机。</summary>
+        internal void BindUI(GameUIManager gameUI, UnityAction returnToLobby)
+        {
+            matchUI.Initialize(gameUI, boardPanel, returnToLobby, disclosureSync);
+        }
+
+        /// <summary>全员加载后先建立席位路由，再由服务端流程生成棋盘并推送首批快照。</summary>
+        public void Initialize(AuctionMatchContext context)
+        {
+            if (context == null) throw new ArgumentNullException(nameof(context));
+            if (ServerFlow == null || disclosureSync == null || !disclosureSync.IsServerReady)
+                throw new InvalidOperationException("单局服务端尚未就绪。");
+            if (Context != null)
+                throw new InvalidOperationException("本局已经初始化。");
+
+            int activeSeats = 0;
+            for (int seat = 0; seat < context.Seats.Count; seat++)
+            {
+                if (!(context.Seats[seat] is ulong id)) continue;
+                if (!disclosureSync.BindSeat(id, seat))
+                    throw new InvalidOperationException($"席位 {seat + 1} 绑定失败。");
+                activeSeats |= 1 << seat;
+            }
+
+            ServerFlow.SetNames(context.Names);
+            ServerFlow.StartMatch(context.BoardRequest, activeSeats, disclosureSync.ServerNow, context.Balances);
+            Context = context;
+        }
+
+        /// <summary>为已开局的服务端流程提供网络时间，客户端不推进阶段。</summary>
+        private void Update()
+        {
+            if (Context != null && disclosureSync.IsServerReady)
+                ServerFlow.Tick(disclosureSync.ServerNow);
+        }
+
+        /// <summary>将当前阶段和对应席位的线索、资金一起发送。</summary>
+        private void SendProgress(int seat, AuctionProgress progress)
+        {
+            disclosureSync.SendProgress(seat, progress, ServerFlow.GetClueSheet(seat));
+        }
+
+        /// <summary>竞价沿用服务端时钟，过期或冲突时回发当前报价。</summary>
+        private void HandleRareBid(int seat, int sequence, int index, long amount)
+        {
+            if (!ServerFlow.TryRareBid(seat, sequence, index, amount, disclosureSync.ServerNow) && Context != null)
+                SendProgress(seat, ServerFlow.Progress);
+        }
+
+        /// <summary>用服务端接收时间验证购买请求。</summary>
+        private void HandleBuy(int seat, int sequence, int index)
+        {
+            ServerFlow.TryBuy(seat, sequence, index, disclosureSync.ServerNow);
+        }
+
+        /// <summary>将已核实席位的继续请求按服务端接收时间交给单局流程。</summary>
+        private void HandleContinue(int seat, int sequence)
+        {
+            ServerFlow.TryContinue(seat, sequence, disclosureSync.ServerNow);
+        }
+
+        /// <summary>在当前场景中按新种子重开，生成成功后再更新本局的实际占格数和种子。</summary>
+        public AuctionBoard RestartRound(int seed)
+        {
+            if (Context == null)
+                throw new InvalidOperationException("本局尚未初始化。");
+
+            BoardGenerationRequest request = Context.BoardRequest.WithSeed(seed);
+            AuctionBoard board = ServerFlow.StartMatch(request, ServerFlow.Progress.ActiveSeats, disclosureSync.ServerNow, Context.Balances);
+            Context = new AuctionMatchContext(Context.HallIndex, request, Context.Seats, Context.Balances, Context.Names);
+            return board;
+        }
 
         /// <summary>设置或替换棋盘生成策略；传入 null 时恢复默认无空洞生成器。若已装配服务端流程则立即重建接线。</summary>
         public void SetBoardGenerator(IBoardGenerator generator)
@@ -45,6 +125,12 @@ namespace AuctionRemake.Gameplay
         public void SetCatalog(AuctionCollectibleCatalog collectibleCatalog)
         {
             catalog = collectibleCatalog;
+        }
+
+        /// <summary>供动态创建的装配根在装配前指定阶段时长配置。</summary>
+        public void SetPhaseSettings(AuctionPhaseSettings settings)
+        {
+            phaseSettings = settings;
         }
 
         /// <summary>绑定或切换主棋盘 UI 面板，并在同步视图已就绪时立即完成视图对接。</summary>
@@ -120,7 +206,7 @@ namespace AuctionRemake.Gameplay
             UnsubscribeSync();
         }
 
-        /// <summary>在服务端就绪时组合生成策略与 AuctionFlow，并将三条同步事件与 BoardDisclosureSync 接通。</summary>
+        /// <summary>服务端就绪后接通棋盘、阶段进度及玩家操作。</summary>
         public AuctionFlow AssembleServer()
         {
             if (disclosureSync == null)
@@ -129,12 +215,20 @@ namespace AuctionRemake.Gameplay
             AuctionCollectibleCatalog activeCatalog = catalog != null ? catalog : disclosureSync.Catalog;
             if (activeCatalog == null)
                 throw new InvalidOperationException("尚未配置 AuctionCollectibleCatalog，无法装配服务端流程。");
+            if (phaseSettings == null)
+                throw new InvalidOperationException("单局装配根缺少阶段时长配置 AuctionPhaseSettings。");
 
             TeardownServer();
 
             // 仅由唯一装配根决定默认具体实现，AuctionFlow 源码只感知 IBoardGenerator 接口。
             IBoardGenerator activeGenerator = boardGenerator ?? new GaplessBoardGenerator();
-            ServerFlow = new AuctionFlow(activeCatalog, new System.Random(), activeGenerator);
+            ServerFlow = new AuctionFlow(activeCatalog, new System.Random(), activeGenerator, phaseSettings, clueCatalog);
+            ServerFlow.ProgressReady += SendProgress;
+            disclosureSync.BuyRequested += HandleBuy;
+            disclosureSync.RareBidRequested += HandleRareBid;
+            disclosureSync.ContinueRequested += HandleContinue;
+            disclosureSync.SeatLeft += ServerFlow.RemoveSeat;
+            disclosureSync.SeatBound += ServerFlow.RestoreSeat;
             ServerFlow.SnapshotReady += disclosureSync.SendSnapshot;
             ServerFlow.DeltaReady += disclosureSync.SendDelta;
             disclosureSync.SeatResyncRequested += ServerFlow.ResyncSeat;
@@ -148,11 +242,18 @@ namespace AuctionRemake.Gameplay
 
             if (disclosureSync != null)
             {
+                ServerFlow.ProgressReady -= SendProgress;
+                disclosureSync.BuyRequested -= HandleBuy;
+                disclosureSync.RareBidRequested -= HandleRareBid;
+                disclosureSync.ContinueRequested -= HandleContinue;
+                disclosureSync.SeatLeft -= ServerFlow.RemoveSeat;
+                disclosureSync.SeatBound -= ServerFlow.RestoreSeat;
                 ServerFlow.SnapshotReady -= disclosureSync.SendSnapshot;
                 ServerFlow.DeltaReady -= disclosureSync.SendDelta;
                 disclosureSync.SeatResyncRequested -= ServerFlow.ResyncSeat;
             }
 
+            Context = null;
             ServerFlow = null;
         }
 

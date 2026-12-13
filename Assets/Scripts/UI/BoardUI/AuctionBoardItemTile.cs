@@ -1,21 +1,36 @@
+using System;
 using AuctionRemake.Gameplay.Board;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace AuctionRemake.UI
 {
-    /// <summary>渲染棋盘上单个已揭示轮廓的藏品地块，严格按 VisibleBoardItem 权限切换显示内容。</summary>
+    /// <summary>按本席可见信息绘制单格虚线标记或藏品的真实轮廓。</summary>
     [DisallowMultipleComponent]
-    public sealed class AuctionBoardItemTile : MonoBehaviour
+    public sealed class AuctionBoardItemTile : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private Image borderImage;
+        [SerializeField] private AuctionDashedBorder dashedBorder;
         [SerializeField] private Image surfaceImage;
         [SerializeField] private Image gridIconImage;
         [SerializeField] private Image categoryIconImage;
         [SerializeField] private Text qualityMarkLabel;
+        private AuctionCatalogSearch search;
+        public event Action<AuctionCatalogSearch> Clicked;
+
+        /// <summary>鼠标左键或触摸点击地块时，只传出当前显示信息对应的检索条件。</summary>
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left && isActiveAndEnabled)
+                Clicked?.Invoke(search);
+        }
 
         /// <summary>获取当前地块绑定的本局藏品实例编号。</summary>
         public int InstanceId { get; private set; }
+
+        /// <summary>当前是否仅显示位置标记，无法确定真实尺寸。</summary>
+        public bool IsMarker => dashedBorder.enabled;
 
         /// <summary>获取当前外边框颜色，供验证与状态核对。</summary>
         public Color BorderColor => borderImage != null ? borderImage.color : Color.clear;
@@ -33,7 +48,7 @@ namespace AuctionRemake.UI
         public bool IsQualityMarkVisible => qualityMarkLabel != null && qualityMarkLabel.enabled;
 
         /// <summary>按棋盘左上角坐标系设置地块的像素位置与外接尺寸。</summary>
-        public void ApplyLayout(Vector2 anchoredPosition, Vector2 size)
+        public void ApplyLayout(Vector2 anchoredPosition, Vector2 size, float cellScale)
         {
             var rect = (RectTransform)transform;
             rect.anchorMin = new Vector2(0f, 1f);
@@ -42,12 +57,17 @@ namespace AuctionRemake.UI
             rect.anchoredPosition = anchoredPosition;
             rect.sizeDelta = size;
             rect.localScale = Vector3.one;
+            // 品类图标居中且只跟随单格缩放，不随藏品跨格数放大。
+            categoryIconImage.rectTransform.localScale = new Vector3(cellScale, cellScale, 1f);
         }
 
         /// <summary>根据单件可见投影与对应配色刷新地块边框、填充和居中图标或标记。</summary>
-        public void Bind(VisibleBoardItem item, Color borderColor, Color surfaceColor)
+        public void Bind(VisibleBoardItem item, Vector2Int shape, Color borderColor, Color surfaceColor)
         {
             InstanceId = item.InstanceId;
+            // 每次复用都重置边框。单格标记不能给图鉴附加 1×1 筛选条件。
+            dashedBorder.enabled = item.Outline == null;
+            search = new AuctionCatalogSearch(IsMarker ? Vector2Int.zero : shape, item.Quality, item.Category, item.CollectibleId);
 
             if (borderImage != null)
                 borderImage.color = borderColor;

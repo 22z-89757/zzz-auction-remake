@@ -1,10 +1,11 @@
+using System;
 using AuctionRemake.Networking;
-using AuctionRemake.Gameplay.Board;
 using AuctionRemake.UI;
+using AuctionRemake.Data;
+using AuctionRemake.Gameplay.Board;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace AuctionRemake.Gameplay
 {
@@ -13,22 +14,29 @@ namespace AuctionRemake.Gameplay
     {
         public const string SceneName = "AuctionBoardScene";
 
-        [SerializeField] private NetworkSession session;
-        [SerializeField] private GameObject lobby;
-        [SerializeField] private GameObject startUI;
-        [SerializeField] private GameObject characterSelection;
-        [SerializeField] private GameObject tutorial;
-        [SerializeField] private GameObject catalog;
-        [SerializeField] private Button startButton;
-
+        private GameUIManager gameUI;
+        private NetworkSession session;
+        private AuctionRoom room;
+        private Func<int, AuctionMatchContext> createMatchContext;
         private NetworkSceneManager networkScenes;
-        [SerializeField] private AuctionRoom room;
-        [SerializeField] private Text startLabel;
         private AuctionMatchBootstrap match;
         private int seed;
+        private PlayerSaveService saves;
+        private int savedSequence;
 
         /// <summary>联机时等待服务端收到场景完成通知，避免提前发放棋盘快照。</summary>
         public bool IsTransitioning { get; private set; }
+
+        /// <summary>主场景装配根在首次启用前提供会话、房间和开局快照的创建入口。</summary>
+        internal void Initialize(NetworkSession networkSession, AuctionRoom auctionRoom,
+            Func<int, AuctionMatchContext> contextFactory, GameUIManager ui, PlayerSaveService saveService)
+        {
+            saves = saveService;
+            gameUI = ui;
+            session = networkSession;
+            room = auctionRoom;
+            createMatchContext = contextFactory;
+        }
 
         /// <summary>监听本地场景变化，同时覆盖主机操作和客户端被动同步。</summary>
         private void OnEnable()
@@ -36,8 +44,6 @@ namespace AuctionRemake.Gameplay
             SceneManager.sceneLoaded += OnSceneLoaded;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
             session.Changed += OnSessionChanged;
-            room.Changed += RefreshStartButton;
-            startButton.onClick.AddListener(EnterBoard);
             OnSessionChanged();
         }
 
@@ -47,8 +53,6 @@ namespace AuctionRemake.Gameplay
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneUnloaded -= OnSceneUnloaded;
             session.Changed -= OnSessionChanged;
-            room.Changed -= RefreshStartButton;
-            startButton.onClick.RemoveListener(EnterBoard);
             DetachNetworkScenes();
         }
 
@@ -95,8 +99,6 @@ namespace AuctionRemake.Gameplay
 
             if (session.State != NetworkSessionState.Offline)
                 session.Stop();
-            else
-                ShowLobby(false);
         }
 
         /// <summary>在主机就绪时监听场景同步，关闭会话后清理 NGO 留在本地的棋盘。</summary>
@@ -104,7 +106,7 @@ namespace AuctionRemake.Gameplay
         {
             if (session.State == NetworkSessionState.Active && session.Role != NetworkSessionRole.Client && networkScenes == null)
             {
-                networkScenes = session.GetComponent<NetworkManager>().SceneManager;
+                networkScenes = session.Manager.SceneManager;
                 networkScenes.OnSceneEvent += OnNetworkSceneEvent;
             }
             else if (session.State == NetworkSessionState.Offline)
@@ -114,11 +116,6 @@ namespace AuctionRemake.Gameplay
                 UnloadLocalBoard(SceneManager.GetSceneByName(SceneName));
             }
 
-            if (session.State == NetworkSessionState.Active && startUI.activeSelf)
-                ShowLobby(true);
-            else if (session.State == NetworkSessionState.Offline)
-                ShowLobby(false);
-            RefreshStartButton();
         }
 
         /// <summary>停止监听旧房间，下一次建房时重新获取 NGO 场景管理器。</summary>
@@ -144,16 +141,20 @@ namespace AuctionRemake.Gameplay
             if (sceneEvent.SceneName != SceneName) return;
             if (sceneEvent.SceneEventType == SceneEventType.LoadEventCompleted)
             {
-                SetTransitioning(false);
-                if (sceneEvent.ClientsThatTimedOut.Count > 0 || match == null || match.ServerFlow == null)
+                try
                 {
-                    Debug.LogWarning("棋盘未完成同步，返回房间。");
-                    Invoke(nameof(ReturnToLobby), 0f);
-                    return;
-                }
+                    if (sceneEvent.ClientsThatTimedOut.Count > 0 || match == null)
+                        throw new InvalidOperationException("棋盘未完成同步或缺少单局装配根。");
 
-                room.BindSeats(match.DisclosureSync);
-                match.ServerFlow.StartRound(new BoardGenerationRequest(12, 10, 101, seed));
+                    match.Initialize(createMatchContext(seed));
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"开局失败，返回房间。{exception.Message}");
+                    // NGO 场景回调中不能立即发起另一次场景切换。
+                    Invoke(nameof(ReturnToLobby), 0f);
+                }
+                SetTransitioning(false);
             }
             else if (sceneEvent.SceneEventType == SceneEventType.UnloadEventCompleted)
             {
@@ -174,21 +175,43 @@ namespace AuctionRemake.Gameplay
 
             foreach (GameObject root in scene.GetRootGameObjects())
             {
-                if (root.TryGetComponent(out AuctionMatchBootstrap bootstrap)) match = bootstrap;
-                if (root.TryGetComponent(out AuctionBoardNavigation navigation))
-                    navigation.Bind(ReturnToLobby, tutorial, catalog);
+                if (!root.TryGetComponent(out AuctionMatchBootstrap bootstrap)) continue;
+                match = bootstrap;
+                savedSequence = -1;
+                match.DisclosureSync.ProgressChanged += RecordSettlement;
+                match.BindUI(gameUI, ReturnToLobby);
+                RecordSettlement(match.DisclosureSync.Progress);
+                break;
             }
 
-            characterSelection.SetActive(false);
-            ShowLobby(false);
+            gameUI.SetBoardVisible(true);
+        }
+
+        /// <summary>同一场景中的阶段序号单调递增，补发结算快照不能重复记账。</summary>
+        private void RecordSettlement(AuctionProgress progress)
+        {
+            if (progress.Phase != AuctionPhase.Settlement || progress.Sequence <= savedSequence) return;
+            var result = match.DisclosureSync.Clues;
+            if (result == null || !result.completed) return;
+            savedSequence = progress.Sequence;
+            if (match.ServerFlow != null)
+            {
+                for (int seat = 0; seat < AuctionMatchContext.SeatCount; seat++)
+                {
+                    ulong id = room.Member(seat);
+                    if (id != AuctionRoom.Empty) room.SetBalance(id, match.ServerFlow.GetClueSheet(seat).balance);
+                }
+            }
+            saves.RecordMatch(result.balance, result.netProfit, result.won);
         }
 
         /// <summary>本地场景卸载后恢复大厅，服务端另等网络卸载完成。</summary>
         private void OnSceneUnloaded(Scene scene)
         {
             if (scene.name != SceneName) return;
+            if (match != null) match.DisclosureSync.ProgressChanged -= RecordSettlement;
             match = null;
-            ShowLobby(true);
+            gameUI.SetBoardVisible(false);
             if (networkScenes == null) SetTransitioning(false);
         }
 
@@ -200,34 +223,11 @@ namespace AuctionRemake.Gameplay
             SceneManager.UnloadSceneAsync(scene);
         }
 
-        /// <summary>切换大厅可见性并收起上一界面打开的共用弹窗。</summary>
-        private void ShowLobby(bool visible)
-        {
-            tutorial.SetActive(false);
-            catalog.SetActive(false);
-            bool offline = session.State == NetworkSessionState.Offline;
-            startUI.SetActive(offline);
-            lobby.SetActive(visible && !offline);
-            if (offline) characterSelection.SetActive(false);
-        }
-
         /// <summary>更新场景切换状态和开始按钮。</summary>
         private void SetTransitioning(bool value)
         {
             IsTransitioning = value;
-            RefreshStartButton();
-        }
-
-        /// <summary>客户端在大厅等待主机开局，加载期间防止重复点击。</summary>
-        private void RefreshStartButton()
-        {
-            bool offline = session.State == NetworkSessionState.Offline;
-            startButton.interactable = !IsTransitioning && (offline ||
-                (session.State == NetworkSessionState.Active && room.CanStart));
-            startLabel.text = IsTransitioning ? "正在切换场景" :
-                offline ? "开始游戏" :
-                session.Role == NetworkSessionRole.Client ? "等待房主开始" :
-                room.CanStart ? $"开始游戏  {room.Count}/4" : "等待连接";
+            gameUI.RefreshStartButton();
         }
     }
 }

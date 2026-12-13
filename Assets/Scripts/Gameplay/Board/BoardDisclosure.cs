@@ -11,12 +11,14 @@ namespace AuctionRemake.Gameplay.Board
     {
         public int GrantId { get; }
         public int Audience { get; }
+        public long AuctionPrice { get; }
         public string RuleJson { get; }
         public ClueResult Result { get; }
 
         /// <summary>关联发放编号、规则快照和授予范围。</summary>
-        public ClueEntry(int grantId, int audience, string ruleJson, ClueResult result)
+        public ClueEntry(int grantId, int audience, string ruleJson, ClueResult result, long auctionPrice = 0)
         {
+            AuctionPrice = auctionPrice;
             GrantId = grantId;
             Audience = audience;
             RuleJson = ruleJson;
@@ -66,7 +68,7 @@ namespace AuctionRemake.Gameplay.Board
     public sealed class BoardDisclosure
     {
         public const int Public = -1;
-        public const int SeatCount = 4;
+        public const int SeatCount = AuctionMatchContext.SeatCount;
         public AuctionBoard Board { get; }
         public int RoundId { get; }
         private readonly Dictionary<int, Effect> publicFields = new();

@@ -37,6 +37,7 @@ namespace AuctionRemake.Networking
         private bool shutdownRequested;
         private bool subscribed;
 
+        internal NetworkManager Manager => networkManager;
         public NetworkSessionRole Role { get; private set; }
         public NetworkSessionState State { get; private set; }
         public string LastError { get; private set; }

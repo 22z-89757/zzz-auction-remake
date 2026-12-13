@@ -63,6 +63,7 @@ namespace AuctionRemake.UI
         private AuctionCatalogShapeFilter allConfiguredShapes;
         private AuctionCatalogQualityFilter allConfiguredQualities;
         private AuctionCatalogCategoryFilter allConfiguredCategories;
+        private int? exactId;
         private AuctionCatalogShapeFilter selectedShapes;
         private AuctionCatalogQualityFilter selectedQualities;
         private AuctionCatalogCategoryFilter selectedCategories;
@@ -100,7 +101,23 @@ namespace AuctionRemake.UI
             scroll.onValueChanged.AddListener(OnScroll);
         }
 
-        /// <summary>首次打开时准备目录，每次重新打开图鉴时恢复默认条件。</summary>
+        /// <summary>先写入本次入口的条件，再显示图鉴，避免先绘制一帧全部藏品。</summary>
+        public void Open(AuctionCatalogSearch search)
+        {
+            exactId = search.CollectibleId;
+            selectedShapes = search.Shape;
+            selectedQualities = search.Quality;
+            selectedCategories = search.Category;
+            if (isActiveAndEnabled)
+            {
+                filterPanel.SetActive(false);
+                ApplySelection();
+            }
+            else
+                gameObject.SetActive(true);
+        }
+
+        /// <summary>首次显示时构建目录索引，并应用本次打开时指定的条件。</summary>
         private void OnEnable()
         {
             using var marker = OpenMarker.Auto();
@@ -114,10 +131,17 @@ namespace AuctionRemake.UI
             }
 
             filterPanel.SetActive(false);
+            ApplySelection();
+        }
+
+        /// <summary>关闭时清除本次检索，普通入口下次从完整图鉴开始。</summary>
+        private void OnDisable()
+        {
+            filterPanel.SetActive(false);
+            exactId = null;
             selectedShapes = AuctionCatalogShapeFilter.None;
             selectedQualities = AuctionCatalogQualityFilter.None;
             selectedCategories = AuctionCatalogCategoryFilter.None;
-            ApplySelection();
         }
 
         /// <summary>当画布布局改变视口高度时，更新可见卡片范围。</summary>
@@ -168,8 +192,10 @@ namespace AuctionRemake.UI
             AuctionCatalogQualityFilter qualities,
             AuctionCatalogCategoryFilter categories)
         {
-            if (shapes == selectedShapes && qualities == selectedQualities && categories == selectedCategories)
+            // 玩家主动筛选后退出单件查看，恢复普通候选查询。
+            if (!exactId.HasValue && shapes == selectedShapes && qualities == selectedQualities && categories == selectedCategories)
                 return;
+            exactId = null;
 
             using var marker = FilterMarker.Auto();
             selectedShapes = shapes;
@@ -199,8 +225,9 @@ namespace AuctionRemake.UI
                 option.surface.color = IsOptionSelected((int)selectedCategories, flag) ? selectedColor : optionColor;
             }
 
-            result = index.Find(selectedShapes, selectedQualities, selectedCategories);
-            averageCaption.text = selectedShapes == AuctionCatalogShapeFilter.None &&
+            result = index.Find(selectedShapes, selectedQualities, selectedCategories, exactId);
+            averageCaption.text = exactId.HasValue ? "藏品价值" :
+                                  selectedShapes == AuctionCatalogShapeFilter.None &&
                                   selectedQualities == AuctionCatalogQualityFilter.None &&
                                   selectedCategories == AuctionCatalogCategoryFilter.None
                 ? "所有藏品平均价值" : "当前藏品平均价值";

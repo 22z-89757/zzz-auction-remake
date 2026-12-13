@@ -49,6 +49,24 @@ namespace AuctionRemake.UI
         Clothing = 1 << 5
     }
 
+    /// <summary>图鉴入口使用的筛选条件，默认值表示三个维度均选全部。</summary>
+    public readonly struct AuctionCatalogSearch
+    {
+        public int? CollectibleId { get; }
+        public AuctionCatalogShapeFilter Shape { get; }
+        public AuctionCatalogQualityFilter Quality { get; }
+        public AuctionCatalogCategoryFilter Category { get; }
+
+        /// <summary>将已显示的轮廓和可选的品质、品类转成手动筛选使用的标记。</summary>
+        public AuctionCatalogSearch(Vector2Int shape, int? quality, int? category, int? collectibleId = null)
+        {
+            CollectibleId = collectibleId;
+            Shape = AuctionCatalogIndex.ShapeFlagFromGridSize(shape);
+            Quality = AuctionCatalogIndex.QualityFlagFromValue(quality.GetValueOrDefault());
+            Category = AuctionCatalogIndex.CategoryFlagFromValue(category.GetValueOrDefault());
+        }
+    }
+
     /// <summary>为拍卖图鉴缓存紧凑位掩码记录，支持三组多选标记的实时筛选与平均价值计算。</summary>
     public sealed class AuctionCatalogIndex
     {
@@ -139,6 +157,7 @@ namespace AuctionRemake.UI
         /// <summary>保存单条去重藏品的原始下标、价值和三个维度的筛选位掩码。</summary>
         private readonly struct ItemRecord
         {
+            public readonly int Id;
             public readonly int EntryIndex;
             public readonly int Value;
             public readonly AuctionCatalogShapeFilter Shape;
@@ -147,12 +166,14 @@ namespace AuctionRemake.UI
 
             /// <summary>构建紧凑筛选记录。</summary>
             public ItemRecord(
+                int id,
                 int entryIndex,
                 int value,
                 AuctionCatalogShapeFilter shape,
                 AuctionCatalogQualityFilter quality,
                 AuctionCatalogCategoryFilter category)
             {
+                Id = id;
                 EntryIndex = entryIndex;
                 Value = value;
                 Shape = shape;
@@ -207,6 +228,7 @@ namespace AuctionRemake.UI
                     continue;
 
                 list.Add(new ItemRecord(
+                    entry.Id,
                     i,
                     entry.Value,
                     ShapeFlagFromGridSize(entry.GridSize),
@@ -225,11 +247,12 @@ namespace AuctionRemake.UI
             reusableResult = new Result(records.Length);
         }
 
-        /// <summary>按三组多选标记执行组内或、组间且筛选，None 表示该维度选择「全部」。返回结果复用内部缓冲。</summary>
+        /// <summary>身份已知时只匹配该目录编号，否则按尺寸、品质和品类筛选。</summary>
         public Result Find(
             AuctionCatalogShapeFilter shape,
             AuctionCatalogQualityFilter quality,
-            AuctionCatalogCategoryFilter category)
+            AuctionCatalogCategoryFilter category,
+            int? collectibleId = null)
         {
             using var marker = FindMarker.Auto();
             int hitCount = 0;
@@ -238,6 +261,13 @@ namespace AuctionRemake.UI
             for (int i = 0; i < records.Length; i++)
             {
                 ref readonly var record = ref records[i];
+                if (collectibleId.HasValue)
+                {
+                    if (record.Id != collectibleId.Value) continue;
+                    buffer[hitCount++] = record.EntryIndex;
+                    total = record.Value;
+                    break;
+                }
                 if ((shape != AuctionCatalogShapeFilter.None && (record.Shape & shape) == 0) ||
                     (quality != AuctionCatalogQualityFilter.None && (record.Quality & quality) == 0) ||
                     (category != AuctionCatalogCategoryFilter.None && (record.Category & category) == 0))

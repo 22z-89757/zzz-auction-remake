@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace AuctionRemake.UI
 {
-    /// <summary>监听纯 C# 棋盘视图 BoardView，驱动主界面棋盘网格和已揭示轮廓藏品的池化渲染。</summary>
+    /// <summary>监听棋盘视图，复用地块显示单格标记或已揭示的藏品轮廓。</summary>
     [DisallowMultipleComponent]
     public sealed class AuctionBoardPanel : MonoBehaviour
     {
@@ -24,6 +24,7 @@ namespace AuctionRemake.UI
 
         private BoardView boundView;
         private bool viewSubscribed;
+        private bool updatesPaused;
         private bool gridDefaultsCaptured;
         private int defaultColumns = 12;
         private int defaultRows = 10;
@@ -45,6 +46,9 @@ namespace AuctionRemake.UI
 
         /// <summary>获取当前已渲染的只读地块列表，便于检验各藏品的呈现状态。</summary>
         public IReadOnlyList<AuctionBoardItemTile> ActiveTiles => activeTiles;
+
+        /// <summary>点击标记或轮廓时，请求按本地可见条件打开图鉴。</summary>
+        public event System.Action<AuctionCatalogSearch> CatalogRequested;
 
         /// <summary>绑定或切换 BoardView；界面隐藏时仅保存引用并在重新显示时自动补刷。</summary>
         public void BindView(BoardView view)
@@ -89,9 +93,17 @@ namespace AuctionRemake.UI
             BindView(null);
         }
 
-        /// <summary>按当前绑定的 BoardView 状态重绘背景网格与全部已揭示轮廓的藏品地块。</summary>
+        /// <summary>暂停重绘时保留当前网格和地块作为结算背景，重开后立即对齐新局。</summary>
+        public void SetUpdatesPaused(bool paused)
+        {
+            updatesPaused = paused;
+            if (!paused && isActiveAndEnabled) Refresh();
+        }
+
+        /// <summary>根据当前席位的可见信息重绘网格、单格标记及真实轮廓。</summary>
         public void Refresh()
         {
+            if (updatesPaused && boundView != null) return;
             EnsureGridDefaultsCaptured();
             RecycleActiveTiles();
 
@@ -104,11 +116,12 @@ namespace AuctionRemake.UI
 
             foreach (VisibleBoardItem item in boundView.GetVisibleItems())
             {
-                // 尚未获得轮廓权限的藏品不得绘制到网格中，防止泄露真实位置。
-                if (!item.Position.HasValue || item.Outline == null || item.Outline.Count == 0)
-                    continue;
-
-                ComputeBounds(item.Outline, width, height, out int minX, out int minY, out int maxX, out int maxY);
+                if (!item.Position.HasValue) continue;
+                // 未知轮廓先占一个显示格，后续揭示时在同一位置展开。
+                int minX = item.Position.Value.x, minY = item.Position.Value.y;
+                int maxX = minX, maxY = minY;
+                if (item.Outline != null)
+                    ComputeBounds(item.Outline, width, height, out minX, out minY, out maxX, out maxY);
                 int spanX = maxX - minX + 1;
                 int spanY = maxY - minY + 1;
 
@@ -122,8 +135,9 @@ namespace AuctionRemake.UI
                 ResolveColors(item.Quality, out Color borderColor, out Color surfaceColor);
                 AuctionBoardItemTile tile = RentTile();
                 tile.gameObject.name = $"Item_{item.InstanceId}";
-                tile.ApplyLayout(anchoredPosition, size);
-                tile.Bind(item, borderColor, surfaceColor);
+                float cellScale = Mathf.Min(cellSize.x / defaultCellSize.x, cellSize.y / defaultCellSize.y);
+                tile.ApplyLayout(anchoredPosition, size, cellScale);
+                tile.Bind(item, new Vector2Int(spanX, spanY), borderColor, surfaceColor);
                 tile.gameObject.SetActive(true);
                 activeTiles.Add(tile);
             }
@@ -305,7 +319,10 @@ namespace AuctionRemake.UI
                     return pooled;
             }
 
-            return Instantiate(tilePrefab, itemFootprintsRoot, false);
+            // 每个地块仅在创建时接线一次，回收和重绘共用该监听。
+            var tile = Instantiate(tilePrefab, itemFootprintsRoot, false);
+            tile.Clicked += search => CatalogRequested?.Invoke(search);
+            return tile;
         }
 
         /// <summary>回收当前全部活跃地块回对象池，避免增量刷新产生实例化抖动。</summary>

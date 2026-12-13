@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using System.Linq;
+using AuctionRemake.Gameplay.Board;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AuctionRemake.UI
+{
+    /// <summary>管理阶段卡片、交易金额和本席的历史抽屉。</summary>
+    public sealed class AuctionCluePanel : MonoBehaviour
+    {
+        [SerializeField] private AuctionClueTile tilePrefab;
+        [SerializeField] private RectTransform cards;
+        [SerializeField] private Text balance;
+        [SerializeField] private Text spent;
+        [SerializeField] private Text[] grades;
+        [SerializeField] private ScrollRect records;
+        [SerializeField] private Text[] tableCells;
+        private readonly List<AuctionClueTile> current = new();
+        private readonly List<AuctionClueTile> history = new();
+
+        /// <summary>隐藏场景预览记录，真实记录按需创建。</summary>
+        public void Initialize()
+        {
+            foreach (Transform child in records.content) child.gameObject.SetActive(false);
+        }
+
+        /// <summary>刷新各席已购品级，只有本席接收余额和具体内容。</summary>
+        public void Display(BoardDisclosureSync sync, Text summary, Text status, string confirmations)
+        {
+            int visible = sync.Progress.Phase == AuctionPhase.RareClueAuction ? sync.Clues?.rareOffers?.Length ?? 0 : 0;
+            for (int i = visible; i < current.Count; i++) current[i].gameObject.SetActive(false);
+            var sheet = sync.Clues;
+            var progress = sync.Progress;
+            summary.gameObject.SetActive(true);
+            balance.text = sheet == null ? "—" : sheet.balance.ToString("N0");
+            spent.text = sheet == null ? "0" : sheet.spent.ToString("N0");
+            for (int i = 0; i < grades.Length; i++)
+            {
+                int level = sheet?.seatLevels[i] ?? 0;
+                grades[i].text = level > 0 && i != sync.LocalSeat ? $"已购 {level}星" : "";
+            }
+            if (sheet == null) return;
+            if (progress.Phase == AuctionPhase.RareClueAuction)
+            {
+                summary.gameObject.SetActive(sheet.rareOffers.Length == 0);
+                if (sheet.rareOffers.Length == 0) summary.text = "暂无符合条件的拍品";
+                bool locked = sheet.rareOffers.Any(x => x.state == AuctionLotState.Bidding && x.leader == sync.LocalSeat);
+                for (int i = 0; i < sheet.rareOffers.Length; i++)
+                {
+                    int index = i;
+                    var offer = sheet.rareOffers[i];
+                    GetTile(current, cards, index, 10, index).ShowBid(offer, sync.LocalSeat, offer.leader < 0 ? "" : sheet.names[offer.leader], locked,
+                        sheet.passed, sheet.balance, () => sync.RequestRareBid(progress.Sequence, index, offer.next));
+                }
+                status.text = sheet.passed ? "已放弃本轮竞拍" : locked ? "正在领先，遭超价后可重新选择" :
+                    "点击按标价出价，成交后扣费";
+                return;
+            }
+            if (!progress.AllowsContinue)
+            {
+                if (progress.Phase == AuctionPhase.FinalAuction && !string.IsNullOrEmpty(sheet.auctionSummary))
+                    status.text = $"上轮竞拍   {sheet.auctionSummary}";
+                return;
+            }
+            bool personal = progress.Phase == AuctionPhase.PersonalClue;
+            var result = sync.View.History.FirstOrDefault(e => e.GrantId == sheet.grantId);
+            int count = personal ? sheet.levels.Length : result == null ? 0 : 1;
+            summary.gameObject.SetActive(count == 0);
+            if (count == 0) summary.text = "暂无符合条件的线索";
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                var tile = GetTile(current, cards, i, 10, personal ? i : 1);
+                if (result != null && (!personal || i == sheet.purchased))
+                    tile.Reveal(result, sync.View);
+                else
+                    tile.Offer(sheet, index, progress.CanContinue(sync.LocalSeat) && sync.ServerNow < progress.Deadline,
+                        () => sync.RequestBuy(progress.Sequence, index));
+            }
+            string hint = personal ? $"本轮已购 {(sheet.purchased >= 0 ? 1 : 0)} / 1" : "免费公示";
+            status.text = $"{hint}     ·     {confirmations}";
+            if (personal && !string.IsNullOrEmpty(sheet.auctionSummary))
+                status.text += $"\n上轮竞拍   {sheet.auctionSummary}";
+        }
+
+        /// <summary>从本席历史倒序填充可滚动记录，并汇总已取得品质的逐件信息。</summary>
+        public void RefreshHistory(BoardView view)
+        {
+            foreach (var tile in history) tile.gameObject.SetActive(false);
+            var entries = view.History;
+            for (int i = 0; i < entries.Count; i++)
+                GetTile(history, records.content, i, 24, i).Reveal(entries[entries.Count - 1 - i], view);
+            records.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(652, entries.Count * 173 + 16));
+            records.verticalNormalizedPosition = 1;
+            var items = view.GetVisibleItems().ToList();
+            for (int i = 0; i < tableCells.Length / 3; i++)
+            {
+                var group = items.Where(item => item.Quality == i + 1).ToList();
+                int cells = group.Sum(item => item.OccupiedCells ?? item.Outline?.Count ?? 0);
+                tableCells[i * 3].text = group.Count.ToString();
+                tableCells[i * 3 + 1].text = cells > 0 ? cells.ToString() : "—";
+                tableCells[i * 3 + 2].text = group.Any(item => item.Value.HasValue)
+                    ? group.Sum(item => (long)(item.Value ?? 0)).ToString("N0") : "—";
+            }
+        }
+
+        /// <summary>沿用当前公开快照，逐格计算剩余时间。</summary>
+        public void RefreshTimers(RareOffer[] offers, double now)
+        {
+            if (offers == null) return;
+            for (int i = 0; i < offers.Length && i < current.Count; i++)
+                current[i].RefreshTimer(offers[i], now);
+        }
+
+        /// <summary>倒计时归零立即禁用仍显示的购买按钮。</summary>
+        public void DisablePurchases()
+        {
+            foreach (var tile in current) tile.DisablePurchase();
+        }
+
+        /// <summary>候选区与历史区分别复用同一个预制体的实例。</summary>
+        private AuctionClueTile GetTile(List<AuctionClueTile> pool, RectTransform parent, int index, float left, int row)
+        {
+            if (index == pool.Count) pool.Add(Instantiate(tilePrefab, parent));
+            pool[index].Place(row, left);
+            return pool[index];
+        }
+    }
+}

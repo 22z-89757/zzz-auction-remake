@@ -1,3 +1,4 @@
+using AuctionRemake.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,10 +8,12 @@ namespace AuctionRemake.Networking
     [DisallowMultipleComponent]
     public sealed class DirectIpConnectionPanel : MonoBehaviour
     {
-        [SerializeField] private DirectIpConnectionEntry connection;
-        [SerializeField] private AuctionRoom room;
+        private DirectIpConnectionEntry connection;
+        private AuctionRoom room;
         [SerializeField] private Text[] members;
         [SerializeField] private Button copyButton;
+        [SerializeField] private InputField nickname;
+        private PlayerSaveService saves;
         [SerializeField] private InputField address;
         [SerializeField] private InputField port;
         [SerializeField] private Button hostButton;
@@ -31,10 +34,27 @@ namespace AuctionRemake.Networking
         private NetworkSession session;
         private string inputError;
 
+        /// <summary>由主场景装配根在面板首次启用前注入直连入口与房间。</summary>
+        internal void Initialize(DirectIpConnectionEntry entry, AuctionRoom auctionRoom, PlayerSaveService saveService)
+        {
+            saves = saveService;
+            nickname.characterLimit = PlayerSaveData.NicknameLimit;
+            nickname.SetTextWithoutNotify(saves.Data.nickname);
+            connection = entry;
+            session = entry.Session;
+            room = auctionRoom;
+        }
+
         /// <summary>订阅会话变化和面板操作，并显示当前状态。</summary>
         private void OnEnable()
         {
-            session = connection.Session;
+            nickname.onEndEdit.AddListener(SaveName);
+            foreach (var member in members)
+            {
+                member.resizeTextMaxSize = member.fontSize;
+                member.resizeTextMinSize = 11;
+                member.resizeTextForBestFit = true;
+            }
             address.characterLimit = 21;
             if (session.State == NetworkSessionState.Offline && address.text == "127.0.0.1")
             {
@@ -62,6 +82,7 @@ namespace AuctionRemake.Networking
         /// <summary>移除监听，使面板可以安全地停用和重新显示。</summary>
         private void OnDisable()
         {
+            nickname.onEndEdit.RemoveListener(SaveName);
             session.Changed -= Refresh;
             room.Changed -= Refresh;
             copyButton.onClick.RemoveListener(CopyAddress);
@@ -70,9 +91,17 @@ namespace AuctionRemake.Networking
             disconnectButton.onClick.RemoveListener(session.Stop);
         }
 
+        /// <summary>提交昵称后回显清理后的文本，所有连接方式共用同一份存档。</summary>
+        private void SaveName(string value)
+        {
+            saves.SetNickname(value);
+            nickname.SetTextWithoutNotify(saves.Data.nickname);
+        }
+
         /// <summary>切换创建与加入表单，分别保存本机和远端地址。</summary>
         public void OpenForm(bool host)
         {
+            SaveName(nickname.text);
             creating = host;
             heading.text = host ? "创建房间" : "加入房间";
             hint.text = host ? "选择本机局域网 IP，建房后可复制地址。" : "输入房主 IP，也可直接粘贴 IP:端口。";
@@ -92,13 +121,14 @@ namespace AuctionRemake.Networking
             if (session.State == NetworkSessionState.Connecting) session.Stop();
             form.SetActive(false);
             menu.SetActive(true);
-            menuError.text = "";
+            if (menuError != null) menuError.text = "";
         }
 
         /// <summary>创建只允许自己的房间并进入场次选择。</summary>
         public void Solo()
         {
             inputError = null;
+            SaveName(nickname.text);
             room.StartSolo(connection);
         }
 
@@ -171,15 +201,17 @@ namespace AuctionRemake.Networking
             }
             copyButton.interactable = active && !room.Solo;
             roomAddress.text = room.Solo ? "单人游戏" : $"{address.text}:{port.text}";
-            menuError.text = offline ? session.LastError ?? "" : "";
+            // 菜单提示缺失时仍须完成会话状态刷新，避免中断建房和加入。
+            if (menuError != null) menuError.text = offline ? session.LastError ?? "" : "";
             if (session.State == NetworkSessionState.Connecting) error.text = "正在连接…";
             status.text = active ? $"联机房间   {room.Count}/4" : offline ? "联机房间   0/4" :
                 session.State == NetworkSessionState.Stopping ? "正在退出" : "正在连接";
             for (int i = 0; i < members.Length; i++)
             {
                 ulong id = active ? room.Member(i) : AuctionRoom.Empty;
-                string label = id == AuctionRoom.Empty ? "等待加入" : id == 0 ? "房主" : $"玩家 {id}";
-                if (id != AuctionRoom.Empty && id == session.LocalClientId) label += "（我）";
+                string label = id == AuctionRoom.Empty ? "等待加入" : room.NameAt(i) + (id == 0 ? "（房主）" : "");
+                if (id != AuctionRoom.Empty && id == session.LocalClientId)
+                    label = id == 0 ? room.NameAt(i) + "（房主·我）" : label + "（我）";
                 members[i].text = $"  0{i + 1}     {label}";
                 members[i].color = id == AuctionRoom.Empty ? new Color(0.61f, 0.63f, 0.65f) :
                     id == 0 ? new Color(1f, 0.86f, 0.19f) : Color.white;

@@ -21,9 +21,6 @@ namespace AuctionRemake.EditorTools.BoardUI
         private const string ClueCatalogAssetPath = "Assets/Data/SOdata/AuctionClueCatalog.asset";
         private const string DefaultListenAddress = "127.0.0.1";
         private const int DefaultPort = 7777;
-        private const int DefaultColumns = 12;
-        private const int DefaultRows = 10;
-        private const int DefaultTargetCells = 101;
 
         private static int nextSeed = 42;
         private static int nextGrantId = 1;
@@ -61,8 +58,8 @@ namespace AuctionRemake.EditorTools.BoardUI
             return flow != null && !flow.IsTransitioning && TryGetServerBoard(out _, out _);
         }
 
-        /// <summary>一键准备并开启 12×10 盲盒对局：若尚未建房则自动启动 Host，切到主棋盘界面并绑定全部已连接席位。</summary>
-        [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：一键开局（12×10）", false, 100)]
+        /// <summary>按选中场次一键开局，尚未建房时自动启动主机。</summary>
+        [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：一键开局", false, 100)]
         public static void QuickStartMatch()
         {
             var directIp = UnityEngine.Object.FindFirstObjectByType<DirectIpConnectionEntry>();
@@ -90,9 +87,9 @@ namespace AuctionRemake.EditorTools.BoardUI
                 return;
             }
 
-            if (TryGetServerBoard(out var sync, out var bootstrap))
+            if (TryGetServerBoard(out _, out var bootstrap))
             {
-                StartRoundInternal(sync, bootstrap, 42);
+                StartRoundInternal(bootstrap, 42);
                 nextSeed = 43;
                 return;
             }
@@ -103,7 +100,7 @@ namespace AuctionRemake.EditorTools.BoardUI
         }
 
         /// <summary>控制「一键开局」菜单项的启用状态。</summary>
-        [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：一键开局（12×10）", true)]
+        [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：一键开局", true)]
         private static bool ValidateQuickStartMatch() => IsPlaying() && pendingSceneFlow == null;
 
         /// <summary>向全部席位下发 1 条仅揭示轮廓的真实公共线索。</summary>
@@ -159,7 +156,7 @@ namespace AuctionRemake.EditorTools.BoardUI
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：下发私密线索（仅席位0）— 完整信息", true)]
         private static bool ValidateGrantPrivateFullInfoClueForSeat0() => IsServerFlowReady();
 
-        /// <summary>触发全盘揭示，向所有已绑定席位公开本局全部藏品。</summary>
+        /// <summary>提前进入结算页，向所有已绑定席位公开本局全部藏品。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：全盘揭示（RevealAll）", false, 140)]
         public static void RevealAll()
         {
@@ -167,21 +164,21 @@ namespace AuctionRemake.EditorTools.BoardUI
                 return;
 
             bootstrap.ServerFlow.RevealAll();
-            Debug.Log($"[BoardUI 调试] 已执行 RevealAll（当前本地版本 v{sync.View?.Version ?? 0}）。");
+            Debug.Log($"[BoardUI 调试] 已进入结算页揭晓藏品（当前本地版本 v{sync.View?.Version ?? 0}）。");
         }
 
         /// <summary>控制「全盘揭示」菜单项的启用状态。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：全盘揭示（RevealAll）", true)]
         private static bool ValidateRevealAll() => IsServerFlowReady();
 
-        /// <summary>不断开网络连接，使用递增的新种子立即重开一局 12×10 盲盒并清空棋盘。</summary>
+        /// <summary>沿用本局棋盘配置，用递增种子重新生成盲盒。</summary>
         [MenuItem("Tools/zzz-auction-remake/BoardUI/PlayMode：重开新种子盲盒", false, 141)]
         public static void RestartWithNextSeed()
         {
-            if (!TryGetServerBoard(out BoardDisclosureSync sync, out AuctionMatchBootstrap bootstrap))
+            if (!TryGetServerBoard(out _, out AuctionMatchBootstrap bootstrap))
                 return;
 
-            StartRoundInternal(sync, bootstrap, nextSeed++);
+            StartRoundInternal(bootstrap, nextSeed++);
         }
 
         /// <summary>控制「重开新种子盲盒」菜单项的启用状态。</summary>
@@ -232,14 +229,14 @@ namespace AuctionRemake.EditorTools.BoardUI
             EditorApplication.update -= PollHostReady;
         }
 
-        /// <summary>绑定全部已连接客户端并调用服务端流程生成新一局棋盘。</summary>
-        private static void StartRoundInternal(BoardDisclosureSync sync, AuctionMatchBootstrap bootstrap, int seed)
+        /// <summary>保留席位，用新种子重新抽取占格数并生成棋盘。</summary>
+        private static void StartRoundInternal(AuctionMatchBootstrap bootstrap, int seed)
         {
             int boundCount = NetworkManager.Singleton.ConnectedClientsIds.Count;
-            AuctionBoard board = bootstrap.ServerFlow.StartRound(
-                new BoardGenerationRequest(DefaultColumns, DefaultRows, DefaultTargetCells, seed));
+            AuctionBoard board = bootstrap.RestartRound(seed);
+            BoardGenerationRequest request = bootstrap.Context.BoardRequest;
             nextGrantId = 1;
-            Debug.Log($"[BoardUI 调试] 已开局：12×10（目标 {DefaultTargetCells} 格，seed={seed}，共 {board.BoardItems.Count} 件藏品，已绑定 {boundCount} 个席位）。");
+            Debug.Log($"[BoardUI 调试] 已开局：{request.Columns}×{request.Rows}（目标 {request.TargetCells} 格，seed={seed}，共 {board.BoardItems.Count} 件藏品，已绑定 {boundCount} 个席位）。");
         }
 
         /// <summary>从线索目录中轮询选取匹配揭示效果的线索并下发，自动跳过当前盘面无有效目标的条目。</summary>
@@ -293,7 +290,7 @@ namespace AuctionRemake.EditorTools.BoardUI
         {
             bootstrap = UnityEngine.Object.FindFirstObjectByType<AuctionMatchBootstrap>();
             sync = bootstrap != null ? bootstrap.DisclosureSync : null;
-            return sync != null && sync.IsServerReady && bootstrap.ServerFlow != null;
+            return sync != null && sync.IsServerReady && bootstrap.ServerFlow != null && bootstrap.Context != null;
         }
     }
 }

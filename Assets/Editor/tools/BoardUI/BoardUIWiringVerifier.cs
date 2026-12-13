@@ -6,11 +6,13 @@ using AuctionRemake.Data;
 using AuctionRemake.EditorTools.BoardGeneration;
 using AuctionRemake.Gameplay;
 using AuctionRemake.Gameplay.Board;
+using AuctionRemake.Networking;
 using AuctionRemake.UI;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Effect = AuctionRemake.Data.AuctionClueRevealEffects;
@@ -25,6 +27,7 @@ namespace AuctionRemake.EditorTools.BoardUI
         private const string MainScenePath = "Assets/Scenes/MainLogicScene.unity";
         private const string BoardScenePath = "Assets/Scenes/" + AuctionBoardSceneFlow.SceneName + ".unity";
         private const string CatalogAssetPath = "Assets/Data/SOdata/AuctionCollectibleCatalog.asset";
+        private const string PhaseSettingsPath = "Assets/Data/SOdata/AuctionPhaseSettings.asset";
         private const string QualityPaletteAssetPath = "Assets/Data/SOdata/AuctionQualityPalette.asset";
         private const string TilePrefabAssetPath = "Assets/Prefab/AuctionBoardItemTile.prefab";
 
@@ -108,8 +111,10 @@ namespace AuctionRemake.EditorTools.BoardUI
             VerifyExclusivePanels(boardUI.transform, mainUI.transform,
                 "MainAuctionUI", "AuctionBidUI", "ClueHistoryUI", "AuctionPhaseTransitionUI", "AuctionSettlementUI", "AuctionVictoryRewardUI");
             AssertTrue(boardUI.transform.Find("MainAuctionUI").gameObject.activeInHierarchy, "棋盘场景应默认显示 MainAuctionUI。");
-            VerifyNavigation(mainUI.GetComponent<AuctionBoardSceneFlow>());
-            VerifyNavigation(boardUI.GetComponent<AuctionBoardNavigation>());
+            VerifyGameBootstrap(mainScene, mainUI);
+            VerifySceneReferences(mainUI.GetComponent<GameUIManager>());
+            VerifySceneReferences(boardUI.GetComponent<MatchUIManager>());
+            VerifySceneReferences(boardUI.GetComponent<AuctionBoardNavigation>());
 
             GameObject syncGo = FindRootGameObject(boardScene, "BoardDisclosureSync");
             AssertTrue(syncGo != null && syncGo.activeSelf, "AuctionBoardScene 根层级缺少激活的 BoardDisclosureSync 物体。");
@@ -124,6 +129,11 @@ namespace AuctionRemake.EditorTools.BoardUI
 
             AuctionMatchBootstrap bootstrap = bootstrapGo.GetComponent<AuctionMatchBootstrap>();
             AssertTrue(bootstrap != null, "AuctionMatchBootstrap 物体缺少 AuctionMatchBootstrap 组件。");
+            var phaseSettings = GetPrivateField<AuctionPhaseSettings>(bootstrap, "phaseSettings");
+            AssertTrue(phaseSettings != null && AssetDatabase.GetAssetPath(phaseSettings) == PhaseSettingsPath,
+                "单局装配根应绑定 AuctionPhaseSettings.asset。");
+            AssertTrue(GetPrivateField<MatchUIManager>(bootstrap, "matchUI") == boardUI.GetComponent<MatchUIManager>(),
+                "单局装配根缺少棋盘界面管理器。");
             AssertTrue(ReferenceEquals(bootstrap.DisclosureSync, sync), "AuctionMatchBootstrap.DisclosureSync 应绑定场景中的 BoardDisclosureSync。");
 
             AuctionCollectibleCatalog bootstrapCatalog = GetPrivateField<AuctionCollectibleCatalog>(bootstrap, "catalog");
@@ -155,15 +165,24 @@ namespace AuctionRemake.EditorTools.BoardUI
             AssertTrue(footprintsRoot != null && footprintsRoot.childCount == 0, "Item Footprints 不应残留静态美术样板子物体。");
             AssertTrue(tilePrefab != null && ReferenceEquals(tilePrefab, expectedTilePrefab), $"AuctionBoardPanel.tilePrefab 应指向 {TilePrefabAssetPath}。");
 
+            var settlementBoard = GetPrivateField<AuctionBoardPanel>(boardUI.GetComponent<MatchUIManager>(), "settlementBoard");
+            AssertTrue(settlementBoard.transform.IsChildOf(boardUI.transform.Find("AuctionSettlementUI")) &&
+                settlementBoard.QualityPalette == expectedPalette &&
+                GetPrivateField<AuctionBoardItemTile>(settlementBoard, "tilePrefab") == expectedTilePrefab,
+                "结算页应使用独立棋盘并复用藏品预制体及品质配色。");
+            AssertTrue(GetPrivateField<GridLayoutGroup>(settlementBoard, "cellsGrid").transform.childCount == 120 &&
+                GetPrivateField<RectTransform>(settlementBoard, "itemFootprintsRoot").childCount == 0,
+                "结算页应包含 120 个背景格和空的藏品渲染层。");
+
             report.AppendLine("- 大厅与棋盘界面已分离，棋盘场景的同步、单局装配、棋盘面板、共享配色与预制体引用校验通过");
             return boardPanel;
         }
 
-        /// <summary>确保两端导航组件的序列化引用均已接线，并且只引用各自场景内的对象。</summary>
-        private static void VerifyNavigation(MonoBehaviour navigation)
+        /// <summary>确认组件引用的场景物体属于当前场景，数据配置来自已保存的资产。</summary>
+        private static void VerifySceneReferences(MonoBehaviour source)
         {
-            AssertTrue(navigation != null, "场景 UI 根节点缺少导航组件。");
-            using var serialized = new SerializedObject(navigation);
+            AssertTrue(source != null, "场景缺少待校验的组件。");
+            using var serialized = new SerializedObject(source);
             var property = serialized.GetIterator();
             while (property.NextVisible(true))
             {
@@ -171,10 +190,36 @@ namespace AuctionRemake.EditorTools.BoardUI
                     continue;
 
                 var target = property.objectReferenceValue;
+                if (target is ScriptableObject && AssetDatabase.Contains(target)) continue;
                 var owner = target is Component component ? component.gameObject : target as GameObject;
-                AssertTrue(owner != null && owner.scene == navigation.gameObject.scene,
-                    $"{navigation.GetType().Name}.{property.name} 未绑定到所在场景的物体。");
+                AssertTrue(owner != null && owner.scene == source.gameObject.scene,
+                    $"{source.GetType().Name}.{property.name} 未绑定到所在场景的物体。");
             }
+        }
+
+        /// <summary>核对主装配根的跨组件依赖和开局配置，防止引用迁移后漏接。</summary>
+        private static void VerifyGameBootstrap(Scene mainScene, GameObject mainUI)
+        {
+            GameObject root = FindRootGameObject(mainScene, "AuctionGameBootstrap");
+            AssertTrue(root != null && root.activeSelf, "主场景缺少启用的 AuctionGameBootstrap。");
+            var game = root.GetComponent<AuctionGameBootstrap>();
+            AssertTrue(game != null && game.enabled, "主装配根组件未启用。");
+            VerifySceneReferences(game);
+            AssertTrue(GetPrivateField<GameUIManager>(game, "gameUI") == mainUI.GetComponent<GameUIManager>(),
+                "主场景装配根缺少全局界面管理器。");
+            AssertTrue(GetPrivateField<AuctionBoardSceneFlow>(game, "sceneFlow") == mainUI.GetComponent<AuctionBoardSceneFlow>(),
+                "主装配根应注入 UI 上的场景流程。");
+            var entry = GetPrivateField<DirectIpConnectionEntry>(game, "connection");
+            AssertTrue(entry.Session != null && GetPrivateField<NetworkManager>(entry.Session, "networkManager") != null,
+                "直连入口缺少会话或网络管理器。");
+            var room = GetPrivateField<AuctionRoom>(game, "room");
+            AssertTrue(room.GetComponent<NetworkObject>() != null, "房间缺少 NetworkObject。");
+
+            var settings = GetPrivateField<AuctionBoardSettings>(game, "boardSettings");
+            AssertTrue(settings.Columns is >= 1 and <= 30 && settings.Rows is >= 1 and <= 30 &&
+                settings.MinTargetCells >= 0 && settings.MinTargetCells <= settings.MaxTargetCells &&
+                settings.MaxTargetCells <= settings.Columns * settings.Rows,
+                "共用棋盘配置的尺寸或目标占格区间无效。");
         }
 
         /// <summary>在临时隔离克隆面板上验证 BoardView 空盘、不泄露未揭示轮廓、逐级增量升级、全盘揭示、动态尺寸与清空回收。</summary>
@@ -192,7 +237,8 @@ namespace AuctionRemake.EditorTools.BoardUI
                 panel.gameObject.SetActive(true);
 
                 var view = new BoardView(catalog);
-                var flow = new AuctionFlow(catalog, new System.Random(1001), new GaplessBoardGenerator());
+                var flow = new AuctionFlow(catalog, new System.Random(1001), new GaplessBoardGenerator(),
+                    AssetDatabase.LoadAssetAtPath<AuctionPhaseSettings>(PhaseSettingsPath));
                 flow.SnapshotReady += (seat, snapshot) => { if (seat == 0) view.ApplySnapshot(snapshot); };
                 flow.DeltaReady += (seat, delta) => { if (seat == 0) view.ApplyDelta(delta); };
 
@@ -207,11 +253,42 @@ namespace AuctionRemake.EditorTools.BoardUI
                 AssertEquals(120, panel.ActiveCellCount, "标准 12×10 开局快照应显示 120 个网格单元。");
                 AssertEquals(0, panel.ActiveTileCount, "开局未获得任何线索前不应渲染任何藏品地块。");
 
-                // 2. 仅获得非轮廓逐件线索（占格数/品质/品类）时，绝不在棋盘上泄露其位置。
-                BoardItem targetItem = board.BoardItems[0];
-                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, targetItem.InstanceId,
-                    Effect.OccupiedCells | Effect.Quality | Effect.Category);
-                AssertEquals(0, panel.ActiveTileCount, "未获得 Outline 权限的藏品不得绘制到棋盘格子上。");
+                // 2. 用多格藏品检查单格定位、检索条件和轮廓升级。
+                BoardItem targetItem = System.Linq.Enumerable.First(board.BoardItems, item => item.OccupiedCells.Count > 1);
+                int id = targetItem.InstanceId;
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, id, Effect.Value | Effect.OccupiedCells);
+                AssertEquals(0, panel.ActiveTileCount, "仅数值线索不能显示位置。");
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, id, Effect.Quality);
+                AssertEquals(1, panel.ActiveTileCount, "品质线索应显示一个标记。");
+                var marker = panel.ActiveTiles[0];
+                var markerRect = (RectTransform)marker.transform;
+                AssertTrue(marker.IsMarker && marker.IsQualityMarkVisible && !marker.IsCategoryIconVisible,
+                    "仅品质线索应使用虚线和品质菱形。");
+                AssertTrue(markerRect.sizeDelta == new Vector2(52, 52), "未揭示轮廓时只显示一个格子。");
+                AssertApprox(2 + 56 * targetItem.Position.x, markerRect.anchoredPosition.x, "标记横坐标错误。");
+                AssertApprox(-2 - 56 * targetItem.Position.y, markerRect.anchoredPosition.y, "标记纵坐标错误。");
+                AuctionCatalogSearch markerSearch = default;
+                marker.Clicked += criteria => markerSearch = criteria;
+                marker.OnPointerClick(new PointerEventData(EventSystem.current));
+                AssertTrue(markerSearch.Shape == 0 && markerSearch.Quality != 0 && markerSearch.Category == 0,
+                    "单格标记不能附加 1×1 条件。");
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, id, Effect.Category);
+                AssertTrue(panel.ActiveTileCount == 1 && panel.ActiveTiles[0].IsMarker &&
+                    panel.ActiveTiles[0].IsCategoryIconVisible, "追加品类应在原标记上显示图标。");
+                var singleIcon = GetPrivateField<Image>(panel.ActiveTiles[0], "categoryIconImage").rectTransform;
+                Vector2 singleSize = singleIcon.rect.size * singleIcon.localScale.x;
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, id, Effect.Outline);
+                var expanded = panel.ActiveTiles[0];
+                var expandedIcon = GetPrivateField<Image>(expanded, "categoryIconImage").rectTransform;
+                AssertTrue(singleSize == expandedIcon.rect.size * expandedIcon.localScale.x &&
+                    expandedIcon.anchoredPosition == Vector2.zero, "多格轮廓的品类图标应保持单格大小并居中。");
+                AssertTrue(panel.ActiveTileCount == 1 && !expanded.IsMarker && expanded.IsCategoryIconVisible &&
+                    ((RectTransform)expanded.transform).sizeDelta != new Vector2(52, 52), "轮廓应展开为实线且保留品类。");
+                board = flow.StartRound(new BoardGenerationRequest(12, 10, 101, 42));
+                ApplySyntheticDelta(view, view.RoundId, view.Version + 1, id, Effect.Category);
+                AssertTrue(panel.ActiveTiles[0].IsMarker && panel.ActiveTiles[0].IsCategoryIconVisible &&
+                    !panel.ActiveTiles[0].IsQualityMarkVisible, "仅品类应显示中性虚线图标。");
+                board = flow.StartRound(new BoardGenerationRequest(12, 10, 101, 42));
 
                 // 3. 逐级增量揭示另一件藏品：Outline -> +Quality -> +Category -> +Identity。
                 BoardItem progressiveItem = board.BoardItems[1];
@@ -221,8 +298,20 @@ namespace AuctionRemake.EditorTools.BoardUI
                 ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Outline);
                 AssertEquals(1, panel.ActiveTileCount, "仅揭示 Outline 后应恰好渲染 1 个藏品地块。");
                 AuctionBoardItemTile tile = panel.ActiveTiles[0];
+                AssertTrue(tile.GetComponent<Image>().raycastTarget, "已揭示的地块应能响应点击。");
+                AuctionCatalogSearch search = default;
+                int clicks = 0;
+                panel.CatalogRequested += criteria =>
+                {
+                    search = criteria;
+                    clicks++;
+                };
+                var pointer = new PointerEventData(EventSystem.current);
+                tile.OnPointerClick(pointer);
+                AssertEquals(AuctionCatalogIndex.ShapeFlagFromGridSize(entry.GridSize), search.Shape, "轮廓检索尺寸错误。");
+                AssertTrue(search.Quality == 0 && search.Category == 0, "轮廓检索不得包含未知品质和品类。");
                 AssertEquals(progressiveItem.InstanceId, tile.InstanceId, "渲染地块实例 ID 不匹配。");
-                AssertTrue(!tile.IsGridIconVisible && !tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible,
+                AssertTrue(!tile.IsMarker && !tile.IsGridIconVisible && !tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible,
                     "仅 Outline 态不应显示图标或品质菱形。");
 
                 // 核对像素坐标与尺寸公式（padding=2, cell=52, spacing=4）。
@@ -243,6 +332,9 @@ namespace AuctionRemake.EditorTools.BoardUI
                 ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Quality);
                 AssertEquals(1, panel.ActiveTileCount, "追加 Quality 不应增加重复地块。");
                 tile = panel.ActiveTiles[0];
+                tile.OnPointerClick(pointer);
+                AssertEquals(AuctionCatalogIndex.QualityFlagFromValue(entry.Quality), search.Quality, "品质检索条件错误。");
+                AssertTrue(search.Category == 0, "未揭示的品类应保持全部。");
                 AssertTrue(tile.IsQualityMarkVisible && !tile.IsCategoryIconVisible && !tile.IsGridIconVisible,
                     "Outline + Quality 态应显示品质菱形并隐藏图标。");
                 AssertTrue(!ColorsApprox(outlineBorder, tile.BorderColor), "Outline + Quality 态应切换为品质边框色。");
@@ -250,12 +342,21 @@ namespace AuctionRemake.EditorTools.BoardUI
                 // 升级至 Outline + Quality + Category：品类图标替换菱形。
                 ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Category);
                 tile = panel.ActiveTiles[0];
+                tile.OnPointerClick(pointer);
+                AssertEquals(AuctionCatalogIndex.CategoryFlagFromValue(entry.CategoryId), search.Category, "品类检索条件错误。");
+                AssertEquals(3, clicks, "重复利用地块后每次点击只应触发一次图鉴检索。");
+                AssertTrue(!search.CollectibleId.HasValue, "仅知道轮廓、品质和品类时不能传出目录编号。");
                 AssertTrue(tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible && !tile.IsGridIconVisible,
                     "Outline + Quality + Category 态应显示品类图标并隐藏菱形。");
 
                 // 升级至 FullInformation（含 Identity）：格子图标替换品类图标。
                 ApplySyntheticDelta(view, view.RoundId, view.Version + 1, progressiveItem.InstanceId, Effect.Identity | Effect.Value);
                 tile = panel.ActiveTiles[0];
+                tile.OnPointerClick(pointer);
+                AssertTrue(search.CollectibleId == entry.Id, "身份揭示后应传出真实目录编号。");
+                var exact = new AuctionCatalogIndex(catalog.Entries).Find(search.Shape, search.Quality, search.Category, search.CollectibleId);
+                AssertTrue(exact.Indices.Count == 1 && catalog.Entries[exact.Indices[0]].Id == entry.Id &&
+                    exact.Average == entry.Value, "图鉴应仅展示已揭示藏品及其自身价值。");
                 AssertTrue(tile.IsGridIconVisible && !tile.IsCategoryIconVisible && !tile.IsQualityMarkVisible,
                     "Identity 揭示后应显示 GridIcon 并隐藏品类图标与品质菱形。");
 
@@ -296,7 +397,7 @@ namespace AuctionRemake.EditorTools.BoardUI
                     UnityEngine.Object.DestroyImmediate(tempCanvasGo);
             }
 
-            report.AppendLine("- BoardView 渲染与披露边界校验：空盘、无轮廓防泄露、Outline→Quality→Category→Identity 逐级刷新、隐藏补刷、46 件全盘揭示、6×5 动态网格与对象池回收全部通过");
+            report.AppendLine("- BoardView 渲染与披露边界校验：空盘、单格虚线、轮廓升级、图鉴检索、隐藏补刷、46 件全盘揭示、6×5 动态网格与对象池回收全部通过");
         }
 
         /// <summary>校验 AuctionMatchBootstrap 对 BoardDisclosureSync.ViewReady / ViewReleased 的客户端接线与反订阅清理。</summary>
