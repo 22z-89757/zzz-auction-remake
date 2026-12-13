@@ -1,6 +1,7 @@
 using AuctionRemake.Gameplay;
 using AuctionRemake.Data;
 using AuctionRemake.Networking;
+using AuctionRemake.UI.Lobby;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,7 @@ namespace AuctionRemake.UI
     {
         [SerializeField] private GameObject startLayout;
         [SerializeField] private GameObject lobby;
-        [SerializeField] private GameObject characterSelection;
+        [SerializeField] private CharacterSelectionUIManager characterSelection;
         [SerializeField] private GameObject tutorial;
         [SerializeField] private AuctionCatalogPanel catalog;
         [SerializeField] private Button startButton;
@@ -27,6 +28,7 @@ namespace AuctionRemake.UI
         private AuctionRoom room;
         private AuctionBoardSceneFlow sceneFlow;
         private bool inBoardScene;
+        internal CharacterSelectionUIManager Characters => characterSelection;
 
         /// <summary>主场景装配根在界面启用前提供会话、房间和场景入口。</summary>
         internal void Initialize(NetworkSession networkSession, AuctionRoom auctionRoom, AuctionBoardSceneFlow flow, PlayerSaveService saveService)
@@ -35,6 +37,7 @@ namespace AuctionRemake.UI
             session = networkSession;
             room = auctionRoom;
             sceneFlow = flow;
+            characterSelection.Initialize();
         }
 
         /// <summary>接收本地连接和房间变化，并恢复对应页面。</summary>
@@ -112,10 +115,10 @@ namespace AuctionRemake.UI
         }
 
         /// <summary>打开大厅角色选择。</summary>
-        public void OpenCharacters() => characterSelection.SetActive(true);
+        public void OpenCharacters() => characterSelection.Open();
 
         /// <summary>关闭角色选择。</summary>
-        public void CloseCharacters() => characterSelection.SetActive(false);
+        public void CloseCharacters() => characterSelection.gameObject.SetActive(false);
 
         /// <summary>从大厅或拍卖界面打开玩法说明。</summary>
         public void OpenTutorial() => tutorial.SetActive(true);

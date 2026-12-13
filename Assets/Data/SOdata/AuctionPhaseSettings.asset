@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AuctionPhaseSettings
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionPhaseSettings
   personalClue: 20
-  publicClue: 10
+  clueReview: 8
   rareClueAuction: 15
   rareExtensionSeconds: 5
   finalAuction: 30
