@@ -13,6 +13,10 @@ namespace AuctionRemake.UI
     public sealed class AuctionClueTile : MonoBehaviour
     {
         [SerializeField] private Text stars;
+        [SerializeField] private AuctionQualityPalette palette;
+        [SerializeField] private Image ring;
+        [SerializeField] private AuctionClueIconMap iconMap;
+        [SerializeField] private Image icon;
         [SerializeField] private Text description;
         [SerializeField] private Text price;
         [SerializeField] private GameObject cost;
@@ -42,8 +46,23 @@ namespace AuctionRemake.UI
             buy.onClick.RemoveAllListeners();
             auctionTimer.gameObject.SetActive(false);
             shownSeconds = -1;
+            description.resizeTextForBestFit = true;
             description.rectTransform.sizeDelta = new Vector2(410, 65);
+            answer.rectTransform.anchoredPosition = new Vector2(151, -79);
+            answer.rectTransform.sizeDelta = new Vector2(410, 76);
             gameObject.SetActive(true);
+        }
+
+        /// <summary>一、二星共用 C 级绿，其余依次使用棋盘 B、A、S、Z 级边框色。</summary>
+        private void SetIcon(int level, Effect effects)
+        {
+            int count = Mathf.Clamp(level, 1, 6);
+            palette.GetBoardColors(Mathf.Max(1, count - 1), out var tint, out _);
+            stars.text = new string('★', count);
+            stars.color = ring.color = tint;
+            icon.sprite = iconMap != null ? iconMap.GetIcon(effects) : null;
+            icon.enabled = icon.sprite != null;
+            icon.color = tint;
         }
 
         /// <summary>在阶段截止时禁用购买按钮。</summary>
@@ -52,7 +71,7 @@ namespace AuctionRemake.UI
         /// <summary>候选只显示规则、品级、价格和可操作状态。</summary>
         public void Offer(ClueSheet sheet, int index, bool canBuy, UnityAction purchase)
         {
-            stars.text = new string('★', Mathf.Clamp(sheet.levels[index], 1, 6));
+            SetIcon(sheet.levels[index], sheet.effects[index]);
             description.text = sheet.descriptions[index];
             answer.gameObject.SetActive(false);
             cost.SetActive(true);
@@ -64,17 +83,23 @@ namespace AuctionRemake.UI
             if (buy.interactable) buy.onClick.AddListener(purchase);
         }
 
-        /// <summary>用同一张线索格显示公开类型、领先席位和本次报价，不传入规则正文。</summary>
+        /// <summary>显示公开的规则说明和领先状态，实际目标和统计答案仅在获拍后展示。</summary>
         public void ShowBid(RareOffer offer, int seat, string leaderName, bool locked, bool passed, long balance, UnityAction submit)
         {
-            stars.text = new string('★', Mathf.Clamp(offer.level, 1, 6));
+            SetIcon(offer.level, offer.effects);
             bool closed = offer.state != AuctionLotState.Bidding;
-            description.rectTransform.sizeDelta = new Vector2(305, 88);
+            // 固定两行正文，避免自动适配优先压缩字号而挤成一行。
+            description.resizeTextForBestFit = false;
+            description.fontSize = 20;
+            description.rectTransform.sizeDelta = new Vector2(305, 61);
             string name = offer.leader == seat ? "你" : leaderName;
             string leader = offer.leader < 0 ? "暂无出价" : closed ? $"{name} 获拍" :
                 $"{name} 领先   {offer.current:N0}";
-            description.text = $"{TypeLabel(offer.effects)}\n<color=#FAC74B>{leader}</color>";
-            answer.gameObject.SetActive(false);
+            description.text = string.IsNullOrWhiteSpace(offer.description) ? TypeLabel(offer.effects) : offer.description;
+            answer.gameObject.SetActive(true);
+            answer.rectTransform.anchoredPosition = new Vector2(151, -72);
+            answer.rectTransform.sizeDelta = new Vector2(410, 30);
+            answer.text = leader;
             cost.SetActive(true);
             if (closed)
             {
@@ -111,7 +136,7 @@ namespace AuctionRemake.UI
             actionLabel.text = "结拍中";
         }
 
-        /// <summary>只展示揭示信息的种类，不暴露指定品类、品质、件数和统计答案。</summary>
+        /// <summary>目录没有填写作用描述时回退到效果名称。</summary>
         private static string TypeLabel(Effect effects)
         {
             if (effects.HasFlag(Effect.FullInformation)) return "完整信息";
@@ -134,7 +159,7 @@ namespace AuctionRemake.UI
         public void Reveal(ClueEntry entry, BoardView view)
         {
             var rule = JsonUtility.FromJson<AuctionClueCatalog.Entry>(entry.RuleJson);
-            stars.text = new string('★', Mathf.Clamp(rule.Level, 1, 6));
+            SetIcon(rule.Level, rule.RevealEffects);
             cost.SetActive(false);
             buy.gameObject.SetActive(false);
             answer.gameObject.SetActive(true);

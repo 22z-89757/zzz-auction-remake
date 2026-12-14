@@ -6,11 +6,12 @@ using UnityEngine;
 
 namespace AuctionRemake.Gameplay.Board
 {
-    /// <summary>广播给所有席位的拍品信息，不包含筛选条件、目标或答案。</summary>
+    /// <summary>广播给所有席位的线索作用说明和竞价信息，不含实际目标与答案。</summary>
     [Serializable]
     public sealed class RareOffer
     {
         public int level;
+        public string description;
         public AuctionClueRevealEffects effects;
         public int leader;
         public long current;
@@ -28,13 +29,13 @@ namespace AuctionRemake.Gameplay.Board
         {
             public readonly ClueEntry Clue;
             public readonly AuctionLot Auction;
-            private readonly int level;
+            private readonly AuctionClueCatalog.Entry rule;
 
             /// <summary>绑定固定线索和本轮独立竞拍参数。</summary>
             public RareLot(ClueEntry clue, AuctionPhaseSettings settings, double deadline)
             {
                 Clue = clue;
-                level = JsonUtility.FromJson<AuctionClueCatalog.Entry>(clue.RuleJson).Level;
+                rule = JsonUtility.FromJson<AuctionClueCatalog.Entry>(clue.RuleJson);
                 Auction = new AuctionLot(settings.RareOpeningPrice, settings.RareIncrement, deadline,
                     settings.RareExtensionSeconds);
             }
@@ -42,7 +43,8 @@ namespace AuctionRemake.Gameplay.Board
             /// <summary>只发送报价、时间和公开属性，不包含线索答案。</summary>
             public RareOffer Quote() => new RareOffer
             {
-                level = level, effects = Clue.Result.Effects, leader = Auction.LeaderSeat,
+                level = rule.Level, description = rule.Text, effects = rule.RevealEffects,
+                leader = Auction.LeaderSeat,
                 current = Auction.CurrentPrice, next = Auction.NextPrice, deadline = Auction.Deadline,
                 extensionSeconds = Auction.ExtensionSeconds, state = Auction.State
             };

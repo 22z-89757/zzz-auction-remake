@@ -1,0 +1,8 @@
+{
+    "name": "audiokit.Tests",
+    "rootNamespace": "audiokit.Tests",
+    "references": ["audiokit"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "autoReferenced": false
+}

@@ -75,13 +75,128 @@ namespace AuctionRemake.EditorTests
             CollectionAssert.AreEqual(context.Characters, copy.characters);
         }
 
+        /// <summary>从开局推进至最终拍卖，覆盖实际过渡与场次配置。</summary>
+        private double EnterFinal(int hall = 0, long[] balances = null)
+        {
+            flow.StartMatch(request, 15, 0, balances, hall);
+            for (int i = 0; i < 48 && flow.Progress.Phase != AuctionPhase.FinalAuction; i++)
+                flow.Tick(flow.Progress.Deadline);
+            Assert.AreEqual(AuctionPhase.FinalAuction, flow.Progress.Phase);
+            return flow.Progress.Deadline;
+        }
+
+        /// <summary>报价冲突不扣次数，连续延时只由新截止时间推进。</summary>
+        [Test]
+        public void FinalBidsExtendWithoutChangingSequence()
+        {
+            EnableClues();
+            double end = EnterFinal(1);
+            int sequence = flow.Progress.Sequence;
+            long price = settings.FinalOpeningPrice(1);
+            long step = settings.FinalIncrement(1);
+            Assert.AreEqual(price, flow.GetClueSheet(0).finalOffer.next);
+            Assert.IsFalse(flow.TryFinalBid(0, sequence - 1, price, end - 1));
+            Assert.IsFalse(flow.TryFinalBid(0, sequence, price - 1, end - 1));
+            Assert.IsTrue(flow.TryFinalBid(0, sequence, price, end - 1));
+            Assert.IsFalse(flow.TryFinalBid(1, sequence, price, end - 1));
+            Assert.IsFalse(flow.TryFinalBid(0, sequence, price + step, end - 1));
+            Assert.AreEqual(4, flow.GetClueSheet(0).finalOffer.remaining);
+            Assert.AreEqual(5, flow.GetClueSheet(1).finalOffer.remaining);
+            flow.Tick(end);
+            Assert.AreEqual(end + 4, flow.Progress.Deadline);
+            Assert.IsTrue(flow.TryFinalBid(1, sequence, price + step * 3, end + 3));
+            Assert.AreEqual(end + 8, flow.Progress.Deadline);
+            Assert.AreEqual(sequence, flow.Progress.Sequence);
+            Assert.IsFalse(flow.TryFinalBid(2, sequence, price + step * 4, end + 8));
+            flow.Tick(end + 8);
+            Assert.AreEqual(0, flow.GetClueSheet(0).finalOffer.value);
+            flow.Tick(flow.Progress.Deadline);
+            var sheet = flow.GetClueSheet(1);
+            Assert.IsTrue(sheet.completed && sheet.won);
+            Assert.AreEqual(sheet.finalOffer.value - price - step * 3, sheet.netProfit);
+            Assert.AreEqual(settings.OpeningBalance + sheet.netProfit, sheet.balance);
+            flow.ResyncSeat(1);
+            Assert.AreEqual(sheet.balance, flow.GetClueSheet(1).balance);
+        }
+
+        /// <summary>只有有效报价扣次数，离线席位和余额不足的提交被拒绝。</summary>
+        [Test]
+        public void FinalBidLimitAndBalanceArePerSeat()
+        {
+            double end = EnterFinal(0, new long[] { 500000, 500000, 0, 500000 });
+            int seq = flow.Progress.Sequence;
+            double now = end - 2;
+            long price = flow.GetClueSheet(0).finalOffer.next;
+            Assert.IsFalse(flow.TryFinalBid(2, seq, price, now));
+            flow.RemoveSeat(3, now);
+            Assert.IsFalse(flow.TryFinalBid(3, seq, price, now));
+            for (int i = 0; i < 10; i++)
+                Assert.IsTrue(flow.TryFinalBid(i % 2, seq, flow.GetClueSheet(0).finalOffer.next, now));
+            Assert.IsFalse(flow.TryFinalBid(0, seq, flow.GetClueSheet(0).finalOffer.next, now));
+            var sheet = flow.GetClueSheet(0);
+            var copy = UnityEngine.JsonUtility.FromJson<ClueSheet>(UnityEngine.JsonUtility.ToJson(sheet));
+            Assert.AreEqual(0, copy.finalOffer.remaining);
+            Assert.AreEqual(1, copy.finalOffer.leader);
+            CollectionAssert.AreEqual(sheet.finalOffer.prices, copy.finalOffer.prices);
+        }
+
+        /// <summary>常规时段不提前截短，断线恢复保留最终报价与次数，开拍后的配置修改不影响本场。</summary>
+        [Test]
+        public void FinalAuctionUsesOneDeadlineAcrossReconnect()
+        {
+            using var config = new SerializedObject(settings);
+            config.FindProperty("finalAuction").intValue = 30;
+            config.ApplyModifiedPropertiesWithoutUndo();
+            double end = EnterFinal();
+            int seq = flow.Progress.Sequence;
+            var first = flow.GetClueSheet(0).finalOffer;
+            Assert.IsTrue(flow.TryFinalBid(0, seq, first.next, end - 29));
+            Assert.AreEqual(end, flow.Progress.Deadline);
+            flow.RemoveSeat(0, end - 20);
+            Assert.AreEqual(0, flow.GetClueSheet(1).finalOffer.leader);
+            flow.RestoreSeat(0);
+            Assert.AreEqual(4, flow.GetClueSheet(0).finalOffer.remaining);
+            config.FindProperty("finalExtensionSeconds").intValue = 0;
+            config.ApplyModifiedPropertiesWithoutUndo();
+            Assert.IsTrue(flow.TryFinalBid(1, seq, flow.GetClueSheet(1).finalOffer.next, end - 2));
+            Assert.AreEqual(end + 3, flow.Progress.Deadline);
+            end = EnterFinal();
+            Assert.IsTrue(flow.TryFinalBid(0, flow.Progress.Sequence, first.next, end - 1));
+            Assert.AreEqual(end, flow.Progress.Deadline);
+        }
+
+        /// <summary>溢价返还按整数计算，重开清空旧报价，无人出价则流拍。</summary>
+        [Test]
+        public void FinalOverpaymentAndUnsoldRestart()
+        {
+            const long amount = 100000003;
+            double end = EnterFinal(2, new[] { amount, amount, amount, amount });
+            Assert.IsTrue(flow.TryFinalBid(0, flow.Progress.Sequence, amount, end - 5));
+            flow.Tick(end);
+            flow.Tick(flow.Progress.Deadline);
+            long value = flow.GetClueSheet(0).finalOffer.value;
+            Assert.AreEqual(value, flow.GetClueSheet(0).balance);
+            Assert.AreEqual((amount - value) / 4, flow.GetClueSheet(1).netProfit);
+            end = EnterFinal();
+            Assert.AreEqual(5, flow.GetClueSheet(0).finalOffer.remaining);
+            flow.Tick(end);
+            flow.Tick(flow.Progress.Deadline);
+            var result = flow.GetClueSheet(0);
+            Assert.IsTrue(result.completed);
+            Assert.IsFalse(result.won);
+            Assert.AreEqual(-1, result.finalOffer.leader);
+            Assert.AreEqual(0, result.netProfit);
+        }
+
         /// <summary>使用正式线索目录装配服务端，保留原测试的无目录模式。</summary>
-        private AuctionClueCatalog EnableClues()
+        private AuctionClueCatalog EnableClues(ClueDrawSettings weights = null)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<AuctionCollectibleCatalog>(
                 "Assets/Data/SOdata/AuctionCollectibleCatalog.asset");
             var clues = AssetDatabase.LoadAssetAtPath<AuctionClueCatalog>("Assets/Data/SOdata/AuctionClueCatalog.asset");
-            flow = new AuctionFlow(catalog, new System.Random(17), new GaplessBoardGenerator(), settings, clues);
+            weights ??= AssetDatabase.LoadAssetAtPath<ClueDrawSettings>("Assets/Data/SOdata/ClueDrawSettings.asset");
+            Assert.IsNotNull(weights);
+            flow = new AuctionFlow(catalog, new System.Random(17), new GaplessBoardGenerator(), settings, clues, weights);
             return clues;
         }
 
@@ -294,6 +409,68 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(AuctionPhase.RareClueAuction, flow.Progress.Phase);
             Assert.AreEqual(3, flow.GetClueSheet(0).rareOffers.Length);
             return flow.Progress.Sequence;
+        }
+
+        /// <summary>各渠道独立控制星级，缺少可用规则时不重复填充或抽到禁用星级。</summary>
+        [Test]
+        public void DrawWeightsControlChannelsIndependently()
+        {
+            var weights = UnityEngine.ScriptableObject.CreateInstance<ClueDrawSettings>();
+            try
+            {
+                using var config = new SerializedObject(weights);
+                foreach (string key in new[] { "one", "two", "three", "four", "five", "six" })
+                {
+                    config.FindProperty("buy." + key).intValue = key == "one" ? 1 : 0;
+                    config.FindProperty("given." + key).intValue = key == "two" ? 1 : 0;
+                    config.FindProperty("bid." + key).intValue = key == "four" ? 1 : 0;
+                }
+                config.ApplyModifiedPropertiesWithoutUndo();
+                EnableClues(weights);
+                BoardSnapshot snapshot = null;
+                flow.SnapshotReady += (_, data) => snapshot = data;
+                flow.StartMatch(request, 1, 0);
+                var sheet = flow.GetClueSheet(0);
+                CollectionAssert.AreEqual(new[] { 1, 1 }, sheet.levels);
+                Assert.AreEqual(2, sheet.effects.Length);
+                for (int i = 0; i < 4; i++) flow.Tick(flow.Progress.Deadline);
+                flow.ResyncSeat(0);
+                var rule = UnityEngine.JsonUtility.FromJson<AuctionClueCatalog.Entry>(snapshot.History.Single().RuleJson);
+                Assert.AreEqual(2, rule.Level);
+                var offers = flow.GetClueSheet(0).rareOffers;
+                Assert.AreEqual(3, offers.Length);
+                Assert.IsTrue(offers.All(o => o.level == 4));
+                config.FindProperty("buy.one").intValue = 0;
+                config.ApplyModifiedPropertiesWithoutUndo();
+                flow.StartMatch(request, 1, 0);
+                Assert.IsEmpty(flow.GetClueSheet(0).levels);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(weights);
+            }
+        }
+
+        /// <summary>公开报价只携带规则作用文本和类型，不向非获拍者发送目标或计算结果。</summary>
+        [Test]
+        public void RareOffersShareOnlyDescriptionsAndPublicMetadata()
+        {
+            StartRare();
+            var catalog = AssetDatabase.LoadAssetAtPath<AuctionClueCatalog>("Assets/Data/SOdata/AuctionClueCatalog.asset");
+            var offers = flow.GetClueSheet(0).rareOffers;
+            foreach (var offer in offers)
+            {
+                string json = UnityEngine.JsonUtility.ToJson(offer);
+                var copy = UnityEngine.JsonUtility.FromJson<RareOffer>(json);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(copy.description));
+                Assert.IsTrue(catalog.Entries.Any(rule => rule.Text == copy.description &&
+                    rule.RevealEffects == copy.effects && rule.Level == copy.level));
+                foreach (var field in new[] { "itemIds", "result", "valueSum", "cellSum", "ruleJson", "highestQuality" })
+                    StringAssert.DoesNotContain(field.ToLowerInvariant(), json.ToLowerInvariant());
+            }
+            for (int seat = 1; seat < 4; seat++)
+                CollectionAssert.AreEqual(offers.Select(o => o.description),
+                    flow.GetClueSheet(seat).rareOffers.Select(o => o.description));
         }
 
         /// <summary>超价释放、并发报价、切标和到期结算不泄露其他席位的答案。</summary>

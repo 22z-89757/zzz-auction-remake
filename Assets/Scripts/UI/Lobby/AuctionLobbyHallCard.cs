@@ -64,6 +64,12 @@ namespace AuctionRemake.UI.Lobby
         /// <summary>当玩家点击未锁定的场次卡片主体区域时触发，通知大厅控制器切换选中场次。</summary>
         public event Action<AuctionLobbyHallCard> Clicked;
 
+        /// <summary>当指针移入未锁定的场次卡片时触发，供大厅音效播放悬停反馈。</summary>
+        public event Action<AuctionLobbyHallCard> Hovered;
+
+        /// <summary>当玩家点击已锁定的场次卡片时触发，供大厅播放不可点击提示音。</summary>
+        public event Action<AuctionLobbyHallCard> LockedClicked;
+
         /// <summary>缓存卡片变换、锁定封签初始位置与 CanvasGroup，并应用初始锁定表现。</summary>
         private void Awake()
         {
@@ -185,6 +191,7 @@ namespace AuctionRemake.UI.Lobby
                 return;
 
             AnimateHover(hoverLiftY, hoverScale);
+            Hovered?.Invoke(this);
         }
 
         /// <summary>指针移出卡片时平滑回落至基准位置。</summary>
@@ -205,6 +212,7 @@ namespace AuctionRemake.UI.Lobby
             if (isLocked)
             {
                 PlayLockedShake();
+                LockedClicked?.Invoke(this);
                 return;
             }
 

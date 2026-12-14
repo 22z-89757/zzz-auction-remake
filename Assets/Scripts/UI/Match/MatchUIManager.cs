@@ -16,6 +16,11 @@ namespace AuctionRemake.UI
         [SerializeField] private GameObject transition;
         [SerializeField] private AuctionPhaseTransition phaseTransition;
         [SerializeField] private GameObject bid;
+        [SerializeField] private AuctionBidPanel bidPanel;
+        [SerializeField] private AuctionFinalResult finalResult;
+        [SerializeField] private Text estimate, estimateTitle;
+        private AuctionCountdown finalCountdown;
+        private readonly CountdownTicks countdownTicks = new();
         [SerializeField] private GameObject settlement;
         [SerializeField] private AuctionBoardPanel settlementBoard;
         [SerializeField] private GameObject settlementPreview;
@@ -42,6 +47,7 @@ namespace AuctionRemake.UI
         private AuctionProgress displayed;
         private int shownSeconds = -1;
         private Color continueTextColor;
+        private bool playedMatchStart;
 
         /// <summary>每次棋盘场景加载时绑定导航和当前玩家的地块检索入口。</summary>
         internal void Initialize(GameUIManager ui, AuctionBoardPanel panel, UnityAction returnToLobby, BoardDisclosureSync source)
@@ -49,11 +55,12 @@ namespace AuctionRemake.UI
             gameUI = ui;
             board = panel;
             sync = source;
+            playedMatchStart = false;
             phaseTransition.Initialize(transition);
-            board.CatalogRequested += gameUI.OpenCatalog;
+            board.CatalogRequested += HandleBoardCatalogRequested;
             settlementPreview.SetActive(false);
             navigation.Bind(returnToLobby, gameUI.OpenTutorial, gameUI.OpenCatalog);
-            cluePanel.Initialize();
+            cluePanel.Initialize(gameUI.BindButtonClickSounds);
             // 顶部圆形区域也要容纳三个汉字。
             countdownLabel.resizeTextMaxSize = countdownLabel.fontSize;
             countdownLabel.resizeTextMinSize = 12;
@@ -63,12 +70,24 @@ namespace AuctionRemake.UI
             statusLabel.resizeTextForBestFit = true;
             sampleCards.SetActive(false);
             rushButton.interactable = false;
+            bidPanel.Initialize(sync, rushButton);
+            gameUI.BindButtonClickSounds(gameObject);
+            gameUI.BindButtonAudio(rushButton, suppressDefaultClick: true);
+            rushButton.onClick.AddListener(gameUI.PlayRushTrigger);
+            finalCountdown = new AuctionCountdown(phaseLabel);
             continueTextColor = continueLabel.color;
             phaseSummary = Instantiate(statusLabel, sampleCards.transform.parent);
             RectTransform area = phaseSummary.rectTransform;
             area.anchorMin = Vector2.zero;
             area.anchorMax = Vector2.one;
             area.offsetMin = area.offsetMax = Vector2.zero;
+            estimateTitle.text = "已揭示藏品估值";
+            estimate.resizeTextForBestFit = true;
+            estimate.resizeTextMinSize = 16;
+            estimate.resizeTextMaxSize = 32;
+            sync.ViewReady += BindEstimate;
+            sync.ViewReleased += UnbindEstimate;
+            BindEstimate(sync.View);
             sync.ProgressChanged += DisplayProgress;
             DisplayProgress(sync.Progress);
         }
@@ -76,16 +95,81 @@ namespace AuctionRemake.UI
         /// <summary>随棋盘场景释放地块点击监听。</summary>
         private void OnDestroy()
         {
-            if (board != null) board.CatalogRequested -= gameUI.OpenCatalog;
-            if (sync != null) sync.ProgressChanged -= DisplayProgress;
+            if (rushButton != null && gameUI != null) rushButton.onClick.RemoveListener(gameUI.PlayRushTrigger);
+            if (board != null) board.CatalogRequested -= HandleBoardCatalogRequested;
+            if (sync != null)
+            {
+                sync.ProgressChanged -= DisplayProgress;
+                sync.ViewReady -= BindEstimate;
+                sync.ViewReleased -= UnbindEstimate;
+                UnbindEstimate(sync.View);
+            }
+        }
+
+        /// <summary>点击棋盘已揭示地块时播放检索选中音并打开对应筛选图鉴。</summary>
+        private void HandleBoardCatalogRequested(AuctionCatalogSearch search)
+        {
+            gameUI.PlayBoardTileInspect();
+            gameUI.OpenCatalog(search);
+        }
+
+        /// <summary>视图到达后按已授权信息更新估值，报价刷新无需重新扫描目录。</summary>
+        private void BindEstimate(BoardView view)
+        {
+            if (view != null) view.Changed += RefreshEstimate;
+            RefreshEstimate();
+        }
+
+        /// <summary>释放旧棋盘的估值监听。</summary>
+        private void UnbindEstimate(BoardView view)
+        {
+            if (view != null) view.Changed -= RefreshEstimate;
+        }
+
+        /// <summary>仅统计已揭示单件，以可见字段筛选目录上下限，不把未知藏品当成已知价值。</summary>
+        private void RefreshEstimate()
+        {
+            long low = 0, high = 0;
+            if (sync.View != null)
+            {
+                foreach (var item in sync.View.GetVisibleItems())
+                {
+                    if (item.Value.HasValue)
+                    {
+                        low += item.Value.Value;
+                        high += item.Value.Value;
+                        continue;
+                    }
+                    int? cells = item.OccupiedCells ?? item.Outline?.Count;
+                    int min = int.MaxValue, max = 0;
+                    foreach (var entry in sync.Catalog.Entries)
+                    {
+                        if ((item.CollectibleId.HasValue && item.CollectibleId != entry.Id) ||
+                            (item.Quality.HasValue && item.Quality != entry.Quality) ||
+                            (item.Category.HasValue && item.Category != entry.CategoryId) ||
+                            (cells.HasValue && cells != entry.OccupiedCells)) continue;
+                        min = Mathf.Min(min, entry.Value);
+                        max = Mathf.Max(max, entry.Value);
+                    }
+                    if (min == int.MaxValue) continue;
+                    low += min;
+                    high += max;
+                }
+            }
+            estimate.text = high == 0 ? "—" : low == high ? $"{low:N0}" : $"{low:N0}  ~  {high:N0}";
         }
 
         /// <summary>仅接收服务端阶段快照，确认人数变化不重置倒计时或关闭线索记录。</summary>
         private void DisplayProgress(AuctionProgress progress)
         {
             bool phaseChanged = displayed.Sequence != progress.Sequence;
-            if (phaseChanged) CloseHistory();
+            if (phaseChanged) history.SetActive(false);
             displayed = progress;
+            if (!playedMatchStart && progress.Phase != AuctionPhase.Waiting && progress.Phase != AuctionPhase.Settlement)
+            {
+                playedMatchStart = true;
+                gameUI.PlayMatchStart();
+            }
             // 主界面、竞价和结算的四席标签均使用开局时的昵称。
             if (sync.Clues != null)
             {
@@ -99,6 +183,17 @@ namespace AuctionRemake.UI
                     portrait.enabled = portrait.sprite != null;
                 }
             }
+            bool bidding = progress.Phase == AuctionPhase.FinalAuction;
+            finalCountdown.SetVisible(bidding);
+            if (phaseChanged || progress.Phase == AuctionPhase.Waiting)
+            {
+                bidPanel.SetVisible(bidding);
+                if (progress.Phase != AuctionPhase.Transition && progress.Phase != AuctionPhase.Settlement)
+                {
+                    bid.SetActive(bidding);
+                    purchase.SetActive(!bidding);
+                }
+            }
             bool switching = progress.Phase == AuctionPhase.Transition;
             transition.SetActive(switching);
             if (switching)
@@ -107,11 +202,14 @@ namespace AuctionRemake.UI
                 countdownLabel.text = "–";
                 phaseTransition.Show(progress);
                 phaseTransition.Render(progress, sync.ServerNow);
+                if (phaseChanged) gameUI.PlayPhaseTransition();
                 return;
             }
             if (progress.Phase == AuctionPhase.Settlement)
             {
                 // 保留拍卖页作为浮窗背景，只让结算棋盘接收全盘揭晓。
+                if (sync.Clues.completed)
+                    finalResult.Display(sync.Clues, sync.LocalSeat, nicknameLabels, seatPortraits);
                 if (!phaseChanged) return;
                 board.SetUpdatesPaused(true);
                 settlementBoard.BindView(sync.View);
@@ -152,6 +250,7 @@ namespace AuctionRemake.UI
             continueButton.interactable = canContinue;
             continueLabel.color = continueButton.interactable ? continueTextColor : statusLabel.color;
             cluePanel.Display(sync, phaseSummary, statusLabel, detail);
+            if (bidding) bidPanel.Display(phaseChanged, nicknameLabels);
             shownSeconds = -1;
             RefreshCountdown();
         }
@@ -190,6 +289,14 @@ namespace AuctionRemake.UI
         private void RefreshCountdown()
         {
             double now = sync.ServerNow;
+            if (countdownTicks.ShouldPlay(displayed, sync.Clues?.rareOffers, now))
+                gameUI.PlayCountdownTick();
+            if (displayed.Phase == AuctionPhase.FinalAuction)
+            {
+                finalCountdown.Render(displayed.Deadline, now);
+                if (now >= displayed.Deadline) bidPanel.Expire();
+                return;
+            }
             bool rare = displayed.Phase == AuctionPhase.RareClueAuction;
             if (rare) cluePanel.RefreshTimers(sync.Clues?.rareOffers, now);
             int seconds = (int)System.Math.Ceiling(System.Math.Max(0, displayed.Deadline - now));
@@ -204,14 +311,14 @@ namespace AuctionRemake.UI
             }
         }
 
-        /// <summary>叠加本局的线索记录。</summary>
+        /// <summary>叠加本局的线索记录（暂不播放展开提示音）。</summary>
         public void OpenHistory()
         {
             history.SetActive(true);
             if (sync != null && sync.View != null) cluePanel.RefreshHistory(sync.View);
         }
 
-        /// <summary>关闭记录并回到已有阶段。</summary>
+        /// <summary>关闭记录并回到已有阶段（暂不播放收起提示音）。</summary>
         public void CloseHistory() => history.SetActive(false);
 
         /// <summary>联机时只发送继续请求，独立预览沿用演示面板。</summary>

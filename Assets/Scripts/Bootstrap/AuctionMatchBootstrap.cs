@@ -20,6 +20,7 @@ namespace AuctionRemake.Gameplay
         [SerializeField] private AuctionBoardPanel boardPanel;
         [SerializeField] private MatchUIManager matchUI;
         [SerializeField] private AuctionClueCatalog clueCatalog;
+        [SerializeField] private ClueDrawSettings clueDrawSettings;
         [SerializeField] private AuctionPhaseSettings phaseSettings;
 
         private IBoardGenerator boardGenerator;
@@ -62,7 +63,7 @@ namespace AuctionRemake.Gameplay
             }
 
             ServerFlow.SetPlayers(context.Names, context.Characters);
-            ServerFlow.StartMatch(context.BoardRequest, activeSeats, disclosureSync.ServerNow, context.Balances);
+            ServerFlow.StartMatch(context.BoardRequest, activeSeats, disclosureSync.ServerNow, context.Balances, context.HallIndex);
             Context = context;
         }
 
@@ -77,6 +78,13 @@ namespace AuctionRemake.Gameplay
         private void SendProgress(int seat, AuctionProgress progress)
         {
             disclosureSync.SendProgress(seat, progress, ServerFlow.GetClueSheet(seat));
+        }
+
+        /// <summary>拒绝时只回发请求席的最新状态，成功时由流程统一广播。</summary>
+        private void HandleFinalBid(int seat, int sequence, long amount)
+        {
+            if (!ServerFlow.TryFinalBid(seat, sequence, amount, disclosureSync.ServerNow) && Context != null)
+                SendProgress(seat, ServerFlow.Progress);
         }
 
         /// <summary>竞价沿用服务端时钟，过期或冲突时回发当前报价。</summary>
@@ -105,7 +113,7 @@ namespace AuctionRemake.Gameplay
                 throw new InvalidOperationException("本局尚未初始化。");
 
             BoardGenerationRequest request = Context.BoardRequest.WithSeed(seed);
-            AuctionBoard board = ServerFlow.StartMatch(request, ServerFlow.Progress.ActiveSeats, disclosureSync.ServerNow, Context.Balances);
+            AuctionBoard board = ServerFlow.StartMatch(request, ServerFlow.Progress.ActiveSeats, disclosureSync.ServerNow, Context.Balances, Context.HallIndex);
             Context = new AuctionMatchContext(Context.HallIndex, request, Context.Seats, Context.Balances,
                 Context.Names, Context.Characters);
             return board;
@@ -223,10 +231,11 @@ namespace AuctionRemake.Gameplay
 
             // 仅由唯一装配根决定默认具体实现，AuctionFlow 源码只感知 IBoardGenerator 接口。
             IBoardGenerator activeGenerator = boardGenerator ?? new GaplessBoardGenerator();
-            ServerFlow = new AuctionFlow(activeCatalog, new System.Random(), activeGenerator, phaseSettings, clueCatalog);
+            ServerFlow = new AuctionFlow(activeCatalog, new System.Random(), activeGenerator, phaseSettings, clueCatalog, clueDrawSettings);
             ServerFlow.ProgressReady += SendProgress;
             disclosureSync.BuyRequested += HandleBuy;
             disclosureSync.RareBidRequested += HandleRareBid;
+            disclosureSync.FinalBidRequested += HandleFinalBid;
             disclosureSync.ContinueRequested += HandleContinue;
             disclosureSync.SeatLeft += ServerFlow.RemoveSeat;
             disclosureSync.SeatBound += ServerFlow.RestoreSeat;
@@ -246,6 +255,7 @@ namespace AuctionRemake.Gameplay
                 ServerFlow.ProgressReady -= SendProgress;
                 disclosureSync.BuyRequested -= HandleBuy;
                 disclosureSync.RareBidRequested -= HandleRareBid;
+                disclosureSync.FinalBidRequested -= HandleFinalBid;
                 disclosureSync.ContinueRequested -= HandleContinue;
                 disclosureSync.SeatLeft -= ServerFlow.RemoveSeat;
                 disclosureSync.SeatBound -= ServerFlow.RestoreSeat;

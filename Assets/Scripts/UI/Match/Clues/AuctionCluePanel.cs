@@ -18,10 +18,12 @@ namespace AuctionRemake.UI
         [SerializeField] private Text[] tableCells;
         private readonly List<AuctionClueTile> current = new();
         private readonly List<AuctionClueTile> history = new();
+        private System.Action<GameObject> onTileCreated;
 
-        /// <summary>隐藏场景预览记录，真实记录按需创建。</summary>
-        public void Initialize()
+        /// <summary>隐藏场景预览记录，并接入动态线索按钮的点击音效回调。</summary>
+        public void Initialize(System.Action<GameObject> tileCreatedCallback = null)
         {
+            onTileCreated = tileCreatedCallback;
             foreach (Transform child in records.content) child.gameObject.SetActive(false);
         }
 
@@ -92,8 +94,6 @@ namespace AuctionRemake.UI
             LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
             string hint = $"本轮已购 {(sheet.purchased >= 0 ? 1 : 0)} / 1";
             status.text = $"{hint}     ·     {confirmations}";
-            if (!string.IsNullOrEmpty(sheet.auctionSummary))
-                status.text += $"\n上轮竞拍   {sheet.auctionSummary}";
         }
 
         /// <summary>从本席历史倒序填充可滚动记录，并汇总已取得品质的逐件信息。</summary>
@@ -134,7 +134,12 @@ namespace AuctionRemake.UI
         /// <summary>线索发放区复用预制体实例，由列表布局从顶部自动顺序排列。</summary>
         private AuctionClueTile GetListTile(int index)
         {
-            if (index == current.Count) current.Add(Instantiate(tilePrefab, cards));
+            if (index == current.Count)
+            {
+                AuctionClueTile created = Instantiate(tilePrefab, cards);
+                current.Add(created);
+                onTileCreated?.Invoke(created.gameObject);
+            }
             current[index].PlaceInList(index);
             return current[index];
         }
@@ -142,7 +147,12 @@ namespace AuctionRemake.UI
         /// <summary>历史记录区按手动偏移复用同一个预制体的实例。</summary>
         private AuctionClueTile GetTile(List<AuctionClueTile> pool, RectTransform parent, int index, float left, int row)
         {
-            if (index == pool.Count) pool.Add(Instantiate(tilePrefab, parent));
+            if (index == pool.Count)
+            {
+                AuctionClueTile created = Instantiate(tilePrefab, parent);
+                pool.Add(created);
+                onTileCreated?.Invoke(created.gameObject);
+            }
             pool[index].Place(row, left);
             return pool[index];
         }

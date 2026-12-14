@@ -176,13 +176,13 @@ namespace AuctionRemake.Gameplay
 
             foreach (GameObject root in scene.GetRootGameObjects())
             {
+                gameUI.BindButtonClickSounds(root);
                 if (!root.TryGetComponent(out AuctionMatchBootstrap bootstrap)) continue;
                 match = bootstrap;
                 savedSequence = -1;
                 match.DisclosureSync.ProgressChanged += RecordSettlement;
                 match.BindUI(gameUI, ReturnToLobby);
                 RecordSettlement(match.DisclosureSync.Progress);
-                break;
             }
 
             gameUI.SetBoardVisible(true);

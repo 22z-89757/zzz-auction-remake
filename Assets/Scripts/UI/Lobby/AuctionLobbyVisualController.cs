@@ -23,12 +23,14 @@ namespace AuctionRemake.UI.Lobby
         private Tween statisticsTween;
         public bool CanSelectHall { get; set; } = true;
         public event System.Action<int> HallSelected;
+        public event System.Action HallHovered;
+        public event System.Action HallLockedClicked;
         private int selectedIndex = -1;
 
         /// <summary>当前选中的场次索引（默认 0 为大众场）。</summary>
         public int SelectedIndex => selectedIndex;
 
-        /// <summary>绑定场次卡片点击事件并准备统计栏淡入组件。</summary>
+        /// <summary>绑定场次卡片点击与悬停事件并准备统计栏淡入组件。</summary>
         private void Awake()
         {
             if (hallCards != null)
@@ -36,7 +38,11 @@ namespace AuctionRemake.UI.Lobby
                 for (int i = 0; i < hallCards.Length; i++)
                 {
                     if (hallCards[i] != null)
+                    {
                         hallCards[i].Clicked += HandleCardClicked;
+                        hallCards[i].Hovered += HandleCardHovered;
+                        hallCards[i].LockedClicked += HandleCardLockedClicked;
+                    }
                 }
             }
 
@@ -79,7 +85,11 @@ namespace AuctionRemake.UI.Lobby
             for (int i = 0; i < hallCards.Length; i++)
             {
                 if (hallCards[i] != null)
+                {
                     hallCards[i].Clicked -= HandleCardClicked;
+                    hallCards[i].Hovered -= HandleCardHovered;
+                    hallCards[i].LockedClicked -= HandleCardLockedClicked;
+                }
             }
         }
 
@@ -121,6 +131,12 @@ namespace AuctionRemake.UI.Lobby
                 }
             }
         }
+
+        /// <summary>转发单张未锁定场次卡片的指针移入事件，供大厅播放卡片悬停音效。</summary>
+        private void HandleCardHovered(AuctionLobbyHallCard card) => HallHovered?.Invoke();
+
+        /// <summary>转发锁定场次卡片的点击事件，供大厅播放不可点击提示音。</summary>
+        private void HandleCardLockedClicked(AuctionLobbyHallCard card) => HallLockedClicked?.Invoke();
 
         /// <summary>播放统计栏淡入与三张场次卡片的交错滑入动效。</summary>
         private void PlayEntrance()

@@ -1373,6 +1373,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.UI.AuctionClueTile
   stars: {fileID: 6669227340546579374}
+  palette: {fileID: 11400000, guid: 8e7ed331f659c2a44ab26828bacaef83, type: 2}
+  ring: {fileID: 4912785003269853969}
+  iconMap: {fileID: 11400000, guid: 0d0fbec9be6e428fb3700fca789a7abc, type: 2}
+  icon: {fileID: 8597033986983640619}
   description: {fileID: 1818452899782328699}
   price: {fileID: 2263378009404130510}
   cost: {fileID: 6268597041046612506}
@@ -1471,7 +1475,7 @@ GameObject:
   - component: {fileID: 7089089727448657415}
   - component: {fileID: 8597033986983640619}
   m_Layer: 5
-  m_Name: Diamond
+  m_Name: Clue Effect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1484,7 +1488,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8467599792019704620}
-  m_LocalRotation: {x: 0, y: 0, z: 0.38268346, w: 0.9238795}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1494,7 +1498,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 40.5, y: -40.5}
-  m_SizeDelta: {x: 31, y: 31}
+  m_SizeDelta: {x: 48, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7089089727448657415
 CanvasRenderer:
@@ -1524,16 +1528,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: 21300000, guid: ff61cb7615364b14095212f08e6bc6d7, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1.4
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &9159741228690805363
 GameObject:
   m_ObjectHideFlags: 0

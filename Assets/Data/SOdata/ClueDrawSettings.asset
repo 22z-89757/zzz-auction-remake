@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b2ee3d853ba46cda44f236e489bf7de, type: 3}
+  m_Name: ClueDrawSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.ClueDrawSettings
+  buy:
+    one: 2
+    two: 8
+    three: 17
+    four: 18
+    five: 15
+    six: 6
+  given:
+    one: 0
+    two: 4
+    three: 4
+    four: 7
+    five: 3
+    six: 2
+  bid:
+    one: 2
+    two: 8
+    three: 16
+    four: 18
+    five: 14
+    six: 7

@@ -19,6 +19,20 @@ namespace AuctionRemake.Data
         [SerializeField, Min(1), InspectorName("珍贵线索起拍价")] private int rareOpeningPrice = 6000;
         [SerializeField, Min(1), InspectorName("珍贵线索加价额")] private int rareIncrement = 1000;
 
+        [SerializeField, Min(0), InspectorName("最终拍卖延时（秒）")] private int finalExtensionSeconds = 5;
+        [SerializeField, Min(1), InspectorName("最终拍卖每人出价次数")] private int finalBidLimit = 5;
+        [SerializeField, InspectorName("各场起拍价（大众、新贵、富豪）")] private int[] finalPrices = { 60000, 120000, 240000 };
+        [SerializeField, InspectorName("各场最小加价额")] private int[] finalSteps = { 1000, 5000, 10000 };
+
+        public int FinalExtensionSeconds => Mathf.Max(0, finalExtensionSeconds);
+        public int FinalBidLimit => Mathf.Max(1, finalBidLimit);
+
+        /// <summary>按场次读取起拍价，缺失配置时使用大众场默认值。</summary>
+        public int FinalOpeningPrice(int hall) => hall >= 0 && hall < finalPrices.Length ? Mathf.Max(1, finalPrices[hall]) : 60000;
+
+        /// <summary>按场次读取最小加价额。</summary>
+        public int FinalIncrement(int hall) => hall >= 0 && hall < finalSteps.Length ? Mathf.Max(1, finalSteps[hall]) : 1000;
+
         public int RareOpeningPrice => Mathf.Max(1, rareOpeningPrice);
         public int RareIncrement => Mathf.Max(1, rareIncrement);
         public int OpeningBalance => Mathf.Max(0, openingBalance);

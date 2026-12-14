@@ -25,6 +25,7 @@ namespace AuctionRemake.Gameplay.Board
         public ClueSheet Clues { get; private set; }
         public event Action<int, int, int> BuyRequested;
         public event Action<int, int, int, long> RareBidRequested;
+        public event Action<int, int, long> FinalBidRequested;
         public event Action<int, int> ContinueRequested;
         public event Action<int, double> SeatLeft;
         public event Action<int> SeatBound;
@@ -104,6 +105,20 @@ namespace AuctionRemake.Gameplay.Board
             LocalSeat = seat;
             Progress = new AuctionProgress(sequence, round, phase, deadline, active, ready, nextPhase, transitionDuration);
             ProgressChanged?.Invoke(Progress);
+        }
+
+        /// <summary>提交玩家确认的确切金额，并发时不自动追价。</summary>
+        public void RequestFinalBid(int sequence, long amount)
+        {
+            if (IsSpawned && IsClient) RequestFinalBidRpc(sequence, amount);
+        }
+
+        /// <summary>从连接映射解析席位，不接受客户端指定的席号和时间。</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void RequestFinalBidRpc(int sequence, long amount, RpcParams rpcParams = default)
+        {
+            if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
+                FinalBidRequested?.Invoke(seat, sequence, amount);
         }
 
         /// <summary>按玩家所见价格申请报价或放弃本轮。</summary>

@@ -1,6 +1,7 @@
 using AuctionRemake.Gameplay;
 using AuctionRemake.Data;
 using AuctionRemake.Networking;
+using AuctionRemake.UI.Effects;
 using AuctionRemake.UI.Lobby;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,8 @@ namespace AuctionRemake.UI
     [DisallowMultipleComponent]
     public sealed class GameUIManager : MonoBehaviour
     {
+        [SerializeField] private audiokit.AudioManager audioManager;
+        [SerializeField] private AuctionAudioCatalog audioCatalog;
         [SerializeField] private GameObject startLayout;
         [SerializeField] private GameObject lobby;
         [SerializeField] private CharacterSelectionUIManager characterSelection;
@@ -27,17 +30,116 @@ namespace AuctionRemake.UI
         private NetworkSession session;
         private AuctionRoom room;
         private AuctionBoardSceneFlow sceneFlow;
+        private AuctionLobbyVisualController lobbyController;
         private bool inBoardScene;
         internal CharacterSelectionUIManager Characters => characterSelection;
 
-        /// <summary>主场景装配根在界面启用前提供会话、房间和场景入口。</summary>
-        internal void Initialize(NetworkSession networkSession, AuctionRoom auctionRoom, AuctionBoardSceneFlow flow, PlayerSaveService saveService)
+        /// <summary>通过主场景共用音效通道播放指定片段，由 AudioManager 合并极短时间内的重复触发。</summary>
+        private void PlaySound(AudioClip clip, float volume, float minInterval)
+        {
+            if (audioManager != null && clip != null)
+                audioManager.PlaySound(clip, volume: volume, minInterval: minInterval);
+        }
+
+        /// <summary>播放大厅场次卡片的指针移入悬停提示音。</summary>
+        internal void PlayHallHover()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.HallHover, audioCatalog.HallHoverVolume, 0.05f);
+        }
+
+        /// <summary>播放常规按钮点击音。</summary>
+        internal void PlayButtonClick()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.ButtonClick, audioCatalog.ButtonClickVolume, 0.04f);
+        }
+
+        /// <summary>播放不可点击按钮或锁定场次卡片的 Nope 提示音。</summary>
+        internal void PlayNope()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.Nope, audioCatalog.NopeVolume, 0.08f);
+        }
+
+        /// <summary>播放发起抢拍锁定全局的重槌提示音。</summary>
+        internal void PlayRushTrigger()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.RushTrigger, audioCatalog.RushTriggerVolume, 0.15f);
+        }
+
+        /// <summary>播放弹窗或抽屉展开音。</summary>
+        internal void PlayPanelOpen()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.PanelOpen, audioCatalog.PanelOpenVolume, 0.08f);
+        }
+
+        /// <summary>播放弹窗或抽屉收起音。</summary>
+        internal void PlayPanelClose()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.PanelClose, audioCatalog.PanelCloseVolume, 0.08f);
+        }
+
+        /// <summary>播放点击棋盘地块检索图鉴的选中音。</summary>
+        internal void PlayBoardTileInspect()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.BoardTileInspect, audioCatalog.BoardTileInspectVolume, 0.06f);
+        }
+
+        /// <summary>播放阶段过渡播报条的彗星扫频音。</summary>
+        internal void PlayPhaseTransition()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.PhaseTransition, audioCatalog.PhaseTransitionVolume, 0.12f);
+        }
+
+        /// <summary>播放对局正式开场的入场提示音。</summary>
+        internal void PlayMatchStart()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.MatchStart, audioCatalog.MatchStartVolume, 0.25f);
+        }
+
+        /// <summary>通过主场景共用音效通道播放跳秒提示，合并极短时间内的重复延时。</summary>
+        internal void PlayCountdownTick()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.CountdownTick, audioCatalog.TickVolume, 0.08f);
+        }
+
+        /// <summary>为单个按钮挂接点击与不可点击反馈组件，不受 onClick.RemoveAllListeners 影响。</summary>
+        internal void BindButtonAudio(Button button, bool suppressDefaultClick = false)
+        {
+            if (button == null) return;
+            if (!button.TryGetComponent(out UIButtonAudioFeedback feedback))
+                feedback = button.gameObject.AddComponent<UIButtonAudioFeedback>();
+            feedback.Configure(PlayButtonClick, PlayNope, suppressDefaultClick);
+        }
+
+        /// <summary>为指定根节点下的所有按钮挂接点击与不可点击音效，忽略重复添加。</summary>
+        internal void BindButtonClickSounds(GameObject root)
+        {
+            if (root == null) return;
+            var buttons = root.GetComponentsInChildren<Button>(true);
+            for (int i = 0; i < buttons.Length; i++)
+                BindButtonAudio(buttons[i]);
+        }
+
+        /// <summary>主场景装配根在界面启用前提供会话、房间、大厅和场景入口。</summary>
+        internal void Initialize(NetworkSession networkSession, AuctionRoom auctionRoom, AuctionBoardSceneFlow flow,
+            PlayerSaveService saveService, AuctionLobbyVisualController lobbyVisual = null)
         {
             saves = saveService;
             session = networkSession;
             room = auctionRoom;
             sceneFlow = flow;
+            lobbyController = lobbyVisual;
             characterSelection.Initialize();
+            BindButtonClickSounds(gameObject);
         }
 
         /// <summary>接收本地连接和房间变化，并恢复对应页面。</summary>
@@ -48,6 +150,11 @@ namespace AuctionRemake.UI
             startButton.onClick.AddListener(sceneFlow.EnterBoard);
             session.Changed += RefreshSession;
             room.Changed += RefreshStartButton;
+            if (lobbyController != null)
+            {
+                lobbyController.HallHovered += PlayHallHover;
+                lobbyController.HallLockedClicked += PlayNope;
+            }
             RefreshSession();
         }
 
@@ -58,6 +165,11 @@ namespace AuctionRemake.UI
             startButton.onClick.RemoveListener(sceneFlow.EnterBoard);
             session.Changed -= RefreshSession;
             room.Changed -= RefreshStartButton;
+            if (lobbyController != null)
+            {
+                lobbyController.HallHovered -= PlayHallHover;
+                lobbyController.HallLockedClicked -= PlayNope;
+            }
         }
 
         /// <summary>大厅只展示客户端存档，得拍率按已完成场次计算。</summary>
@@ -114,33 +226,42 @@ namespace AuctionRemake.UI
                 room.CanStart ? $"开始游戏  {room.Count}/4" : "等待连接";
         }
 
-        /// <summary>打开大厅角色选择。</summary>
+        /// <summary>打开大厅角色选择（暂不播放展开提示音）。</summary>
         public void OpenCharacters() => characterSelection.Open();
 
-        /// <summary>关闭角色选择。</summary>
-        public void CloseCharacters() => characterSelection.gameObject.SetActive(false);
+        /// <summary>关闭角色选择（暂不播放收起提示音）。</summary>
+        public void CloseCharacters() => SetOverlayClosed(characterSelection.gameObject, silent: true);
 
-        /// <summary>从大厅或拍卖界面打开玩法说明。</summary>
+        /// <summary>从大厅或拍卖界面打开玩法说明（暂不播放展开提示音）。</summary>
         public void OpenTutorial() => tutorial.SetActive(true);
 
-        /// <summary>关闭玩法说明并回到原页面。</summary>
-        public void CloseTutorial() => tutorial.SetActive(false);
+        /// <summary>关闭玩法说明并回到原页面（暂不播放收起提示音）。</summary>
+        public void CloseTutorial() => SetOverlayClosed(tutorial, silent: true);
 
         /// <summary>从普通入口打开无筛选条件的共享图鉴。</summary>
         public void OpenCatalog() => OpenCatalog(default);
 
-        /// <summary>按玩家已知信息打开候选列表，保留底层的拍卖进度。</summary>
+        /// <summary>按玩家已知信息打开候选列表，保留底层的拍卖进度（图鉴暂不播放展开音效）。</summary>
         public void OpenCatalog(AuctionCatalogSearch search) => catalog.Open(search);
 
-        /// <summary>收起图鉴及其筛选面板。</summary>
-        public void CloseCatalog() => catalog.gameObject.SetActive(false);
+        /// <summary>收起图鉴及其筛选面板（图鉴暂不播放收起音效）。</summary>
+        public void CloseCatalog() => SetOverlayClosed(catalog.gameObject, silent: true);
 
-        /// <summary>切换场景或断线时清理可能仍打开的弹窗。</summary>
+        /// <summary>按是否静默关闭共用浮窗，仅在玩家主动收起可见弹窗时播放收起音效。</summary>
+        private void SetOverlayClosed(GameObject overlay, bool silent)
+        {
+            if (overlay == null) return;
+            bool wasActive = overlay.activeSelf;
+            overlay.SetActive(false);
+            if (!silent && wasActive) PlayPanelClose();
+        }
+
+        /// <summary>切换场景或断线时静默清理可能仍打开的弹窗。</summary>
         private void CloseOverlays()
         {
-            CloseCharacters();
-            CloseTutorial();
-            CloseCatalog();
+            SetOverlayClosed(characterSelection.gameObject, silent: true);
+            SetOverlayClosed(tutorial, silent: true);
+            SetOverlayClosed(catalog.gameObject, silent: true);
         }
     }
 }

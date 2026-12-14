@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 818b345b9b24c0e419229bd28d293bb7, type: 3}
+  m_Name: AuctionAudioCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionAudioCatalog
+  hallHover: {fileID: 8300000, guid: fbac0cac271db414ea99f1fa3c4cb014, type: 3}
+  hallHoverVolume: 0.75
+  buttonClick: {fileID: 8300000, guid: f6c39595b6623ea4c94efb824cc35aaf, type: 3}
+  buttonClickVolume: 0.85
+  nope: {fileID: 8300000, guid: 333077c0dea43c040bc1c91d925a0541, type: 3}
+  nopeVolume: 0.8
+  panelOpen: {fileID: 8300000, guid: 36fb9f2ff4c5d3b4b922afc612ea86fe, type: 3}
+  panelOpenVolume: 0.85
+  panelClose: {fileID: 8300000, guid: b11a2a638051c8240953351f94f1544c, type: 3}
+  panelCloseVolume: 0.85
+  matchStart: {fileID: 8300000, guid: 0d04ad5a55e520a4e8db758de4f566b3, type: 3}
+  matchStartVolume: 0.95
+  phaseTransition: {fileID: 8300000, guid: afb691458c15e96489add0eec4058942, type: 3}
+  phaseTransitionVolume: 0.9
+  rushTrigger: {fileID: 8300000, guid: 56ba38607b8084d4facc7bf12300e8ac, type: 3}
+  rushTriggerVolume: 0.95
+  boardTileInspect: {fileID: 8300000, guid: 2c994e42d3657a64c8bd9b36aafe4f90, type: 3}
+  boardTileInspectVolume: 0.9
+  countdownTick: {fileID: 8300000, guid: 222735412acc97548ade5ae1c8ef3624, type: 3}
+  tickVolume: 1

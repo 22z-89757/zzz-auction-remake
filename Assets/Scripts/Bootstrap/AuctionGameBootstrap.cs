@@ -28,7 +28,8 @@ namespace AuctionRemake.Gameplay
             var saves = new PlayerSaveService(PlayerSaveService.GetDirectory());
             room.Initialize(session.Manager, lobby, saves, gameUI.Characters);
             connectionPanel.Initialize(connection, room, saves);
-            gameUI.Initialize(session, room, sceneFlow, saves);
+            gameUI.Initialize(session, room, sceneFlow, saves, lobby);
+            gameUI.BindButtonClickSounds(connectionPanel.gameObject);
             sceneFlow.Initialize(session, room, CreateMatchContext, gameUI, saves);
 
             // StartUI 根节点常驻以监听房间变化，界面管理器只切换其下的 Layout。

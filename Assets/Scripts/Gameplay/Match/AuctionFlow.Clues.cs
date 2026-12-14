@@ -16,6 +16,7 @@ namespace AuctionRemake.Gameplay.Board
         public long netProfit;
         public long spent;
         public RareOffer[] rareOffers;
+        public FinalOffer finalOffer;
         public bool passed;
         public string auctionSummary;
         public int price;
@@ -25,6 +26,7 @@ namespace AuctionRemake.Gameplay.Board
         public SeatCharacter[] characters;
         public int[] seatLevels;
         public int[] levels;
+        public AuctionClueRevealEffects[] effects;
         public string[] descriptions;
     }
 
@@ -44,8 +46,7 @@ namespace AuctionRemake.Gameplay.Board
             }
         }
 
-        private readonly AuctionClueCatalog clueCatalog;
-        private readonly System.Random drawRandom;
+        private readonly ClueGenerator generator;
         private readonly HashSet<string> usedRules = new();
         private readonly List<ClueEntry>[] offers = new List<ClueEntry>[BoardDisclosure.SeatCount];
         private readonly long[] spent = new long[BoardDisclosure.SeatCount];
@@ -53,7 +54,7 @@ namespace AuctionRemake.Gameplay.Board
         private readonly int[] seatLevels = new int[BoardDisclosure.SeatCount];
         private readonly long[] openingBalances = new long[BoardDisclosure.SeatCount];
         private bool completed;
-        private int price, nextClueId;
+        private int price;
         private readonly List<ClueEntry> reviewBatch = new();
         private AuctionClueChannel reviewChannel;
 
@@ -85,31 +86,9 @@ namespace AuctionRemake.Gameplay.Board
             return false;
         }
 
-        /// <summary>按渠道洗牌后逐条试算；同轮各席不重复占用规则，未购买的规则下轮可重新入池。</summary>
-        private IEnumerable<ClueEntry> Draw(AuctionClueChannel channel, int audience, HashSet<string> reserved)
-        {
-            if (clueCatalog == null) yield break;
-            var pool = clueCatalog.Entries.Where(e => e != null && e.Channels.HasFlag(channel) && e.HasValidRule).ToArray();
-            for (int i = 0; i < pool.Length; i++)
-            {
-                int pick = drawRandom.Next(i, pool.Length);
-                (pool[i], pool[pick]) = (pool[pick], pool[i]);
-                var rule = pool[i];
-                string json = JsonUtility.ToJson(rule);
-                if (usedRules.Contains(json) || reserved.Contains(json) ||
-                    !resolver.TryResolve(state.Board, rule, id => state.GetKnownFields(audience, id), out var result))
-                    continue;
-
-                // 逐件线索至少增加一个可见字段。统计值为零也是有效答案。
-                var fields = result.Effects & ClueResult.ItemFields;
-                if (fields == result.Effects && result.ItemIds.All(id => (fields & ~state.GetKnownFields(audience, id)) == 0))
-                    continue;
-                reserved.Add(json);
-                // 调试发放使用正编号，自动发放使用负编号。
-                while (state.TryGetGrant(nextClueId, out _)) nextClueId--;
-                yield return new ClueEntry(nextClueId--, audience, json, result);
-            }
-        }
+        /// <summary>传入当前局已用和本批预留记录，未配置目录的调试局不抽取。</summary>
+        private IEnumerable<ClueEntry> Draw(AuctionClueChannel channel, int audience, HashSet<string> reserved) =>
+            generator?.Draw(channel, audience, state, usedRules, reserved) ?? Enumerable.Empty<ClueEntry>();
 
         /// <summary>只接受当前席位的候选下标；提交失败时保留余额及购买资格。</summary>
         public bool TryBuy(int seat, int sequence, int index, double now)
@@ -154,6 +133,7 @@ namespace AuctionRemake.Gameplay.Board
             var rules = personal
                 ? offers[seat].Select(c => JsonUtility.FromJson<AuctionClueCatalog.Entry>(c.RuleJson)).ToArray()
                 : Array.Empty<AuctionClueCatalog.Entry>();
+            long profit = NetProfit(seat);
             return new ClueSheet
             {
                 names = (string[])playerNames.Clone(),
@@ -162,14 +142,15 @@ namespace AuctionRemake.Gameplay.Board
                     ? lots.Select(lot => lot.Quote()).ToArray() : Array.Empty<RareOffer>(),
                 passed = (passedSeats & (1 << seat)) != 0,
                 auctionSummary = lastAuction,
-                // 当前仅有线索支出，成交系统接入后再计算获拍和收益。
-                completed = completed, won = false, netProfit = -spent[seat],
-                balance = openingBalances[seat] - spent[seat], spent = spent[seat], price = price,
+                finalOffer = FinalSnapshot(seat),
+                completed = completed, won = completed && finalLot?.LeaderSeat == seat, netProfit = profit,
+                balance = openingBalances[seat] + profit, spent = spent[seat], price = price,
                 purchased = index, seatLevels = (int[])seatLevels.Clone(),
                 reviewIds = Progress.Phase == AuctionPhase.ClueReview
                     ? reviewBatch.Where(c => c.Audience == BoardDisclosure.Public || c.Audience == seat)
                         .Select(c => c.GrantId).ToArray()
                     : Array.Empty<int>(),
+                effects = rules.Select(r => r.RevealEffects).ToArray(),
                 levels = rules.Select(r => r.Level).ToArray(),
                 descriptions = rules.Select(r => r.Text).ToArray()
             };

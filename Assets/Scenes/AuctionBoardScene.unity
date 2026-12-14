@@ -22484,6 +22484,7 @@ MonoBehaviour:
   boardPanel: {fileID: 999525810}
   matchUI: {fileID: 1446989573}
   clueCatalog: {fileID: 11400000, guid: b580fb4be61e98a4a8cbdf4bc1a5b01f, type: 2}
+  clueDrawSettings: {fileID: 11400000, guid: 0858d6582f4e4dffad7a5c98b5867df9, type: 2}
   phaseSettings: {fileID: 11400000, guid: d2b5d675fae44d0c8db33d78adeaacf9, type: 2}
 --- !u!4 &814544232
 Transform:
@@ -37441,6 +37442,47 @@ MonoBehaviour:
     - {fileID: 2006418764}
     previewContinue: {fileID: 707245933}
   bid: {fileID: 1536215368}
+  bidPanel:
+    highest: {fileID: 46126131}
+    heading: {fileID: 536359601}
+    draft: {fileID: 210000689}
+    status: {fileID: 2089727015}
+    rows:
+    - {fileID: 901595287}
+    - {fileID: 1823782200}
+    - {fileID: 575683166}
+    - {fileID: 1660857005}
+    prices:
+    - {fileID: 2079406309}
+    - {fileID: 2005352731}
+    - {fileID: 788379366}
+    - {fileID: 1363685065}
+    adjust:
+    - {fileID: 1775310961}
+    - {fileID: 699593562}
+    - {fileID: 1281553887}
+    confirm: {fileID: 434592633}
+    minimum: {fileID: 1594974293}
+    historySource: {fileID: 1363208735}
+    rushCost: {fileID: 2093505947}
+    drawer: {fileID: 206378938}
+  finalResult:
+    value: {fileID: 855359237}
+    cost: {fileID: 1930787138}
+    profit: {fileID: 1275408842}
+    others:
+    - {fileID: 94082195}
+    - {fileID: 1339442645}
+    - {fileID: 1512640890}
+    subtitle: {fileID: 333904516}
+    rewardAmount: {fileID: 40447807}
+    rewardHeading: {fileID: 891429644}
+    wonBanner: {fileID: 637449878}
+    winnerTitle: {fileID: 202115790}
+    costTitle: {fileID: 716124638}
+    profitTitle: {fileID: 839740877}
+  estimate: {fileID: 404452085}
+  estimateTitle: {fileID: 1091790140}
   settlement: {fileID: 486023871}
   settlementBoard: {fileID: 58248520}
   settlementPreview: {fileID: 1318543621}

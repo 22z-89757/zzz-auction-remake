@@ -22,22 +22,21 @@ namespace AuctionRemake.Gameplay.Board
 
         /// <summary>由服务端装配根注入藏品目录、随机源、棋盘生成接口及阶段时长配置。</summary>
         public AuctionFlow(AuctionCollectibleCatalog catalog, System.Random random, IBoardGenerator boardGenerator,
-            AuctionPhaseSettings phaseSettings, AuctionClueCatalog clues = null)
+            AuctionPhaseSettings phaseSettings, AuctionClueCatalog clues = null, ClueDrawSettings drawSettings = null)
         {
             this.phaseSettings = phaseSettings ?? throw new ArgumentNullException(nameof(phaseSettings));
             this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             if (random == null) throw new ArgumentNullException(nameof(random));
             this.boardGenerator = boardGenerator ?? throw new ArgumentNullException(nameof(boardGenerator));
-            clueCatalog = clues;
-            drawRandom = random;
             resolver = new ClueResolver(this.catalog, random);
+            if (clues != null) generator = new ClueGenerator(clues, drawSettings, resolver, random);
         }
 
         /// <summary>按实际在线席位开局。整局只生成一次棋盘，线索回合切换保留全部揭示记录。</summary>
-        public AuctionBoard StartMatch(BoardGenerationRequest request, int activeSeats, double now, IReadOnlyList<long> balances = null)
+        public AuctionBoard StartMatch(BoardGenerationRequest request, int activeSeats, double now, IReadOnlyList<long> balances = null, int hallIndex = 0)
         {
             AuctionBoard board = boardGenerator.Generate(request, catalog);
-            StartMatch(board, activeSeats, now, balances);
+            StartMatch(board, activeSeats, now, balances, hallIndex);
             return board;
         }
 
@@ -48,7 +47,7 @@ namespace AuctionRemake.Gameplay.Board
         public void StartRound(AuctionBoard board) => StartMatch(board, AllSeats, 0);
 
         /// <summary>先校验布局与席位，再替换本局状态并向各席推送首批快照。</summary>
-        private void StartMatch(AuctionBoard board, int activeSeats, double now, IReadOnlyList<long> balances = null)
+        private void StartMatch(AuctionBoard board, int activeSeats, double now, IReadOnlyList<long> balances = null, int hallIndex = 0)
         {
             if (activeSeats <= 0 || activeSeats > AllSeats) throw new ArgumentOutOfRangeException(nameof(activeSeats));
             if (board == null) throw new ArgumentNullException(nameof(board));
@@ -67,7 +66,10 @@ namespace AuctionRemake.Gameplay.Board
             passedSeats = 0;
             lastAuction = "";
             completed = false;
-            nextClueId = -1;
+            finalHall = hallIndex;
+            finalLot = null;
+            finalValue = 0;
+            generator?.Reset();
             Progress = NewPhase(1, AuctionPhase.PersonalClue, activeSeats, now);
             PrepareClues(Progress);
             for (int seat = 0; seat < BoardDisclosure.SeatCount; seat++) ResyncSeat(seat);
@@ -76,8 +78,10 @@ namespace AuctionRemake.Gameplay.Board
         /// <summary>只由服务端时钟推进，每个新阶段从实际进入时刻开始计时。</summary>
         public void Tick(double now)
         {
-            if (Progress.Phase == AuctionPhase.RareClueAuction && clueCatalog != null)
+            if (Progress.Phase == AuctionPhase.RareClueAuction && generator != null)
                 TickRareAuction(now);
+            else if (Progress.Phase == AuctionPhase.FinalAuction)
+                TickFinalAuction(now);
             else if (Progress.Deadline > 0 && now >= Progress.Deadline)
                 Advance(Progress.ActiveSeats, now);
         }
@@ -104,7 +108,7 @@ namespace AuctionRemake.Gameplay.Board
                 foreach (var lot in lots) lot.Auction.TryWithdraw(seat, now);
             }
             UpdateSeats(active, Progress.ReadySeats & active, now);
-            if (Progress.Phase == AuctionPhase.RareClueAuction && clueCatalog != null) CheckAuctionEnd(now);
+            if (Progress.Phase == AuctionPhase.RareClueAuction && generator != null) CheckAuctionEnd(now);
         }
 
         /// <summary>在席位变化或确认后重新判定是否满足全员继续。</summary>
@@ -141,9 +145,10 @@ namespace AuctionRemake.Gameplay.Board
                     else
                     {
                         Progress = NewPhase(round, Progress.NextPhase, active, now);
-                        PrepareClues(Progress);
+                        if (Progress.Phase == AuctionPhase.FinalAuction) PrepareFinalAuction();
+                        else PrepareClues(Progress);
                         Publish(Progress);
-                        if (Progress.Phase == AuctionPhase.RareClueAuction && clueCatalog != null)
+                        if (Progress.Phase == AuctionPhase.RareClueAuction && generator != null)
                             CheckAuctionEnd(now);
                     }
                     return;
