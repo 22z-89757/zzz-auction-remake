@@ -8,9 +8,26 @@ namespace AuctionRemake.Networking
     [DisallowMultipleComponent]
     public sealed class DirectIpConnectionPanel : MonoBehaviour
     {
+        /// <summary>房间列表单个席位的两行视图引用：第一行为编号与昵称，第二行为身份或状态信息。</summary>
+        [System.Serializable]
+        private struct MemberSlotView
+        {
+            public Text index;
+            public Text name;
+            public Text info;
+        }
+
+        private static readonly Color HostPrimaryColor = new(1f, 0.86f, 0.19f);
+        private static readonly Color HostInfoColor = new(0.92f, 0.80f, 0.36f);
+        private static readonly Color LocalInfoColor = new(0.82f, 0.86f, 0.90f);
+        private static readonly Color MemberInfoColor = new(0.64f, 0.68f, 0.73f);
+        private static readonly Color EmptyIndexColor = new(0.55f, 0.57f, 0.60f);
+        private static readonly Color EmptyNameColor = new(0.61f, 0.63f, 0.65f);
+        private static readonly Color EmptyInfoColor = new(0.48f, 0.50f, 0.53f);
+
         private DirectIpConnectionEntry connection;
         private AuctionRoom room;
-        [SerializeField] private Text[] members;
+        [SerializeField] private MemberSlotView[] memberSlots;
         [SerializeField] private Button copyButton;
         [SerializeField] private InputField nickname;
         private PlayerSaveService saves;
@@ -49,11 +66,10 @@ namespace AuctionRemake.Networking
         private void OnEnable()
         {
             nickname.onEndEdit.AddListener(SaveName);
-            foreach (var member in members)
+            foreach (var slot in memberSlots)
             {
-                member.resizeTextMaxSize = member.fontSize;
-                member.resizeTextMinSize = 11;
-                member.resizeTextForBestFit = true;
+                ConfigureSingleLineFit(slot.name, 10);
+                ConfigureSingleLineFit(slot.info, 10);
             }
             address.characterLimit = 21;
             if (session.State == NetworkSessionState.Offline && address.text == "127.0.0.1")
@@ -206,17 +222,55 @@ namespace AuctionRemake.Networking
             if (session.State == NetworkSessionState.Connecting) error.text = "正在连接…";
             status.text = active ? $"联机房间   {room.Count}/4" : offline ? "联机房间   0/4" :
                 session.State == NetworkSessionState.Stopping ? "正在退出" : "正在连接";
-            for (int i = 0; i < members.Length; i++)
+            for (int i = 0; i < memberSlots.Length; i++)
             {
                 ulong id = active ? room.Member(i) : AuctionRoom.Empty;
-                string label = id == AuctionRoom.Empty ? "等待加入" : room.NameAt(i) + (id == 0 ? "（房主）" : "");
-                if (id != AuctionRoom.Empty && id == session.LocalClientId)
-                    label = id == 0 ? room.NameAt(i) + "（房主·我）" : label + "（我）";
-                members[i].text = $"  0{i + 1}     {label}";
-                members[i].color = id == AuctionRoom.Empty ? new Color(0.61f, 0.63f, 0.65f) :
-                    id == 0 ? new Color(1f, 0.86f, 0.19f) : Color.white;
+                RefreshMemberSlot(i, memberSlots[i], id, active);
             }
             if (offline) error.text = inputError ?? session.LastError ?? string.Empty;
+        }
+
+        /// <summary>配置单行自适应缩放，避免长昵称或状态文本换行撑挤相邻行。</summary>
+        private static void ConfigureSingleLineFit(Text label, int minSize)
+        {
+            if (label == null) return;
+            label.resizeTextMaxSize = label.fontSize;
+            label.resizeTextMinSize = minSize;
+            label.resizeTextForBestFit = true;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.lineSpacing = 1.3f;
+        }
+
+        /// <summary>按席位编号、玩家昵称与身份状态刷新单个成员槽位的两行显示。</summary>
+        private void RefreshMemberSlot(int seatIndex, MemberSlotView slot, ulong id, bool active)
+        {
+            bool occupied = id != AuctionRoom.Empty;
+            bool isHost = occupied && id == 0;
+            bool isLocal = occupied && id == session.LocalClientId;
+
+            if (slot.index != null)
+            {
+                slot.index.text = $"0{seatIndex + 1}";
+                slot.index.color = !occupied ? EmptyIndexColor : isHost ? HostPrimaryColor : Color.white;
+            }
+
+            if (slot.name != null)
+            {
+                slot.name.text = occupied ? room.NameAt(seatIndex) : "空位";
+                slot.name.color = !occupied ? EmptyNameColor : isHost ? HostPrimaryColor : Color.white;
+            }
+
+            if (slot.info != null)
+            {
+                // 第二行展示身份与状态，避免附加后缀挤压第一行昵称空间。
+                slot.info.text = !occupied ? (active && room.Solo ? "单人模式" : "等待加入") :
+                    isHost ? (isLocal ? "房主 · 我" : "房主") :
+                    isLocal ? "成员 · 我" : "成员";
+                slot.info.color = !occupied ? EmptyInfoColor :
+                    isHost ? HostInfoColor :
+                    isLocal ? LocalInfoColor : MemberInfoColor;
+            }
         }
     }
 }

@@ -22,10 +22,23 @@ namespace AuctionRemake.UI
         [SerializeField] private Text auctionTimer;
         private int shownSeconds;
 
-        /// <summary>按列表位置复用格子，清除上次绑定的购买动作。</summary>
+        /// <summary>按列表位置复用格子，用于手动定位的历史记录容器。</summary>
         public void Place(int index, float left)
         {
             ((RectTransform)transform).anchoredPosition = new Vector2(left, -10 - index * 173);
+            ResetForDisplay();
+        }
+
+        /// <summary>按顺序复用格子，由父级 VerticalLayoutGroup 从顶部自动排布。</summary>
+        public void PlaceInList(int siblingIndex)
+        {
+            transform.SetSiblingIndex(siblingIndex);
+            ResetForDisplay();
+        }
+
+        /// <summary>清理上次绑定的按钮监听和临时状态，恢复默认展示区域。</summary>
+        private void ResetForDisplay()
+        {
             buy.onClick.RemoveAllListeners();
             auctionTimer.gameObject.SetActive(false);
             shownSeconds = -1;

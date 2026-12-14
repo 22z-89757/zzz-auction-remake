@@ -50,25 +50,27 @@ namespace AuctionRemake.UI
                 {
                     int index = i;
                     var offer = sheet.rareOffers[i];
-                    GetTile(current, cards, index, 10, index).ShowBid(offer, sync.LocalSeat, offer.leader < 0 ? "" : sheet.names[offer.leader], locked,
+                    GetListTile(index).ShowBid(offer, sync.LocalSeat, offer.leader < 0 ? "" : sheet.names[offer.leader], locked,
                         sheet.passed, sheet.balance, () => sync.RequestRareBid(progress.Sequence, index, offer.next));
                 }
+                LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
                 status.text = sheet.passed ? "已放弃本轮竞拍" : locked ? "正在领先，遭超价后可重新选择" :
                     "点击按标价出价，成交后扣费";
                 return;
             }
             if (progress.Phase == AuctionPhase.ClueReview)
             {
-                // 无本批线索的席位保留空栏，确认人数只显示在状态区。
+                // 无本批线索的席位保留空栏，确认人数只显示在状态区；有线索时统一从列表顶部排列。
                 summary.gameObject.SetActive(false);
                 status.text = confirmations;
                 int row = 0;
                 foreach (var entry in sync.View.History)
                 {
                     if (!sheet.reviewIds.Contains(entry.GrantId)) continue;
-                    GetTile(current, cards, row, 10, sheet.reviewIds.Length == 1 ? 1 : row).Reveal(entry, sync.View);
+                    GetListTile(row).Reveal(entry, sync.View);
                     row++;
                 }
+                LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
                 return;
             }
             if (progress.Phase != AuctionPhase.PersonalClue)
@@ -83,10 +85,11 @@ namespace AuctionRemake.UI
             for (int i = 0; i < count; i++)
             {
                 int index = i;
-                var tile = GetTile(current, cards, i, 10, i);
+                var tile = GetListTile(i);
                 tile.Offer(sheet, index, progress.CanContinue(sync.LocalSeat) && sync.ServerNow < progress.Deadline,
                     () => sync.RequestBuy(progress.Sequence, index));
             }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
             string hint = $"本轮已购 {(sheet.purchased >= 0 ? 1 : 0)} / 1";
             status.text = $"{hint}     ·     {confirmations}";
             if (!string.IsNullOrEmpty(sheet.auctionSummary))
@@ -128,7 +131,15 @@ namespace AuctionRemake.UI
             foreach (var tile in current) tile.DisablePurchase();
         }
 
-        /// <summary>候选区与历史区分别复用同一个预制体的实例。</summary>
+        /// <summary>线索发放区复用预制体实例，由列表布局从顶部自动顺序排列。</summary>
+        private AuctionClueTile GetListTile(int index)
+        {
+            if (index == current.Count) current.Add(Instantiate(tilePrefab, cards));
+            current[index].PlaceInList(index);
+            return current[index];
+        }
+
+        /// <summary>历史记录区按手动偏移复用同一个预制体的实例。</summary>
         private AuctionClueTile GetTile(List<AuctionClueTile> pool, RectTransform parent, int index, float left, int row)
         {
             if (index == pool.Count) pool.Add(Instantiate(tilePrefab, parent));
