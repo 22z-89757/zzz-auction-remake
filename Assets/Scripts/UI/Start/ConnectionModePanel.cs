@@ -15,7 +15,7 @@ namespace AuctionRemake.UI.Start
         SteamTest = 1
     }
 
-    /// <summary>管理开始界面的联机方式切换按钮与弹窗展示状态（当前仅负责界面交互与选中态表现）。</summary>
+    /// <summary>管理开始界面的联机方式切换按钮与弹窗展示状态。</summary>
     [DisallowMultipleComponent]
     public sealed class ConnectionModePanel : MonoBehaviour
     {
@@ -67,9 +67,44 @@ namespace AuctionRemake.UI.Start
         [Header("动效参数")]
         [SerializeField] private float modalDuration = 0.22f;
 
-        private ConnectionModeOption selectedMode = ConnectionModeOption.Local;
+        private ConnectionModeOption selectedMode = ConnectionModeOption.SteamTest;
+        private ConnectionModeOption pendingMode = ConnectionModeOption.SteamTest;
         private CanvasGroup dialogGroup;
         private Sequence modalSequence;
+        private Text steamDescription;
+        private Func<string> checkSteam;
+
+        /// <summary>绑定当前联机入口的 Steam 登录状态检查。</summary>
+        internal void Initialize(Func<string> check)
+        {
+            checkSteam = check;
+            var surface = steamOption.surface.transform;
+            surface.Find("Title").GetComponent<Text>().text = "Steam 联机";
+            steamDescription = surface.Find("Description").GetComponent<Text>();
+            steamDescription.text = "通过房间号或好友邀请加入，选择后检查 Steam 登录状态。";
+        }
+
+        /// <summary>接受好友邀请时直接切到对应的联机方式。</summary>
+        internal void AcceptSteamInvite()
+        {
+            pendingMode = ConnectionModeOption.SteamTest;
+            Confirm();
+        }
+
+        /// <summary>连接开始后锁定模式，防止表单与会话选择不一致。</summary>
+        internal void SetLocked(bool locked)
+        {
+            openButton.interactable = !locked;
+            if (locked && panelRoot.activeSelf) Close();
+        }
+
+        /// <summary>确认后才提交本次选择，关闭弹层时丢弃未提交的选择。</summary>
+        private void Confirm()
+        {
+            selectedMode = pendingMode;
+            Close();
+            RefreshVisuals();
+        }
 
         /// <summary>获取当前 UI 选中的联机方式。</summary>
         public ConnectionModeOption SelectedMode => selectedMode;
@@ -91,7 +126,7 @@ namespace AuctionRemake.UI.Start
             if (openButton != null) openButton.onClick.AddListener(Open);
             if (backdropButton != null) backdropButton.onClick.AddListener(Close);
             if (closeButton != null) closeButton.onClick.AddListener(Close);
-            if (confirmButton != null) confirmButton.onClick.AddListener(Close);
+            if (confirmButton != null) confirmButton.onClick.AddListener(Confirm);
             if (localOption.button != null) localOption.button.onClick.AddListener(SelectLocal);
             if (steamOption.button != null) steamOption.button.onClick.AddListener(SelectSteamTest);
             RefreshVisuals();
@@ -103,7 +138,7 @@ namespace AuctionRemake.UI.Start
             if (openButton != null) openButton.onClick.RemoveListener(Open);
             if (backdropButton != null) backdropButton.onClick.RemoveListener(Close);
             if (closeButton != null) closeButton.onClick.RemoveListener(Close);
-            if (confirmButton != null) confirmButton.onClick.RemoveListener(Close);
+            if (confirmButton != null) confirmButton.onClick.RemoveListener(Confirm);
             if (localOption.button != null) localOption.button.onClick.RemoveListener(SelectLocal);
             if (steamOption.button != null) steamOption.button.onClick.RemoveListener(SelectSteamTest);
             KillModalTween();
@@ -128,7 +163,7 @@ namespace AuctionRemake.UI.Start
             if (panelRoot == null)
                 return;
 
-            RefreshVisuals();
+            SetSelectedMode(selectedMode);
             panelRoot.SetActive(true);
             PlayModalPopIn();
         }
@@ -144,22 +179,24 @@ namespace AuctionRemake.UI.Start
         /// <summary>将 UI 选中项切换为本地联机。</summary>
         public void SelectLocal() => SetSelectedMode(ConnectionModeOption.Local);
 
-        /// <summary>将 UI 选中项切换为 Steam 测试端口。</summary>
+        /// <summary>将 UI 选中项切换为 Steam 联机。</summary>
         public void SelectSteamTest() => SetSelectedMode(ConnectionModeOption.SteamTest);
 
         /// <summary>更新当前选中的联机方式并刷新入口按钮与选项卡片视觉状态。</summary>
         public void SetSelectedMode(ConnectionModeOption mode)
         {
-            selectedMode = mode;
+            pendingMode = mode;
+            if (mode == ConnectionModeOption.SteamTest && steamDescription != null)
+                steamDescription.text = checkSteam?.Invoke() ?? "Steam 已连接 · 支持房间号和好友邀请。";
             RefreshVisuals();
         }
 
         /// <summary>根据当前选中的联机方式同步入口文案和两张选项卡片的高亮样式。</summary>
         private void RefreshVisuals()
         {
-            bool isLocal = selectedMode == ConnectionModeOption.Local;
+            bool isLocal = pendingMode == ConnectionModeOption.Local;
             if (currentModeLabel != null)
-                currentModeLabel.text = isLocal ? "本地联机" : "Steam 测试端口";
+                currentModeLabel.text = selectedMode == ConnectionModeOption.Local ? "本地联机" : "Steam 联机";
 
             ApplyOptionStyle(localOption, isLocal);
             ApplyOptionStyle(steamOption, !isLocal);
@@ -182,7 +219,7 @@ namespace AuctionRemake.UI.Start
                 view.badgeBackground.color = selected ? SelectedBadgeBgColor : UnselectedBadgeBgColor;
             if (view.badgeLabel != null)
             {
-                view.badgeLabel.text = selected ? "当前使用" : "点击切换";
+                view.badgeLabel.text = selected ? "已选择" : "点击切换";
                 view.badgeLabel.color = selected ? SelectedBadgeTextColor : UnselectedBadgeTextColor;
             }
         }

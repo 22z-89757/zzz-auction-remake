@@ -11,6 +11,7 @@
     "com.ivanmurzak.unity.mcp.terrain": "2.1.5",
     "com.ivanmurzak.unity.mcp.tilemap": "2.1.5",
     "com.ivanmurzak.unity.mcp.timeline": "2.1.5",
+    "com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.165.0",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.ai.navigation": "2.0.15",
     "com.unity.cinemachine": "3.1.8",

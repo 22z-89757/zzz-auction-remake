@@ -214,6 +214,14 @@ namespace AuctionRemake.EditorTools.BoardUI
                 "直连入口缺少会话或网络管理器。");
             var room = GetPrivateField<AuctionRoom>(game, "room");
             AssertTrue(room.GetComponent<NetworkObject>() != null, "房间缺少 NetworkObject。");
+            var steam = GetPrivateField<SteamConnectionEntry>(game, "steamConnection");
+            AssertTrue(steam != null && steam.gameObject == entry.Session.gameObject &&
+                GetPrivateField<NetworkSession>(steam, "session") == entry.Session &&
+                GetPrivateField<AuctionRoom>(steam, "room") == room,
+                "Steam 入口应挂在会话对象上，并与直连入口共用会话和房间。");
+            var steamTransport = GetPrivateField<SteamNetworkTransport>(steam, "transport");
+            AssertTrue(steamTransport != null && steamTransport.gameObject == entry.Session.gameObject,
+                "Steam 入口应引用会话对象上的 Steam 传输组件。");
 
             var settings = GetPrivateField<AuctionBoardSettings>(game, "boardSettings");
             AssertTrue(settings.Columns is >= 1 and <= 30 && settings.Rows is >= 1 and <= 30 &&

@@ -95,9 +95,9 @@ namespace AuctionRemake.Networking
             }
 
             var transport = adapter?.Transport;
-            if (transport == null || networkManager.NetworkConfig?.NetworkTransport != transport)
+            if (transport == null || networkManager.NetworkConfig == null || transport.gameObject != networkManager.gameObject)
             {
-                return RejectStart("请提供使用 NetworkManager 已配置传输组件的连接适配器。");
+                return RejectStart("请使用当前 NetworkManager 同一对象上的传输组件。");
             }
 
             string validationError = adapter.GetValidationError(role);
@@ -121,6 +121,8 @@ namespace AuctionRemake.Networking
             bool started;
             try
             {
+                // 仅在上次关闭完成并通过参数校验后切换，运行中禁止更换传输。
+                networkManager.NetworkConfig.NetworkTransport = transport;
                 adapter.Configure(role);
                 started = role switch
                 {

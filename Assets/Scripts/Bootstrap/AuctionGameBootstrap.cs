@@ -14,6 +14,7 @@ namespace AuctionRemake.Gameplay
     public sealed class AuctionGameBootstrap : MonoBehaviour
     {
         [SerializeField] private DirectIpConnectionEntry connection;
+        [SerializeField] private SteamConnectionEntry steamConnection;
         [SerializeField] private DirectIpConnectionPanel connectionPanel;
         [SerializeField] private AuctionRoom room;
         [SerializeField] private AuctionLobbyVisualController lobby;
@@ -27,7 +28,7 @@ namespace AuctionRemake.Gameplay
             NetworkSession session = connection.Session;
             var saves = new PlayerSaveService(PlayerSaveService.GetDirectory());
             room.Initialize(session.Manager, lobby, saves, gameUI.Characters);
-            connectionPanel.Initialize(connection, room, saves);
+            connectionPanel.Initialize(connection, steamConnection, room, saves);
             gameUI.Initialize(session, room, sceneFlow, saves, lobby);
             gameUI.BindButtonClickSounds(connectionPanel.gameObject);
             sceneFlow.Initialize(session, room, CreateMatchContext, gameUI, saves);

@@ -18,19 +18,32 @@ namespace AuctionRemake.UI
         [SerializeField] private AuctionBoardItemTile tilePrefab;
         [SerializeField] private AuctionQualityPalette qualityPalette;
 
+        [Header("线索揭示闪烁效果")]
+        [SerializeField, Min(1)] private int revealFlashPulseCount = 4;
+        [SerializeField, Min(0.1f)] private float revealFlashPulseDuration = 0.52f;
+        [SerializeField, Range(0f, 1f)] private float revealFlashOverlayAlpha = 0.78f;
+        [SerializeField, Range(0f, 1f)] private float revealFlashRimAlpha = 0.95f;
+
         private readonly List<GameObject> gridCells = new();
         private readonly List<AuctionBoardItemTile> activeTiles = new();
         private readonly Stack<AuctionBoardItemTile> tilePool = new();
+        private readonly Dictionary<int, float> activeFlashStarts = new();
+        private readonly List<int> expiredFlashIds = new();
+        private readonly HashSet<int> newlyFlashedIds = new();
 
         private BoardView boundView;
         private bool viewSubscribed;
         private bool updatesPaused;
         private bool gridDefaultsCaptured;
+        private int trackedFlashRoundId;
         private int defaultColumns = 12;
         private int defaultRows = 10;
         private Vector2 defaultCellSize = new(52f, 52f);
         private Vector2 defaultSpacing = new(4f, 4f);
         private GameObject cellTemplate;
+
+        /// <summary>获取单次线索揭示闪烁的总时长（秒）。</summary>
+        private float RevealFlashTotalDuration => revealFlashPulseCount * revealFlashPulseDuration;
 
         /// <summary>获取当前引用的共享品质配色资产。</summary>
         public AuctionQualityPalette QualityPalette => qualityPalette;
@@ -73,7 +86,9 @@ namespace AuctionRemake.UI
             }
 
             UnsubscribeView();
+            ClearActiveFlashes();
             boundView = view;
+            trackedFlashRoundId = boundView?.RoundId ?? 0;
 
             if (isActiveAndEnabled)
             {
@@ -97,7 +112,12 @@ namespace AuctionRemake.UI
         public void SetUpdatesPaused(bool paused)
         {
             updatesPaused = paused;
-            if (!paused && isActiveAndEnabled) Refresh();
+            if (paused)
+            {
+                ClearActiveFlashes();
+                return;
+            }
+            if (isActiveAndEnabled) Refresh();
         }
 
         /// <summary>根据当前席位的可见信息重绘网格、单格标记及真实轮廓。</summary>
@@ -107,12 +127,22 @@ namespace AuctionRemake.UI
             EnsureGridDefaultsCaptured();
             RecycleActiveTiles();
 
+            int currentRound = boundView?.RoundId ?? 0;
+            if (boundView == null || currentRound != trackedFlashRoundId)
+            {
+                activeFlashStarts.Clear();
+                trackedFlashRoundId = currentRound;
+            }
+
             int width = boundView?.Width ?? 0;
             int height = boundView?.Height ?? 0;
             ConfigureGrid(width, height, out Vector2 cellSize, out Vector2 spacing, out RectOffset padding);
 
             if (boundView == null || width <= 0 || height <= 0 || itemFootprintsRoot == null || tilePrefab == null)
                 return;
+
+            float now = Time.unscaledTime;
+            PruneExpiredFlashes(now);
 
             foreach (VisibleBoardItem item in boundView.GetVisibleItems())
             {
@@ -140,6 +170,16 @@ namespace AuctionRemake.UI
                 tile.Bind(item, new Vector2Int(spanX, spanY), borderColor, surfaceColor);
                 tile.gameObject.SetActive(true);
                 activeTiles.Add(tile);
+
+                // 同批次多条线索连续刷新时，保留未播完的闪烁进度避免先到线索被重绘抹掉。
+                if (activeFlashStarts.TryGetValue(item.InstanceId, out float startTime))
+                {
+                    float elapsed = Mathf.Max(0f, now - startTime);
+                    if (elapsed < RevealFlashTotalDuration)
+                        StartTileFlash(tile, elapsed);
+                    else
+                        activeFlashStarts.Remove(item.InstanceId);
+                }
             }
         }
 
@@ -155,29 +195,101 @@ namespace AuctionRemake.UI
         private void OnDisable()
         {
             UnsubscribeView();
+            ClearActiveFlashes();
         }
 
         /// <summary>销毁时彻底解除视图订阅。</summary>
         private void OnDestroy()
         {
             UnsubscribeView();
+            ClearActiveFlashes();
             boundView = null;
         }
 
-        /// <summary>订阅当前 BoardView 的变更通知。</summary>
+        /// <summary>订阅当前 BoardView 的变更与线索生效通知。</summary>
         private void SubscribeView()
         {
             if (viewSubscribed || boundView == null) return;
             boundView.Changed += Refresh;
+            boundView.ClueApplied += HandleClueApplied;
             viewSubscribed = true;
         }
 
-        /// <summary>取消当前 BoardView 的变更通知订阅。</summary>
+        /// <summary>取消当前 BoardView 的变更与线索生效通知订阅。</summary>
         private void UnsubscribeView()
         {
             if (!viewSubscribed || boundView == null) return;
             boundView.Changed -= Refresh;
+            boundView.ClueApplied -= HandleClueApplied;
             viewSubscribed = false;
+        }
+
+        /// <summary>响应线索或技能在棋盘生效，为本次命中的可见藏品地块触发闪烁高亮。</summary>
+        private void HandleClueApplied(IReadOnlyList<int> instanceIds)
+        {
+            if (updatesPaused || !isActiveAndEnabled || boundView == null || instanceIds == null || instanceIds.Count == 0)
+                return;
+
+            trackedFlashRoundId = boundView.RoundId;
+            float now = Time.unscaledTime;
+            newlyFlashedIds.Clear();
+            for (int i = 0; i < instanceIds.Count; i++)
+            {
+                int id = instanceIds[i];
+                activeFlashStarts[id] = now;
+                newlyFlashedIds.Add(id);
+            }
+
+            for (int i = 0; i < activeTiles.Count; i++)
+            {
+                AuctionBoardItemTile tile = activeTiles[i];
+                if (tile != null && newlyFlashedIds.Contains(tile.InstanceId))
+                    StartTileFlash(tile, 0f);
+            }
+        }
+
+        /// <summary>在指定地块上启动或续播揭示闪烁，并在自然结束时清理对应的活跃记录。</summary>
+        private void StartTileFlash(AuctionBoardItemTile tile, float elapsedOffset)
+        {
+            int id = tile.InstanceId;
+            float expectedStart = activeFlashStarts.TryGetValue(id, out float recorded) ? recorded : -1f;
+            tile.PlayRevealFlash(
+                tile.BorderColor,
+                revealFlashPulseCount,
+                revealFlashPulseDuration,
+                revealFlashOverlayAlpha,
+                revealFlashRimAlpha,
+                elapsedOffset,
+                () =>
+                {
+                    if (activeFlashStarts.TryGetValue(id, out float current) && Mathf.Approximately(current, expectedStart))
+                        activeFlashStarts.Remove(id);
+                });
+        }
+
+        /// <summary>移除已超过总闪烁时长的登记条目，防止重绘时复用过期记录。</summary>
+        private void PruneExpiredFlashes(float now)
+        {
+            if (activeFlashStarts.Count == 0) return;
+
+            float duration = RevealFlashTotalDuration;
+            expiredFlashIds.Clear();
+            foreach (var pair in activeFlashStarts)
+            {
+                if (now - pair.Value >= duration)
+                    expiredFlashIds.Add(pair.Key);
+            }
+
+            for (int i = 0; i < expiredFlashIds.Count; i++)
+                activeFlashStarts.Remove(expiredFlashIds[i]);
+        }
+
+        /// <summary>清空全部闪烁登记并立即停止活跃地块的闪烁动画。</summary>
+        private void ClearActiveFlashes()
+        {
+            activeFlashStarts.Clear();
+            for (int i = 0; i < activeTiles.Count; i++)
+                activeTiles[i]?.StopRevealFlash();
         }
 
         /// <summary>缓存场景中预设的网格默认参数与单元格列表，便于不同尺寸切换与空盘还原。</summary>
@@ -332,6 +444,7 @@ namespace AuctionRemake.UI
             {
                 AuctionBoardItemTile tile = activeTiles[i];
                 if (tile == null) continue;
+                tile.StopRevealFlash();
                 tile.gameObject.SetActive(false);
                 tilePool.Push(tile);
             }

@@ -2148,6 +2148,10 @@ MonoBehaviour:
   itemFootprintsRoot: {fileID: 1330099740}
   tilePrefab: {fileID: 6992684820011264614, guid: 6e96d22d151ec904ba4ada458b400363, type: 3}
   qualityPalette: {fileID: 11400000, guid: 8e7ed331f659c2a44ab26828bacaef83, type: 2}
+  revealFlashPulseCount: 4
+  revealFlashPulseDuration: 0.52
+  revealFlashOverlayAlpha: 0.78
+  revealFlashRimAlpha: 0.95
 --- !u!1 &78967882
 GameObject:
   m_ObjectHideFlags: 0
@@ -25877,6 +25881,10 @@ MonoBehaviour:
   itemFootprintsRoot: {fileID: 765616644}
   tilePrefab: {fileID: 6992684820011264614, guid: 6e96d22d151ec904ba4ada458b400363, type: 3}
   qualityPalette: {fileID: 11400000, guid: 8e7ed331f659c2a44ab26828bacaef83, type: 2}
+  revealFlashPulseCount: 5
+  revealFlashPulseDuration: 0.7
+  revealFlashOverlayAlpha: 0.78
+  revealFlashRimAlpha: 0.95
 --- !u!1 &1005971981
 GameObject:
   m_ObjectHideFlags: 0
@@ -37486,17 +37494,17 @@ MonoBehaviour:
     value: {fileID: 855359237}
     cost: {fileID: 1930787138}
     profit: {fileID: 1275408842}
+    subtitle: {fileID: 333904516}
+    rewardAmount: {fileID: 40447807}
     others:
     - {fileID: 94082195}
     - {fileID: 1339442645}
     - {fileID: 1512640890}
-    subtitle: {fileID: 333904516}
-    rewardAmount: {fileID: 40447807}
     rewardHeading: {fileID: 891429644}
-    wonBanner: {fileID: 637449878}
     winnerTitle: {fileID: 202115790}
     costTitle: {fileID: 716124638}
     profitTitle: {fileID: 839740877}
+    wonBanner: {fileID: 637449878}
   estimate: {fileID: 404452085}
   estimateTitle: {fileID: 1091790140}
   settlement: {fileID: 486023871}

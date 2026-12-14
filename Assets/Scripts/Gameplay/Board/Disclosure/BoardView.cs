@@ -56,6 +56,8 @@ namespace AuctionRemake.Gameplay.Board
     /// <summary>缓存单席布局、揭示位和历史，在缺包时请求完整恢复。</summary>
     public sealed class BoardView
     {
+        private const Effect PositionalFields = Effect.Outline | Effect.Quality | Effect.Category;
+
         private readonly AuctionCollectibleCatalog catalog;
         private AuctionBoard board;
         private Dictionary<int, Effect> fields = new();
@@ -71,6 +73,8 @@ namespace AuctionRemake.Gameplay.Board
         public IReadOnlyList<ClueEntry> History => history.AsReadOnly();
         public event Action SnapshotNeeded;
         public event Action Changed;
+        /// <summary>某条线索或技能在本地棋盘生效后触发，传出本次在棋盘上具备可见位置的藏品实例编号。</summary>
+        public event Action<IReadOnlyList<int>> ClueApplied;
 
         /// <summary>使用客户端自己的目录解释布局中的静态属性。</summary>
         public BoardView(AuctionCollectibleCatalog catalog) => this.catalog = catalog;
@@ -98,6 +102,8 @@ namespace AuctionRemake.Gameplay.Board
                 NeedSnapshot(snapshot.RoundId, snapshot.Version, true);
                 return;
             }
+            int previousRound = RoundId;
+            int previousHistoryCount = history.Count;
             board = snapshot.Board;
             fields = new Dictionary<int, Effect>(snapshot.Fields);
             history = snapshot.History.ToList();
@@ -105,6 +111,17 @@ namespace AuctionRemake.Gameplay.Board
             Version = snapshot.Version;
             pendingRound = pendingVersion = 0;
             Changed?.Invoke();
+
+            // 结算全盘揭晓或中局重连不触发线索闪烁；开局首份快照携带开局技能揭示、或同局缺包补齐新线索时触发对应地块提示。
+            if (IsFullyRevealed || history.Count == 0) return;
+            List<int> applied = null;
+            if (snapshot.RoundId == previousRound && history.Count > previousHistoryCount)
+                applied = CollectVisibleClueItems(history.Skip(previousHistoryCount));
+            else if (snapshot.RoundId != previousRound && AreOpeningSkillClues(history))
+                applied = CollectVisibleClueItems(history);
+
+            if (applied != null && applied.Count > 0)
+                ClueApplied?.Invoke(applied);
         }
 
         /// <summary>将当前局的有效连续增量合并到本地揭示状态和线索历史。版本跳号时触发快照恢复。</summary>
@@ -125,6 +142,44 @@ namespace AuctionRemake.Gameplay.Board
             if (delta.Entry != null) history.Add(delta.Entry);
             Version = delta.Version;
             Changed?.Invoke();
+
+            // 仅在真实线索或技能生效时触发棋盘闪烁，全盘结算（Entry 为空）不闪烁。
+            if (delta.Entry == null) return;
+            List<int> applied = CollectVisibleClueItems(new[] { delta.Entry });
+            if (applied.Count > 0)
+                ClueApplied?.Invoke(applied);
+        }
+
+        /// <summary>筛选本次线索中在棋盘上已具备可见位置的藏品实例编号并去重，避免泄露未定位藏品。</summary>
+        private List<int> CollectVisibleClueItems(IEnumerable<ClueEntry> entries)
+        {
+            var result = new List<int>();
+            var seen = new HashSet<int>();
+            foreach (var entry in entries)
+            {
+                if (entry?.Result == null) continue;
+                foreach (int id in entry.Result.ItemIds)
+                {
+                    if (!seen.Add(id)) continue;
+                    if (fields.TryGetValue(id, out var known) && (known & PositionalFields) != 0)
+                        result.Add(id);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>判断快照历史是否全部为开局技能生成的私密揭示，避免中局重连重放整盘历史闪烁。</summary>
+        private static bool AreOpeningSkillClues(IReadOnlyList<ClueEntry> entries)
+        {
+            for (int i = 0; i < entries.Count; i++)
+            {
+                string ruleJson = entries[i]?.RuleJson;
+                if (string.IsNullOrEmpty(ruleJson)) return false;
+                var rule = JsonUtility.FromJson<AuctionClueCatalog.Entry>(ruleJson);
+                if (rule == null || rule.Level != 0 || rule.Channels != AuctionClueChannel.None)
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>验证所有标记和历史目标均可在布局中解析。</summary>

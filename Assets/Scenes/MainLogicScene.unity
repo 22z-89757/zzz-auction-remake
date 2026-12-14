@@ -7931,6 +7931,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Gameplay.AuctionGameBootstrap
   connection: {fileID: 1856452453}
+  steamConnection: {fileID: 1856452458}
   connectionPanel: {fileID: 876701368}
   room: {fileID: 1954297315}
   lobby: {fileID: 1885468411}
@@ -14664,7 +14665,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1280, y: -404}
+  m_AnchoredPosition: {x: 1280, y: -700}
   m_SizeDelta: {x: 286, y: 66}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &576791428
@@ -28679,7 +28680,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -34, y: 116}
+  m_AnchoredPosition: {x: -34, y: 220}
   m_SizeDelta: {x: 764, y: 50}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &1036232007
@@ -55416,6 +55417,8 @@ GameObject:
   - component: {fileID: 1856452456}
   - component: {fileID: 1856452455}
   - component: {fileID: 1856452453}
+  - component: {fileID: 1856452459}
+  - component: {fileID: 1856452458}
   m_Layer: 0
   m_Name: NetworkSession
   m_TagString: Untagged
@@ -55538,6 +55541,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1856452458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1856452452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291e5d736774d6b4b93201fa62199a50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Networking.SteamConnectionEntry
+  session: {fileID: 1856452455}
+  transport: {fileID: 1856452459}
+  room: {fileID: 1954297315}
+--- !u!114 &1856452459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1856452452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a07ff52a1406447b5ae6afb3de4778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Networking.SteamNetworkTransport
 --- !u!1 &1856775148
 GameObject:
   m_ObjectHideFlags: 0

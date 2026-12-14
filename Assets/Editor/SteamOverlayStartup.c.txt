@@ -1,0 +1,30 @@
+// Windows x64，使用 MinGW-w64 在项目根目录编译。直接链接当前 Steamworks.NET 附带的 steam_api64.dll。
+// gcc -x c Assets/Editor/SteamOverlayStartup.c.txt -x none <steam_api64.dll路径> -shared -Os -s -static-libgcc -o Assets/Plugins/SteamOverlayStartup.dll
+#include <windows.h>
+#include <stdbool.h>
+
+__declspec(dllimport) bool SteamAPI_IsSteamRunning(void);
+__declspec(dllimport) int SteamAPI_InitFlat(char *error);
+__declspec(dllimport) void SteamAPI_Shutdown(void);
+
+static int result = -1;
+
+// Unity 预加载阶段先初始化 Steam，供浮层在图形设备创建前准备。仅用于直接运行的测试包。
+__declspec(dllexport) void UnityPluginLoad(void *interfaces)
+{
+    (void)interfaces;
+    if (result == 0 || GetFileAttributesW(L"steam_appid.txt") == INVALID_FILE_ATTRIBUTES) return;
+    if (!SteamAPI_IsSteamRunning()) { result = -2; return; }
+    char error[1024] = {0};
+    result = SteamAPI_InitFlat(error);
+}
+
+// 托管层仍使用 Steamworks.NET 初始化接口和派发回调，可独立诊断预加载是否成功。
+__declspec(dllexport) int SteamStartupResult(void) { return result; }
+
+// 对称释放此插件持有的初始化引用。
+__declspec(dllexport) void UnityPluginUnload(void)
+{
+    if (result == 0) SteamAPI_Shutdown();
+    result = -1;
+}
