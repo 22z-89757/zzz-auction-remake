@@ -90,6 +90,14 @@ namespace AuctionRemake.Gameplay.Board
                 candidates.RemoveAll(c => !categories.Contains(c.entry.CategoryId));
             }
 
+            return TryBuildResult(candidates, effects, out result);
+        }
+
+        /// <summary>技能和普通线索共用字段裁剪与统计逻辑，纯统计不得携带实例编号。</summary>
+        internal static bool TryBuildResult(List<(BoardItem item, AuctionCollectibleCatalog.Entry entry)> candidates,
+            Effect effects, out ClueResult result)
+        {
+            result = null;
             bool perItem = (effects & ClueResult.ItemFields) != 0;
             if (candidates.Count == 0 && (perItem || (effects & (Effect.AverageValue | Effect.HighestQuality)) != 0))
                 return false;
@@ -103,7 +111,7 @@ namespace AuctionRemake.Gameplay.Board
         }
 
         /// <summary>部分洗牌后截取前若干项，实现不放回抽取。</summary>
-        private bool TrySample<T>(List<T> values, int count)
+        internal bool TrySample<T>(List<T> values, int count)
         {
             if (values.Count < count) return false;
             for (int i = 0; i < count; i++)

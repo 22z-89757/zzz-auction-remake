@@ -74,11 +74,14 @@ namespace AuctionRemake.UI
             SetIcon(sheet.levels[index], sheet.effects[index]);
             description.text = sheet.descriptions[index];
             answer.gameObject.SetActive(false);
-            cost.SetActive(true);
-            price.text = sheet.price.ToString("N0");
+            bool owned = sheet.purchasedIndices.Contains(index);
+            // 免费次数用完后，只给未购买的候选显示新价格。
+            cost.SetActive(!owned);
+            bool exhausted = sheet.purchasedIndices.Length >= sheet.purchaseLimit;
+            price.text = sheet.price == 0 ? "免费" : sheet.price.ToString("N0");
             buy.gameObject.SetActive(true);
-            buy.interactable = canBuy && sheet.purchased < 0 && sheet.balance >= sheet.price;
-            actionLabel.text = sheet.purchased == index ? "已购买" : sheet.purchased >= 0 ? "已达上限" :
+            buy.interactable = canBuy && !owned && !exhausted && sheet.balance >= sheet.price;
+            actionLabel.text = owned ? "已购买" : exhausted ? "已达上限" :
                 !canBuy ? "已结束" : sheet.balance < sheet.price ? "余额不足" : "购买";
             if (buy.interactable) buy.onClick.AddListener(purchase);
         }
@@ -164,6 +167,13 @@ namespace AuctionRemake.UI
             buy.gameObject.SetActive(false);
             answer.gameObject.SetActive(true);
             string source = entry.AuctionPrice > 0 ? $"珍贵线索 {entry.AuctionPrice:N0}" : entry.Audience == BoardDisclosure.Public ? "公共线索" : "个人线索";
+            if (rule.Level == 0 && rule.Channels == AuctionClueChannel.None)
+            {
+                source = "技能";
+                stars.text = "技能";
+                palette.GetBoardColors(null, out var tint, out _);
+                stars.color = ring.color = icon.color = tint;
+            }
             description.text = source + "  ·  " + rule.Text;
             answer.text = FormatResult(entry.Result, view);
         }

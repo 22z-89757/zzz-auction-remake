@@ -22,12 +22,18 @@ MonoBehaviour:
   panelOpenVolume: 0.85
   panelClose: {fileID: 8300000, guid: b11a2a638051c8240953351f94f1544c, type: 3}
   panelCloseVolume: 0.85
+  skill: {fileID: 8300000, guid: 6ab98b356e8e48c4a7f8a99284da1a8a, type: 3}
+  skillVolume: 0.8
   matchStart: {fileID: 8300000, guid: 0d04ad5a55e520a4e8db758de4f566b3, type: 3}
   matchStartVolume: 0.95
   phaseTransition: {fileID: 8300000, guid: afb691458c15e96489add0eec4058942, type: 3}
   phaseTransitionVolume: 0.9
   rushTrigger: {fileID: 8300000, guid: 56ba38607b8084d4facc7bf12300e8ac, type: 3}
   rushTriggerVolume: 0.95
+  rareClueBid: {fileID: 8300000, guid: 602be66ca0f49fa4b87bd2aa50683e47, type: 3}
+  rareClueBidVolume: 0.8
+  finalBid: {fileID: 8300000, guid: 931afb8b3c793da449aef63d0aa62677, type: 3}
+  finalBidVolume: 0.85
   boardTileInspect: {fileID: 8300000, guid: 2c994e42d3657a64c8bd9b36aafe4f90, type: 3}
   boardTileInspectVolume: 0.9
   countdownTick: {fileID: 8300000, guid: 222735412acc97548ade5ae1c8ef3624, type: 3}

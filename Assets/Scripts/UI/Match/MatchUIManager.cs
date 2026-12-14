@@ -1,7 +1,7 @@
 using System.Linq;
+using AuctionRemake.Gameplay;
 using AuctionRemake.Gameplay.Board;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace AuctionRemake.UI
@@ -33,6 +33,7 @@ namespace AuctionRemake.UI
         [SerializeField] private Text continueLabel;
         [SerializeField] private GameObject sampleCards;
         [SerializeField] private AuctionCluePanel cluePanel;
+        [SerializeField] private SkillNotificationPanel skillPanelPrefab;
         [SerializeField] private Button rushButton;
         [SerializeField] private GameObject[] seatPanels;
         [SerializeField] private Text[] seatIndicators;
@@ -48,18 +49,23 @@ namespace AuctionRemake.UI
         private int shownSeconds = -1;
         private Color continueTextColor;
         private bool playedMatchStart;
+        private int announcedRushSeat = -1;
+        private SkillNotificationPanel skillPanel;
+        private int skillMatchId;
+        private SeatCharacter[] portraitCharacters;
 
         /// <summary>每次棋盘场景加载时绑定导航和当前玩家的地块检索入口。</summary>
-        internal void Initialize(GameUIManager ui, AuctionBoardPanel panel, UnityAction returnToLobby, BoardDisclosureSync source)
+        internal void Initialize(GameUIManager ui, AuctionBoardPanel panel, BoardDisclosureSync source)
         {
             gameUI = ui;
             board = panel;
             sync = source;
             playedMatchStart = false;
+            announcedRushSeat = -1;
             phaseTransition.Initialize(transition);
             board.CatalogRequested += HandleBoardCatalogRequested;
             settlementPreview.SetActive(false);
-            navigation.Bind(returnToLobby, gameUI.OpenTutorial, gameUI.OpenCatalog);
+            gameUI.BindBoardNavigation(navigation);
             cluePanel.Initialize(gameUI.BindButtonClickSounds);
             // 顶部圆形区域也要容纳三个汉字。
             countdownLabel.resizeTextMaxSize = countdownLabel.fontSize;
@@ -71,10 +77,12 @@ namespace AuctionRemake.UI
             sampleCards.SetActive(false);
             rushButton.interactable = false;
             bidPanel.Initialize(sync, rushButton);
+            BindPortraitButtons();
             gameUI.BindButtonClickSounds(gameObject);
-            gameUI.BindButtonAudio(rushButton, suppressDefaultClick: true);
-            rushButton.onClick.AddListener(gameUI.PlayRushTrigger);
+            rushButton.onClick.AddListener(OnRush);
             finalCountdown = new AuctionCountdown(phaseLabel);
+            skillPanel = Instantiate(skillPanelPrefab, purchase.transform.parent, false);
+            skillPanel.Initialize(gameUI.PlaySkill);
             continueTextColor = continueLabel.color;
             phaseSummary = Instantiate(statusLabel, sampleCards.transform.parent);
             RectTransform area = phaseSummary.rectTransform;
@@ -89,17 +97,49 @@ namespace AuctionRemake.UI
             sync.ViewReleased += UnbindEstimate;
             BindEstimate(sync.View);
             sync.ProgressChanged += DisplayProgress;
+            sync.RareBidAnnounced += gameUI.PlayRareClueBid;
+            sync.FinalBidAnnounced += gameUI.PlayFinalBid;
             DisplayProgress(sync.Progress);
+        }
+
+        /// <summary>每个头像只绑定一次，点击时读取该位置当前显示的角色。</summary>
+        private void BindPortraitButtons()
+        {
+            portraitCharacters = new SeatCharacter[seatPortraits.Length];
+            for (int i = 0; i < seatPortraits.Length; i++)
+            {
+                int slot = i;
+                var portrait = seatPortraits[i];
+                portrait.raycastTarget = true;
+                var button = portrait.gameObject.AddComponent<Button>();
+                button.targetGraphic = portrait;
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                button.onClick.AddListener(() => gameUI.OpenCharacterSkill(portraitCharacters[slot]));
+            }
+        }
+
+        /// <summary>同步更新姓名、头像与查看目标，结算重排后仍指向同一席位。</summary>
+        private void DisplaySeat(int slot, int seat)
+        {
+            var character = sync.Clues.characters[seat];
+            portraitCharacters[slot] = character;
+            nicknameLabels[slot].text = sync.Clues.names[seat];
+            var portrait = seatPortraits[slot];
+            portrait.sprite = gameUI.Characters.PortraitOf(character.id, character.variant);
+            portrait.enabled = portrait.sprite != null;
         }
 
         /// <summary>随棋盘场景释放地块点击监听。</summary>
         private void OnDestroy()
         {
-            if (rushButton != null && gameUI != null) rushButton.onClick.RemoveListener(gameUI.PlayRushTrigger);
+            if (skillPanel != null) skillPanel.Clear();
+            if (rushButton != null) rushButton.onClick.RemoveListener(OnRush);
             if (board != null) board.CatalogRequested -= HandleBoardCatalogRequested;
             if (sync != null)
             {
                 sync.ProgressChanged -= DisplayProgress;
+                sync.RareBidAnnounced -= gameUI.PlayRareClueBid;
+                sync.FinalBidAnnounced -= gameUI.PlayFinalBid;
                 sync.ViewReady -= BindEstimate;
                 sync.ViewReleased -= UnbindEstimate;
                 UnbindEstimate(sync.View);
@@ -163,7 +203,11 @@ namespace AuctionRemake.UI
         private void DisplayProgress(AuctionProgress progress)
         {
             bool phaseChanged = displayed.Sequence != progress.Sequence;
-            if (phaseChanged) history.SetActive(false);
+            if (phaseChanged)
+            {
+                history.SetActive(false);
+                gameUI.CloseCharacters();
+            }
             displayed = progress;
             if (!playedMatchStart && progress.Phase != AuctionPhase.Waiting && progress.Phase != AuctionPhase.Settlement)
             {
@@ -174,13 +218,12 @@ namespace AuctionRemake.UI
             if (sync.Clues != null)
             {
                 for (int i = 0; i < nicknameLabels.Length; i++)
+                    DisplaySeat(i, i % BoardDisclosure.SeatCount);
+                if (sync.Clues.rushSeat < 0) announcedRushSeat = -1;
+                else if (announcedRushSeat != sync.Clues.rushSeat)
                 {
-                    int seat = i % BoardDisclosure.SeatCount;
-                    nicknameLabels[i].text = sync.Clues.names[seat];
-                    var character = sync.Clues.characters[seat];
-                    var portrait = seatPortraits[i];
-                    portrait.sprite = gameUI.Characters.PortraitOf(character.id, character.variant);
-                    portrait.enabled = portrait.sprite != null;
+                    announcedRushSeat = sync.Clues.rushSeat;
+                    gameUI.PlayRushTrigger();
                 }
             }
             bool bidding = progress.Phase == AuctionPhase.FinalAuction;
@@ -199,6 +242,7 @@ namespace AuctionRemake.UI
             if (switching)
             {
                 continueButton.interactable = false;
+                bidPanel.RefreshRush(sync.Clues, progress.Round, true);
                 countdownLabel.text = "–";
                 phaseTransition.Show(progress);
                 phaseTransition.Render(progress, sync.ServerNow);
@@ -209,7 +253,7 @@ namespace AuctionRemake.UI
             {
                 // 保留拍卖页作为浮窗背景，只让结算棋盘接收全盘揭晓。
                 if (sync.Clues.completed)
-                    finalResult.Display(sync.Clues, sync.LocalSeat, nicknameLabels, seatPortraits);
+                    finalResult.Display(sync.Clues, sync.LocalSeat, DisplaySeat);
                 if (!phaseChanged) return;
                 board.SetUpdatesPaused(true);
                 settlementBoard.BindView(sync.View);
@@ -229,6 +273,7 @@ namespace AuctionRemake.UI
             phaseLabel.text = progress.Phase switch
             {
                 AuctionPhase.PersonalClue => "个人线索购买",
+                AuctionPhase.ClueReview when sync.Clues?.rushReview == true => "抢拍线索揭晓",
                 AuctionPhase.ClueReview => "线索查看",
                 AuctionPhase.RareClueAuction => "珍贵线索拍卖",
                 AuctionPhase.FinalAuction => "最终拍卖",
@@ -249,6 +294,8 @@ namespace AuctionRemake.UI
             }
             continueButton.interactable = canContinue;
             continueLabel.color = continueButton.interactable ? continueTextColor : statusLabel.color;
+            bool rushExpired = progress.Phase != AuctionPhase.RareClueAuction && progress.Deadline > 0 && sync.ServerNow >= progress.Deadline;
+            bidPanel.RefreshRush(sync.Clues, progress.Round, rushExpired);
             cluePanel.Display(sync, phaseSummary, statusLabel, detail);
             if (bidding) bidPanel.Display(phaseChanged, nicknameLabels);
             shownSeconds = -1;
@@ -280,6 +327,18 @@ namespace AuctionRemake.UI
         private void Update()
         {
             if (sync == null) return;
+            int match = sync.View?.RoundId ?? 0;
+            if (skillMatchId != match)
+            {
+                skillPanel.Clear();
+                skillMatchId = match;
+            }
+            while (skillPanel.HasRoom && sync.Clues != null && sync.LocalSeat >= 0 &&
+                   sync.TryTakeSkillNotice(out string text))
+            {
+                var role = sync.Clues.characters[sync.LocalSeat];
+                skillPanel.Show(gameUI.Characters.PortraitOf(role.id, role.variant), text);
+            }
             if (displayed.Phase == AuctionPhase.Transition)
                 phaseTransition.Render(displayed, sync.ServerNow);
             else if (displayed.Deadline > 0) RefreshCountdown();
@@ -306,6 +365,7 @@ namespace AuctionRemake.UI
             if (seconds == 0 && displayed.AllowsContinue)
             {
                 cluePanel.DisablePurchases();
+                bidPanel.RefreshRush(sync.Clues, displayed.Round, true);
                 continueButton.interactable = false;
                 continueLabel.color = statusLabel.color;
             }
@@ -320,6 +380,13 @@ namespace AuctionRemake.UI
 
         /// <summary>关闭记录并回到已有阶段（暂不播放收起提示音）。</summary>
         public void CloseHistory() => history.SetActive(false);
+
+        /// <summary>向服务端发送当前阶段的抢拍申请，最终是否成功以服务端广播为准。</summary>
+        private void OnRush()
+        {
+            if (sync != null && sync.Clues != null && sync.Clues.canRush)
+                sync.RequestRush(displayed.Sequence);
+        }
 
         /// <summary>联机时只发送继续请求，独立预览沿用演示面板。</summary>
         public void OnContinue()

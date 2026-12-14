@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using AuctionRemake.Data;
+using AuctionRemake.Gameplay.Skills;
 using UnityEngine;
 
 namespace AuctionRemake.Gameplay.Board
@@ -22,13 +23,16 @@ namespace AuctionRemake.Gameplay.Board
 
         /// <summary>由服务端装配根注入藏品目录、随机源、棋盘生成接口及阶段时长配置。</summary>
         public AuctionFlow(AuctionCollectibleCatalog catalog, System.Random random, IBoardGenerator boardGenerator,
-            AuctionPhaseSettings phaseSettings, AuctionClueCatalog clues = null, ClueDrawSettings drawSettings = null)
+            AuctionPhaseSettings phaseSettings, AuctionClueCatalog clues = null, ClueDrawSettings drawSettings = null,
+            IReadOnlyList<CharacterSkillDefinition> skillDefinitions = null)
         {
             this.phaseSettings = phaseSettings ?? throw new ArgumentNullException(nameof(phaseSettings));
             this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             if (random == null) throw new ArgumentNullException(nameof(random));
             this.boardGenerator = boardGenerator ?? throw new ArgumentNullException(nameof(boardGenerator));
             resolver = new ClueResolver(this.catalog, random);
+            skillRandom = random;
+            skills = new SkillSystem(random, skillDefinitions, ApplySkill);
             if (clues != null) generator = new ClueGenerator(clues, drawSettings, resolver, random);
         }
 
@@ -69,10 +73,17 @@ namespace AuctionRemake.Gameplay.Board
             finalHall = hallIndex;
             finalLot = null;
             finalValue = 0;
+            ResetRush();
             generator?.Reset();
-            Progress = NewPhase(1, AuctionPhase.PersonalClue, activeSeats, now);
-            PrepareClues(Progress);
+            trades.Clear();
+            skillGrant = int.MinValue;
+            foreach (var modifier in modifiers) modifier.FreePurchases = modifier.ExtraBids = 0;
+            skills.Reset(playerCharacters);
+            openingMatch = true;
+            try { BeginPhase(1, AuctionPhase.PersonalClue, activeSeats, now); }
+            finally { openingMatch = false; }
             for (int seat = 0; seat < BoardDisclosure.SeatCount; seat++) ResyncSeat(seat);
+            skills.Flush(SkillNoticeReady);
         }
 
         /// <summary>只由服务端时钟推进，每个新阶段从实际进入时刻开始计时。</summary>
@@ -127,8 +138,10 @@ namespace AuctionRemake.Gameplay.Board
         private void Advance(int active, double now)
         {
             int round = Progress.Round;
+            if (Progress.Phase != AuctionPhase.Transition) Trigger(SkillHook.PhaseExit, active: active);
             if (Progress.Phase == AuctionPhase.ClueReview) reviewBatch.Clear();
             if (Progress.Phase == AuctionPhase.RareClueAuction) FinishRareAuction();
+            if (TryInterceptAdvance(active, now)) return;
             AuctionPhase next;
             switch (Progress.Phase)
             {
@@ -144,9 +157,7 @@ namespace AuctionRemake.Gameplay.Board
                         EnterReview(AuctionClueChannel.Given, active, now);
                     else
                     {
-                        Progress = NewPhase(round, Progress.NextPhase, active, now);
-                        if (Progress.Phase == AuctionPhase.FinalAuction) PrepareFinalAuction();
-                        else PrepareClues(Progress);
+                        BeginPhase(round, Progress.NextPhase, active, now);
                         Publish(Progress);
                         if (Progress.Phase == AuctionPhase.RareClueAuction && generator != null)
                             CheckAuctionEnd(now);
@@ -167,6 +178,7 @@ namespace AuctionRemake.Gameplay.Board
                     return;
                 case AuctionPhase.RareClueAuction:
                 case AuctionPhase.ClueReview when reviewChannel == AuctionClueChannel.Bid:
+                    Trigger(SkillHook.RoundEnd, active: active);
                     next = round < MaxRounds ? AuctionPhase.PersonalClue : AuctionPhase.FinalAuction;
                     if (next == AuctionPhase.PersonalClue) round++;
                     break;
@@ -203,6 +215,7 @@ namespace AuctionRemake.Gameplay.Board
             for (int seat = 0; seat < BoardDisclosure.SeatCount; seat++)
                 if ((progress.ActiveSeats & (1 << seat)) != 0)
                     ProgressReady?.Invoke(seat, progress);
+            skills.Flush(SkillNoticeReady);
         }
 
         /// <summary>调试工具即时发放指定线索，不干扰正常对局的待查看批次。</summary>
@@ -259,9 +272,18 @@ namespace AuctionRemake.Gameplay.Board
         {
             if (state == null || Progress.Phase == AuctionPhase.Settlement) return;
             // 同一网络对象按序投递，先让各席切到无倒计时的结算页，再发送完整藏品。
-            Publish(NewPhase(Progress.Round, AuctionPhase.Settlement, Progress.ActiveSeats, 0));
+            if (completed) BeginPhase(Progress.Round, AuctionPhase.Settlement, Progress.ActiveSeats, 0);
+            else Progress = NewPhase(Progress.Round, AuctionPhase.Settlement, Progress.ActiveSeats, 0);
+            Publish(Progress);
             foreach (var change in state.RevealAll())
                 DeltaReady?.Invoke(change.Key, change.Value);
+            // 以结算提交完成为对局结束，客户端停留在结算页不会重复触发。
+            if (completed)
+            {
+                Trigger(SkillHook.PhaseExit);
+                Trigger(SkillHook.MatchEnd);
+                skills.Flush(SkillNoticeReady);
+            }
         }
     }
 }

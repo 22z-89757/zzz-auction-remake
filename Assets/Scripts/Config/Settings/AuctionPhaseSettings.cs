@@ -23,6 +23,7 @@ namespace AuctionRemake.Data
         [SerializeField, Min(1), InspectorName("最终拍卖每人出价次数")] private int finalBidLimit = 5;
         [SerializeField, InspectorName("各场起拍价（大众、新贵、富豪）")] private int[] finalPrices = { 60000, 120000, 240000 };
         [SerializeField, InspectorName("各场最小加价额")] private int[] finalSteps = { 1000, 5000, 10000 };
+        [SerializeField, InspectorName("抢拍基础费（第3、4回合）")] private int[] rushFees = { 20000, 10000 };
 
         public int FinalExtensionSeconds => Mathf.Max(0, finalExtensionSeconds);
         public int FinalBidLimit => Mathf.Max(1, finalBidLimit);
@@ -32,6 +33,18 @@ namespace AuctionRemake.Data
 
         /// <summary>按场次读取最小加价额。</summary>
         public int FinalIncrement(int hall) => hall >= 0 && hall < finalSteps.Length ? Mathf.Max(1, finalSteps[hall]) : 1000;
+
+        /// <summary>按回合和场次读取抢拍费用；前两回合不可抢拍返回 0，新贵/富豪场按 2 倍/4 倍缩放。</summary>
+        public int RushFee(int round, int hall = 0)
+        {
+            int index = round - 3;
+            if (index < 0) return 0;
+            int[] defaults = { 20000, 10000 };
+            int baseFee = rushFees != null && index < rushFees.Length ? Mathf.Max(0, rushFees[index])
+                : index < defaults.Length ? defaults[index] : defaults[^1];
+            int scale = hall <= 0 ? 1 : hall == 1 ? 2 : 4;
+            return baseFee * scale;
+        }
 
         public int RareOpeningPrice => Mathf.Max(1, rareOpeningPrice);
         public int RareIncrement => Mathf.Max(1, rareIncrement);

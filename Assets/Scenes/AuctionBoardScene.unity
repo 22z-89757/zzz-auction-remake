@@ -22485,6 +22485,19 @@ MonoBehaviour:
   matchUI: {fileID: 1446989573}
   clueCatalog: {fileID: 11400000, guid: b580fb4be61e98a4a8cbdf4bc1a5b01f, type: 2}
   clueDrawSettings: {fileID: 11400000, guid: 0858d6582f4e4dffad7a5c98b5867df9, type: 2}
+  characterSkills:
+  - {fileID: 11400000, guid: 71c7a0b59db84e5f9a322936e47253c7, type: 2}
+  - {fileID: 11400000, guid: deb640f892624358b28104cbb6ce2e5d, type: 2}
+  - {fileID: 11400000, guid: 56b8b2a64a824ddc98ffe54bacf29020, type: 2}
+  - {fileID: 11400000, guid: 5485ccfc2e06456e8cd622f61c02dccb, type: 2}
+  - {fileID: 11400000, guid: 3805506374e747d38d3dd394fa9ffabf, type: 2}
+  - {fileID: 11400000, guid: 8cac3978d252426db7f36119a01a652b, type: 2}
+  - {fileID: 11400000, guid: becca2750d164b578c439aa4f73ca8f4, type: 2}
+  - {fileID: 11400000, guid: 52325dbe95fd437091920597caea4563, type: 2}
+  - {fileID: 11400000, guid: c59ff311c52d4ad5bc15ec87a92d1c38, type: 2}
+  - {fileID: 11400000, guid: ad813fc3fce14fb4a65f5243c1b4a9dc, type: 2}
+  - {fileID: 11400000, guid: ab1ec1eafd65478fbdcc56b54aff2f22, type: 2}
+  - {fileID: 11400000, guid: def5fed967804b2d99d91a61d73b2a24, type: 2}
   phaseSettings: {fileID: 11400000, guid: d2b5d675fae44d0c8db33d78adeaacf9, type: 2}
 --- !u!4 &814544232
 Transform:
@@ -37381,10 +37394,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.UI.AuctionBoardNavigation
   backButton: {fileID: 96910781}
   rewardConfirmButton: {fileID: 1221158966}
+  rewardConfirmLabel: {fileID: 689521938}
   tutorialButton: {fileID: 1031387669}
   catalogButton: {fileID: 263650237}
   exitConfirmDialog: {fileID: 1744183292}
   exitConfirmFrame: {fileID: 678403075}
+  exitMessage: {fileID: 342163819}
+  exitSubMessage: {fileID: 1942289206}
   exitConfirmBackdropGroup: {fileID: 1492997893}
   exitConfirmButton: {fileID: 892207198}
   exitCancelButtons:
@@ -37495,6 +37511,7 @@ MonoBehaviour:
   continueLabel: {fileID: 1046145613}
   sampleCards: {fileID: 1866069449}
   cluePanel: {fileID: 1446989574}
+  skillPanelPrefab: {fileID: 4617716668070634996, guid: 221fb4490a41d4246a2421f1741c3cee, type: 3}
   rushButton: {fileID: 42142519}
   seatPanels:
   - {fileID: 351395817}

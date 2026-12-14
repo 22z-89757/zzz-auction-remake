@@ -8,6 +8,7 @@ namespace AuctionRemake.UI
     public sealed class AuctionCatalogCard : MonoBehaviour
     {
         [SerializeField] private Text title;
+        [SerializeField] private Image categoryIcon;
         [SerializeField] private Image icon;
         [SerializeField] private Image iconBackdrop;
         [SerializeField] private GameObject qualityBadge;
@@ -19,7 +20,13 @@ namespace AuctionRemake.UI
         /// <summary>把目录字段和对应的界面样式绑定到卡片。</summary>
         public void Bind(AuctionCollectibleCatalog.Entry entry, string valueDisplay, Color rarityColor, Sprite shapeSprite)
         {
-            title.text = entry.DisplayName;
+            // 卡片顶部直接展示藏品类别图标与类别名称，不显示单件物品名称。
+            title.text = entry.CategoryName;
+            if (categoryIcon != null)
+            {
+                categoryIcon.sprite = entry.CategoryIcon;
+                categoryIcon.enabled = categoryIcon.sprite != null;
+            }
             icon.sprite = entry.OriginalIcon;
             icon.enabled = icon.sprite != null;
             iconBackdrop.color = rarityColor;

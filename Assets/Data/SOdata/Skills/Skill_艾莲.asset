@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45839a53f0324b629271309f26ed7629, type: 3}
+  m_Name: "Skill_\u827E\u83B2"
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.CharacterSkillDefinition
+  characterId: 1191
+  skillName: "\u6536\u85CF\u63ED\u793A"
+  description: "\u6BCF\u56DE\u5408\u5F00\u59CB\u65F6\u63ED\u793A<color=#FAC74B>\u6536\u85CF\u7EAA\u5FF5\u7C7B</color>\u4FE1\u606F\u3002\n\n\u7B2C1\u56DE\u5408\u3000\u83B7\u77E5\u603B\u4EF6\u6570\u3002\n\u7B2C2\u56DE\u5408\u3000\u663E\u793A\u5168\u90E8\u8F6E\u5ED3\u3002\n\u7B2C3\u56DE\u5408\u3000\u663E\u793A\u5168\u90E8\u54C1\u8D28\u548C\u54C1\u7C7B\u3002\n\u7B2C4\u56DE\u5408\u3000\u968F\u673A\u62BD\u53D6<color=#FAC74B>\u4E09\u5206\u4E4B\u4E00</color>\u7684\u85CF\u54C1\uFF0C\n\u3000\u3000\u3000\u3000
+    \u663E\u793A\u5176\u5B8C\u6574\u4FE1\u606F\u3002"
+  rules:
+  - hook: 1
+    stage: 0
+    rounds: 1
+    effect: 0
+    amount: 1
+    selection: 0
+    quality: 0
+    category: 5
+    secondCategory: 0
+    fields: 64
+    detail: "\u6536\u85CF\u7EAA\u5FF5\u603B\u4EF6\u6570"
+    matchLimit: 0
+    roundLimit: 1
+    priority: 0
+    chance: 1
+  - hook: 1
+    stage: 0
+    rounds: 2
+    effect: 0
+    amount: 1
+    selection: 0
+    quality: 0
+    category: 5
+    secondCategory: 0
+    fields: 1
+    detail: "\u6536\u85CF\u7EAA\u5FF5\u7684\u8F6E\u5ED3"
+    matchLimit: 0
+    roundLimit: 1
+    priority: 0
+    chance: 1
+  - hook: 1
+    stage: 0
+    rounds: 4
+    effect: 0
+    amount: 1
+    selection: 0
+    quality: 0
+    category: 5
+    secondCategory: 0
+    fields: 6
+    detail: "\u6536\u85CF\u7EAA\u5FF5\u7684\u54C1\u8D28\u548C\u54C1\u7C7B"
+    matchLimit: 0
+    roundLimit: 1
+    priority: 0
+    chance: 1
+  - hook: 1
+    stage: 0
+    rounds: 8
+    effect: 0
+    amount: 1
+    selection: 5
+    quality: 0
+    category: 5
+    secondCategory: 0
+    fields: 31
+    detail: "\u6536\u85CF\u7EAA\u5FF5\u4E2D\u4E09\u5206\u4E4B\u4E00\u85CF\u54C1\u7684\u5B8C\u6574\u4FE1\u606F"
+    matchLimit: 0
+    roundLimit: 1
+    priority: 0
+    chance: 1

@@ -26,6 +26,7 @@ namespace AuctionRemake.UI
         private Color leadingColor, normalColor;
         private static readonly string[] RankNames = { "1st", "2nd", "3rd", "4th" };
         private Button reset, history, rush;
+        private Text rushLabel, rushCostLabel;
         private Vector2 drawerOrigin;
         private long amount;
         private int leader = -1;
@@ -36,6 +37,22 @@ namespace AuctionRemake.UI
         {
             sync = source;
             rush = rushButton;
+            rushLabel = rush.GetComponentInChildren<Text>(true);
+            rushCostLabel = rushCost != null
+                ? rushCost.transform.Find("Surface/Label")?.GetComponent<Text>() ?? rushCost.GetComponentInChildren<Text>(false)
+                : null;
+            if (rushLabel != null)
+            {
+                rushLabel.resizeTextForBestFit = true;
+                rushLabel.resizeTextMaxSize = rushLabel.fontSize;
+                rushLabel.resizeTextMinSize = 14;
+            }
+            if (rushCostLabel != null)
+            {
+                rushCostLabel.resizeTextForBestFit = true;
+                rushCostLabel.resizeTextMaxSize = rushCostLabel.fontSize;
+                rushCostLabel.resizeTextMinSize = 14;
+            }
             drawerOrigin = drawer.anchoredPosition;
             history = UnityEngine.Object.Instantiate(historySource, rush.transform.parent);
             ((RectTransform)history.transform).anchoredPosition = new Vector2(432, 0);
@@ -78,6 +95,37 @@ namespace AuctionRemake.UI
             rushCost.SetActive(!visible);
             drawer.anchoredPosition = drawerOrigin + (visible ? new Vector2(0, -62) : Vector2.zero);
             drawer.localScale = Vector3.one * (visible ? 0.95f : 1f);
+        }
+
+        /// <summary>同步抢拍按钮文案、当回合费用与可点击状态，最终拍卖阶段隐藏。</summary>
+        public void RefreshRush(ClueSheet sheet, int round, bool expired)
+        {
+            if (rush == null) return;
+            if (sheet == null)
+            {
+                rush.interactable = false;
+                if (rushLabel != null) rushLabel.text = "提前竞拍";
+                if (rushCostLabel != null) rushCostLabel.text = "—";
+                return;
+            }
+            if (sheet.rushSeat >= 0)
+            {
+                rush.interactable = false;
+                string owner = sheet.names != null && sheet.rushSeat < sheet.names.Length ? sheet.names[sheet.rushSeat] : "";
+                if (rushLabel != null) rushLabel.text = string.IsNullOrEmpty(owner) ? "已抢拍" : $"{owner} 已抢拍";
+                if (rushCostLabel != null) rushCostLabel.text = sheet.rushFee > 0 ? sheet.rushFee.ToString("N0") : "—";
+                return;
+            }
+            if (round < 3)
+            {
+                rush.interactable = false;
+                if (rushLabel != null) rushLabel.text = "第3回合开启";
+                if (rushCostLabel != null) rushCostLabel.text = "—";
+                return;
+            }
+            rush.interactable = sheet.canRush && !expired;
+            if (rushLabel != null) rushLabel.text = "提前竞拍";
+            if (rushCostLabel != null) rushCostLabel.text = sheet.rushFee.ToString("N0");
         }
 
         /// <summary>同步排名和按钮，报价过低时抬至最低价，保留仍有效的手动输入。</summary>

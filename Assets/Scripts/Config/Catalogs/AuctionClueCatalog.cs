@@ -91,6 +91,10 @@ namespace AuctionRemake.Data
             [SerializeField, Min(1)] private int count = 1;
             [SerializeField] private AuctionClueRevealEffects revealEffects;
 
+            /// <summary>技能记录用零星和空渠道标识来源，不参与普通线索抽取。</summary>
+            internal static Entry FromSkill(string label, AuctionClueRevealEffects effects) =>
+                new Entry { text = label, revealEffects = effects };
+
             public int Level => level;
             public string Text => text;
             public AuctionClueChannel Channels => channels;

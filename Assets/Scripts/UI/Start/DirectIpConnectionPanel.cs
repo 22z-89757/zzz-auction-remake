@@ -19,6 +19,7 @@ namespace AuctionRemake.Networking
 
         private static readonly Color HostPrimaryColor = new(1f, 0.86f, 0.19f);
         private static readonly Color HostInfoColor = new(0.92f, 0.80f, 0.36f);
+        private static readonly Color ReadyInfoColor = new(0.45f, 0.90f, 0.58f);
         private static readonly Color LocalInfoColor = new(0.82f, 0.86f, 0.90f);
         private static readonly Color MemberInfoColor = new(0.64f, 0.68f, 0.73f);
         private static readonly Color EmptyIndexColor = new(0.55f, 0.57f, 0.60f);
@@ -263,12 +264,15 @@ namespace AuctionRemake.Networking
 
             if (slot.info != null)
             {
-                // 第二行展示身份与状态，避免附加后缀挤压第一行昵称空间。
+                bool isReady = occupied && !isHost && room.IsReadyAt(seatIndex);
+                string readyText = isReady ? "已准备" : "未准备";
+                // 第二行展示身份与准备状态，避免附加后缀挤压第一行昵称空间。
                 slot.info.text = !occupied ? (active && room.Solo ? "单人模式" : "等待加入") :
                     isHost ? (isLocal ? "房主 · 我" : "房主") :
-                    isLocal ? "成员 · 我" : "成员";
+                    isLocal ? $"成员 · 我 · {readyText}" : $"成员 · {readyText}";
                 slot.info.color = !occupied ? EmptyInfoColor :
                     isHost ? HostInfoColor :
+                    isReady ? ReadyInfoColor :
                     isLocal ? LocalInfoColor : MemberInfoColor;
             }
         }

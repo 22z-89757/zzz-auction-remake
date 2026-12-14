@@ -41,6 +41,12 @@ namespace AuctionRemake.UI
                 audioManager.PlaySound(clip, volume: volume, minInterval: minInterval);
         }
 
+        /// <summary>仅当本地技能提示实际显示时播放短音。</summary>
+        internal void PlaySkill()
+        {
+            if (audioCatalog != null) PlaySound(audioCatalog.Skill, audioCatalog.SkillVolume, 0.12f);
+        }
+
         /// <summary>播放大厅场次卡片的指针移入悬停提示音。</summary>
         internal void PlayHallHover()
         {
@@ -60,6 +66,20 @@ namespace AuctionRemake.UI
         {
             if (audioCatalog != null)
                 PlaySound(audioCatalog.Nope, audioCatalog.NopeVolume, 0.08f);
+        }
+
+        /// <summary>按三条线索的排列顺序提高音高，连续有效报价各播放一次。</summary>
+        internal void PlayRareClueBid(int index)
+        {
+            if (audioManager == null || audioCatalog == null || audioCatalog.RareClueBid == null) return;
+            float pitch = index switch { 1 => 1.1892f, 2 => 1.4983f, _ => 1f };
+            audioManager.PlaySound(audioCatalog.RareClueBid, volume: audioCatalog.RareClueBidVolume, pitch: pitch);
+        }
+
+        /// <summary>最终拍卖每次有效出价都播放提示，连续加价不合并。</summary>
+        internal void PlayFinalBid()
+        {
+            if (audioCatalog != null) PlaySound(audioCatalog.FinalBid, audioCatalog.FinalBidVolume, 0f);
         }
 
         /// <summary>播放发起抢拍锁定全局的重槌提示音。</summary>
@@ -147,11 +167,12 @@ namespace AuctionRemake.UI
         {
             saves.Changed += RefreshStats;
             RefreshStats();
-            startButton.onClick.AddListener(sceneFlow.EnterBoard);
+            startButton.onClick.AddListener(OnStartOrReadyClicked);
             session.Changed += RefreshSession;
             room.Changed += RefreshStartButton;
             if (lobbyController != null)
             {
+                lobbyController.HallClicked += PlayButtonClick;
                 lobbyController.HallHovered += PlayHallHover;
                 lobbyController.HallLockedClicked += PlayNope;
             }
@@ -162,11 +183,12 @@ namespace AuctionRemake.UI
         private void OnDisable()
         {
             saves.Changed -= RefreshStats;
-            startButton.onClick.RemoveListener(sceneFlow.EnterBoard);
+            startButton.onClick.RemoveListener(OnStartOrReadyClicked);
             session.Changed -= RefreshSession;
             room.Changed -= RefreshStartButton;
             if (lobbyController != null)
             {
+                lobbyController.HallClicked -= PlayButtonClick;
                 lobbyController.HallHovered -= PlayHallHover;
                 lobbyController.HallLockedClicked -= PlayNope;
             }
@@ -188,6 +210,13 @@ namespace AuctionRemake.UI
         {
             if (string.IsNullOrEmpty(saves?.Notice)) return;
             GUI.Box(new Rect(10, 10, Screen.width - 20, 70), saves.Notice);
+        }
+
+        /// <summary>按本地会话身份区分全员回大厅与个人退出房间，避免结算确认误断开连接。</summary>
+        internal void BindBoardNavigation(AuctionBoardNavigation navigation)
+        {
+            navigation.Bind(session.Role == NetworkSessionRole.Host, sceneFlow.ReturnToLobby,
+                sceneFlow.ReturnToStart, OpenTutorial, OpenCatalog);
         }
 
         /// <summary>只在棋盘场景实际加载或卸载时切换底层页面。</summary>
@@ -215,22 +244,53 @@ namespace AuctionRemake.UI
             RefreshStartButton();
         }
 
-        /// <summary>按连接角色、房间就绪情况和场景切换进度刷新开局按钮。</summary>
+        /// <summary>房主点击发起开局，其他成员点击切换自身的准备状态。</summary>
+        private void OnStartOrReadyClicked()
+        {
+            if (session.Role == NetworkSessionRole.Client)
+                room.ToggleReady();
+            else
+                sceneFlow.EnterBoard();
+        }
+
+        /// <summary>按连接角色、全员准备进度和场景切换状态刷新大厅主操作按钮。</summary>
         internal void RefreshStartButton()
         {
             bool active = session.State == NetworkSessionState.Active;
+            bool isClient = session.Role == NetworkSessionRole.Client;
+            if (isClient)
+            {
+                startButton.interactable = !sceneFlow.IsTransitioning && active && room.CanToggleReady;
+                startLabel.text = sceneFlow.IsTransitioning ? "正在切换场景" :
+                    !active ? "准备" :
+                    !room.CanToggleReady ? "正在同步" :
+                    room.IsLocalReady ? "取消准备" : "准备";
+                return;
+            }
+
             startButton.interactable = !sceneFlow.IsTransitioning && active && room.CanStart;
             startLabel.text = sceneFlow.IsTransitioning ? "正在切换场景" :
                 !active ? "开始游戏" :
-                session.Role == NetworkSessionRole.Client ? "等待房主开始" :
-                room.CanStart ? $"开始游戏  {room.Count}/4" : "等待连接";
+                room.CanStart ? $"开始游戏  {room.Count}/4" :
+                room.IsRoomSynced && room.OtherMemberCount > 0 && !room.AllOtherMembersReady
+                    ? $"等待准备  {room.ReadyOtherCount}/{room.OtherMemberCount}" :
+                "等待连接";
         }
 
         /// <summary>打开大厅角色选择（暂不播放展开提示音）。</summary>
-        public void OpenCharacters() => characterSelection.Open();
+        public void OpenCharacters()
+        {
+            if (!inBoardScene) characterSelection.Open();
+        }
+
+        /// <summary>对局中复用大厅角色弹窗，只查看被点击席位的公开技能。</summary>
+        internal void OpenCharacterSkill(SeatCharacter character)
+        {
+            if (inBoardScene) characterSelection.Inspect(character.id, character.variant);
+        }
 
         /// <summary>关闭角色选择（暂不播放收起提示音）。</summary>
-        public void CloseCharacters() => SetOverlayClosed(characterSelection.gameObject, silent: true);
+        public void CloseCharacters() => characterSelection.Close();
 
         /// <summary>从大厅或拍卖界面打开玩法说明（暂不播放展开提示音）。</summary>
         public void OpenTutorial() => tutorial.SetActive(true);
@@ -259,7 +319,7 @@ namespace AuctionRemake.UI
         /// <summary>切换场景或断线时静默清理可能仍打开的弹窗。</summary>
         private void CloseOverlays()
         {
-            SetOverlayClosed(characterSelection.gameObject, silent: true);
+            CloseCharacters();
             SetOverlayClosed(tutorial, silent: true);
             SetOverlayClosed(catalog.gameObject, silent: true);
         }

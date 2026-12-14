@@ -23,6 +23,7 @@ namespace AuctionRemake.UI.Lobby
         private Tween statisticsTween;
         public bool CanSelectHall { get; set; } = true;
         public event System.Action<int> HallSelected;
+        public event System.Action HallClicked;
         public event System.Action HallHovered;
         public event System.Action HallLockedClicked;
         private int selectedIndex = -1;
@@ -122,7 +123,13 @@ namespace AuctionRemake.UI.Lobby
             {
                 if (hallCards[i] == card)
                 {
-                    if (CanSelectHall && selectedIndex != i)
+                    if (!CanSelectHall)
+                    {
+                        HallLockedClicked?.Invoke();
+                        return;
+                    }
+                    HallClicked?.Invoke();
+                    if (selectedIndex != i)
                     {
                         SelectHall(i, instant: false);
                         HallSelected?.Invoke(selectedIndex);

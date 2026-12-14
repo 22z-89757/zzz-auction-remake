@@ -20,14 +20,16 @@ namespace AuctionRemake.UI
         private readonly List<AuctionClueTile> history = new();
         private System.Action<GameObject> onTileCreated;
 
-        /// <summary>隐藏场景预览记录，并接入动态线索按钮的点击音效回调。</summary>
+        /// <summary>隐藏头像下的购买标签和场景预览记录，并接入线索按钮音效。</summary>
         public void Initialize(System.Action<GameObject> tileCreatedCallback = null)
         {
             onTileCreated = tileCreatedCallback;
+            foreach (var grade in grades)
+                if (grade != null) grade.gameObject.SetActive(false);
             foreach (Transform child in records.content) child.gameObject.SetActive(false);
         }
 
-        /// <summary>刷新各席已购品级，只有本席接收余额和具体内容。</summary>
+        /// <summary>刷新本席收支和当前阶段可见的线索。</summary>
         public void Display(BoardDisclosureSync sync, Text summary, Text status, string confirmations)
         {
             int visible = sync.Progress.Phase == AuctionPhase.RareClueAuction ? sync.Clues?.rareOffers?.Length ?? 0 : 0;
@@ -37,11 +39,6 @@ namespace AuctionRemake.UI
             summary.gameObject.SetActive(true);
             balance.text = sheet == null ? "—" : sheet.balance.ToString("N0");
             spent.text = sheet == null ? "0" : sheet.spent.ToString("N0");
-            for (int i = 0; i < grades.Length; i++)
-            {
-                int level = sheet?.seatLevels[i] ?? 0;
-                grades[i].text = level > 0 && i != sync.LocalSeat ? $"已购 {level}星" : "";
-            }
             if (sheet == null) return;
             if (progress.Phase == AuctionPhase.RareClueAuction)
             {
@@ -58,6 +55,7 @@ namespace AuctionRemake.UI
                 LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
                 status.text = sheet.passed ? "已放弃本轮竞拍" : locked ? "正在领先，遭超价后可重新选择" :
                     "点击按标价出价，成交后扣费";
+                if (sheet.rushSeat >= 0) status.text += $"  ·  {sheet.names[sheet.rushSeat]} 已抢拍";
                 return;
             }
             if (progress.Phase == AuctionPhase.ClueReview)
@@ -71,6 +69,20 @@ namespace AuctionRemake.UI
                     if (!sheet.reviewIds.Contains(entry.GrantId)) continue;
                     GetListTile(row).Reveal(entry, sync.View);
                     row++;
+                }
+                if (sheet.rushReview && sheet.rushSeat >= 0)
+                {
+                    string owner = sheet.names[sheet.rushSeat];
+                    status.text = $"{owner} 已发起抢拍  ·  即将进入最终拍卖    ·    {confirmations}";
+                    if (row == 0)
+                    {
+                        summary.gameObject.SetActive(true);
+                        summary.text = $"<color=#FAC74B><size=34>{owner} 已发起抢拍</size></color>\n\n即将进入最终拍卖";
+                    }
+                }
+                else if (sheet.rushSeat >= 0)
+                {
+                    status.text = $"{sheet.names[sheet.rushSeat]} 已抢拍    ·    {confirmations}";
                 }
                 LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
                 return;
@@ -92,7 +104,9 @@ namespace AuctionRemake.UI
                     () => sync.RequestBuy(progress.Sequence, index));
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(cards);
-            string hint = $"本轮已购 {(sheet.purchased >= 0 ? 1 : 0)} / 1";
+            string hint = $"本轮已购 {sheet.purchasedIndices.Length} / {sheet.purchaseLimit}";
+            if (sheet.freeRemaining > 0) hint += $"  ·  剩余免费 {sheet.freeRemaining} 次";
+            if (sheet.rushSeat >= 0) hint += $"  ·  {sheet.names[sheet.rushSeat]} 已抢拍";
             status.text = $"{hint}     ·     {confirmations}";
         }
 

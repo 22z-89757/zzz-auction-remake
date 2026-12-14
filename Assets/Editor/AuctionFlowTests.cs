@@ -85,6 +85,30 @@ namespace AuctionRemake.EditorTests
             return flow.Progress.Deadline;
         }
 
+        /// <summary>最终拍卖仅首拍和有效加价发出提示，同帧连续报价、补同步和过期请求分别验证。</summary>
+        [Test]
+        public void FinalBidNoticeFiresOncePerAcceptedOffer()
+        {
+            int notices = 0;
+            flow.FinalBidAccepted += () => notices++;
+            double now = EnterFinal() - 1;
+            int seq = flow.Progress.Sequence;
+            long price = settings.FinalOpeningPrice(0);
+            long step = settings.FinalIncrement(0);
+            Assert.AreEqual(0, notices);
+            Assert.IsTrue(flow.TryFinalBid(0, seq, price, now));
+            Assert.AreEqual(1, notices);
+            Assert.IsFalse(flow.TryFinalBid(0, seq, price + step, now));
+            Assert.IsFalse(flow.TryFinalBid(1, seq, price, now));
+            flow.ResyncSeat(1);
+            Assert.AreEqual(1, notices);
+            Assert.IsTrue(flow.TryFinalBid(1, seq, price + step, now));
+            Assert.IsTrue(flow.TryFinalBid(2, seq, price + 2 * step, now));
+            Assert.IsFalse(flow.TryFinalBid(3, seq, price + 3 * step, flow.Progress.Deadline));
+            flow.Tick(flow.Progress.Deadline);
+            Assert.AreEqual(3, notices);
+        }
+
         /// <summary>报价冲突不扣次数，连续延时只由新截止时间推进。</summary>
         [Test]
         public void FinalBidsExtendWithoutChangingSequence()
@@ -471,6 +495,29 @@ namespace AuctionRemake.EditorTests
             for (int seat = 1; seat < 4; seat++)
                 CollectionAssert.AreEqual(offers.Select(o => o.description),
                     flow.GetClueSheet(seat).rareOffers.Select(o => o.description));
+        }
+
+        /// <summary>每笔有效报价只提示一次，放弃、冲突、补同步及结拍不额外提示。</summary>
+        [Test]
+        public void RareBidNoticeFollowsAcceptedBidsIncludingImmediateClose()
+        {
+            int seq = StartRare();
+            var notices = new System.Collections.Generic.List<int>();
+            flow.RareBidAccepted += notices.Add;
+            double now = flow.Progress.Deadline - 1;
+            long price = settings.RareOpeningPrice;
+            Assert.IsTrue(flow.TryRareBid(0, seq, 0, price, now));
+            Assert.IsFalse(flow.TryRareBid(1, seq, 0, price, now));
+            Assert.IsTrue(flow.TryRareBid(1, seq, 0, price + settings.RareIncrement, now));
+            flow.ResyncSeat(1);
+            Assert.IsTrue(flow.TryRareBid(3, seq, -1, 0, now));
+            CollectionAssert.AreEqual(new[] { 0, 0 }, notices);
+
+            // 三名未放弃的玩家各领先一条，最后一笔出价使本轮立即结束。
+            Assert.IsTrue(flow.TryRareBid(0, seq, 1, price, now));
+            Assert.IsTrue(flow.TryRareBid(2, seq, 2, price, now));
+            Assert.AreEqual(AuctionPhase.ClueReview, flow.Progress.Phase);
+            CollectionAssert.AreEqual(new[] { 0, 0, 1, 2 }, notices);
         }
 
         /// <summary>超价释放、并发报价、切标和到期结算不泄露其他席位的答案。</summary>

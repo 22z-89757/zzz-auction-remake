@@ -72,7 +72,7 @@ namespace AuctionRemake.Gameplay
             if (!IsTransitioning) room.SetInMatch(false);
         }
 
-        /// <summary>主机带全员返回大厅并保留房间，单独离开的客户端只结束自己的连接。</summary>
+        /// <summary>由房主带全员返回大厅并保留房间，客户端等待场景卸载同步。</summary>
         public void ReturnToLobby()
         {
             Scene board = SceneManager.GetSceneByName(SceneName);
@@ -82,18 +82,15 @@ namespace AuctionRemake.Gameplay
             {
                 UnloadLocalBoard(board);
             }
-            else if (session.Role == NetworkSessionRole.Client)
-            {
-                session.Stop();
-            }
-            else if (session.State == NetworkSessionState.Active && networkScenes != null)
+            else if (session.Role != NetworkSessionRole.Client &&
+                     session.State == NetworkSessionState.Active && networkScenes != null)
             {
                 BeginNetworkTransition(networkScenes.UnloadScene(board));
                 if (IsTransitioning) room.AllowNextMatchSelection();
             }
         }
 
-        /// <summary>从选场次大厅断开当前房间会话并返回开始主界面。</summary>
+        /// <summary>从选场次大厅或普通玩家的对局退出确认中断开连接，返回开始菜单。</summary>
         public void ReturnToStart()
         {
             if (IsTransitioning) return;
@@ -181,7 +178,7 @@ namespace AuctionRemake.Gameplay
                 match = bootstrap;
                 savedSequence = -1;
                 match.DisclosureSync.ProgressChanged += RecordSettlement;
-                match.BindUI(gameUI, ReturnToLobby);
+                match.BindUI(gameUI);
                 RecordSettlement(match.DisclosureSync.Progress);
             }
 

@@ -55,6 +55,9 @@ namespace AuctionRemake.Gameplay.Board
         private string lastAuction = "";
         private bool settling;
 
+        /// <summary>每次有效出价仅通知一次拍品下标，放弃和状态补发不触发。</summary>
+        public event Action<int> RareBidAccepted;
+
         /// <summary>用公共已知字段筛选全场共用的拍品，开拍前不提交任何揭示。</summary>
         private void OpenRareAuction()
         {
@@ -79,8 +82,12 @@ namespace AuctionRemake.Gameplay.Board
             {
                 if (index < 0 || index >= lots.Count) return false;
                 var auction = lots[index].Auction;
+                int previous = auction.LeaderSeat;
                 if (amount != auction.NextPrice || amount > openingBalances[seat] - spent[seat] ||
                     !auction.TryBid(seat, amount, now)) return false;
+                Trigger(SkillHook.BidAccepted, seat);
+                if (previous >= 0) Trigger(SkillHook.Outbid, previous);
+                RareBidAccepted?.Invoke(index);
             }
             if (!CheckAuctionEnd(now)) Publish(Progress);
             return true;
@@ -110,6 +117,8 @@ namespace AuctionRemake.Gameplay.Board
                     if (!(force ? auction.Close() : auction.TryClose(now))) continue;
                     changed = true;
                     if (auction.State == AuctionLotState.Sold) SettleRareLot(lot);
+                    if (auction.State == AuctionLotState.Sold) Trigger(SkillHook.LotSold, auction.LeaderSeat);
+                    else Trigger(SkillHook.LotUnsold);
                 }
             }
             finally

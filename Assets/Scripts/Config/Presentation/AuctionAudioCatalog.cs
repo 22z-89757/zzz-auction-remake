@@ -19,12 +19,18 @@ namespace AuctionRemake.Data
         [SerializeField, Range(0, 1), InspectorName("收起音量")] private float panelCloseVolume = 0.85f;
 
         [Header("对局与棋盘音效")]
+        [SerializeField, InspectorName("本席技能发动音")] private AudioClip skill;
+        [SerializeField, Range(0, 1), InspectorName("技能音量")] private float skillVolume = 0.8f;
         [SerializeField, InspectorName("对局开场入场音")] private AudioClip matchStart;
         [SerializeField, Range(0, 1), InspectorName("开场音量")] private float matchStartVolume = 0.95f;
         [SerializeField, InspectorName("阶段过渡彗星扫频音")] private AudioClip phaseTransition;
         [SerializeField, Range(0, 1), InspectorName("过渡音量")] private float phaseTransitionVolume = 0.9f;
         [SerializeField, InspectorName("发起抢拍锁局音")] private AudioClip rushTrigger;
         [SerializeField, Range(0, 1), InspectorName("抢拍音量")] private float rushTriggerVolume = 0.95f;
+        [SerializeField, InspectorName("珍贵线索出价提示音")] private AudioClip rareClueBid;
+        [SerializeField, Range(0, 1), InspectorName("线索出价音量")] private float rareClueBidVolume = 0.8f;
+        [SerializeField, InspectorName("最终拍卖出价提示音")] private AudioClip finalBid;
+        [SerializeField, Range(0, 1), InspectorName("最终拍卖出价音量")] private float finalBidVolume = 0.85f;
         [SerializeField, InspectorName("棋盘地块检索图鉴音")] private AudioClip boardTileInspect;
         [SerializeField, Range(0, 1), InspectorName("地块检索音量")] private float boardTileInspectVolume = 0.9f;
         [SerializeField, InspectorName("各阶段最后五秒提示音")] private AudioClip countdownTick;
@@ -40,12 +46,18 @@ namespace AuctionRemake.Data
         public float PanelOpenVolume => panelOpenVolume;
         public AudioClip PanelClose => panelClose;
         public float PanelCloseVolume => panelCloseVolume;
+        public AudioClip Skill => skill;
+        public float SkillVolume => skillVolume;
         public AudioClip MatchStart => matchStart;
         public float MatchStartVolume => matchStartVolume;
         public AudioClip PhaseTransition => phaseTransition;
         public float PhaseTransitionVolume => phaseTransitionVolume;
         public AudioClip RushTrigger => rushTrigger;
         public float RushTriggerVolume => rushTriggerVolume;
+        public AudioClip RareClueBid => rareClueBid;
+        public float RareClueBidVolume => rareClueBidVolume;
+        public AudioClip FinalBid => finalBid;
+        public float FinalBidVolume => finalBidVolume;
         public AudioClip BoardTileInspect => boardTileInspect;
         public float BoardTileInspectVolume => boardTileInspectVolume;
         public AudioClip CountdownTick => countdownTick;

@@ -17,12 +17,13 @@ MonoBehaviour:
   rareClueAuction: 15
   rareExtensionSeconds: 5
   finalAuction: 30
-  finalExtensionSeconds: 5
-  finalBidLimit: 5
-  finalPrices: 60ea0000c0d4010080a90300
-  finalSteps: e80300008813000010270000
   transition: 2
   openingBalance: 9510197
   cluePrice: 6000
   rareOpeningPrice: 6000
   rareIncrement: 1000
+  finalExtensionSeconds: 5
+  finalBidLimit: 5
+  finalPrices: 60ea0000c0d4010080a90300
+  finalSteps: e80300008813000010270000
+  rushFees: 30750000204e000010270000

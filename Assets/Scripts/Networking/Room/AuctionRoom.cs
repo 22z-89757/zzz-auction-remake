@@ -23,6 +23,7 @@ namespace AuctionRemake.Networking
         private NetworkList<ulong> seats;
         private NetworkList<FixedString64Bytes> names;
         private NetworkList<int> characterIds;
+        private NetworkList<bool> readyStates;
         private bool charactersLocked;
         private readonly NetworkVariable<int> hall = new();
         public event Action Changed;
@@ -41,8 +42,92 @@ namespace AuctionRemake.Networking
         public bool InMatch { get; private set; }
         public int HallIndex => hall.Value;
         public int Count { get; private set; }
-        public bool CanStart => IsSpawned && IsServer && !InMatch && Count > 0 &&
+        /// <summary>统计除房主外已入座成员的准备人数与总人数，供按钮状态与测试复用。</summary>
+        public static (int ready, int total) CountOtherMembersReady(IReadOnlyList<ulong> seatIds, IReadOnlyList<bool> states, ulong hostClientId)
+        {
+            if (seatIds == null) return (0, 0);
+            int ready = 0, total = 0;
+            for (int i = 0; i < seatIds.Count; i++)
+            {
+                ulong id = seatIds[i];
+                if (id == Empty || id == hostClientId) continue;
+                total++;
+                if (states != null && i < states.Count && states[i]) ready++;
+            }
+            return (ready, total);
+        }
+
+        /// <summary>判断除房主外所有已入座成员是否均已准备（仅房主一人时视为满足）。</summary>
+        public static bool AreAllOtherMembersReady(IReadOnlyList<ulong> seatIds, IReadOnlyList<bool> states, ulong hostClientId)
+        {
+            var (ready, total) = CountOtherMembersReady(seatIds, states, hostClientId);
+            return ready == total;
+        }
+
+        /// <summary>当前房间内除房主外的成员数量。</summary>
+        public int OtherMemberCount
+        {
+            get
+            {
+                if (!IsSpawned) return 0;
+                int total = 0;
+                for (int i = 0; i < seats.Count; i++)
+                    if (seats[i] != Empty && seats[i] != Unity.Netcode.NetworkManager.ServerClientId) total++;
+                return total;
+            }
+        }
+
+        /// <summary>当前房间内除房主外已准备的成员数量。</summary>
+        public int ReadyOtherCount
+        {
+            get
+            {
+                if (!IsSpawned) return 0;
+                int ready = 0;
+                for (int i = 0; i < seats.Count; i++)
+                {
+                    ulong id = seats[i];
+                    if (id != Empty && id != Unity.Netcode.NetworkManager.ServerClientId && i < readyStates.Count && readyStates[i])
+                        ready++;
+                }
+                return ready;
+            }
+        }
+
+        /// <summary>除房主外所有已入座成员均已准备（仅房主一人时直接满足）。</summary>
+        public bool AllOtherMembersReady => ReadyOtherCount == OtherMemberCount;
+
+        /// <summary>返回指定席位当前是否处于已准备状态。</summary>
+        public bool IsReadyAt(int seat) => IsSpawned && seat >= 0 && seat < readyStates.Count && readyStates[seat];
+
+        /// <summary>返回本机客户端当前是否已准备。</summary>
+        public bool IsLocalReady
+        {
+            get
+            {
+                if (!IsSpawned || manager == null) return false;
+                int seat = seats.IndexOf(manager.LocalClientId);
+                return IsReadyAt(seat);
+            }
+        }
+
+        /// <summary>非房主客户端在资料同步完成后且未进入对局时可切换准备状态。</summary>
+        public bool CanToggleReady
+        {
+            get
+            {
+                if (!IsSpawned || !IsClient || IsServer || InMatch || manager == null) return false;
+                int seat = seats.IndexOf(manager.LocalClientId);
+                return seat >= 0 && seat < names.Count && !names[seat].IsEmpty;
+            }
+        }
+
+        /// <summary>服务端是否已完成所有已连接成员的资料同步。</summary>
+        public bool IsRoomSynced => IsSpawned && IsServer && !InMatch && Count > 0 &&
             Count == balances.Count && Count == admitted.Count && Count == manager.ConnectedClientsIds.Count;
+
+        /// <summary>所有成员资料就绪且除房主外其他成员均已准备后，房主才能开局。</summary>
+        public bool CanStart => IsRoomSynced && AllOtherMembersReady;
 
         /// <summary>为网络同步准备房间席位表。</summary>
         private void Awake()
@@ -50,6 +135,7 @@ namespace AuctionRemake.Networking
             seats = new NetworkList<ulong>();
             names = new NetworkList<FixedString64Bytes>();
             characterIds = new NetworkList<int>();
+            readyStates = new NetworkList<bool>();
         }
 
         /// <summary>由主场景装配根在启动网络前注入会话管理器和选场界面。</summary>
@@ -87,11 +173,13 @@ namespace AuctionRemake.Networking
                 seats.Clear();
                 names.Clear();
                 characterIds.Clear();
+                readyStates.Clear();
                 for (int i = 0; i < AuctionMatchContext.SeatCount; i++)
                 {
                     seats.Add(Empty);
                     names.Add(default);
                     characterIds.Add(0);
+                    readyStates.Add(false);
                 }
                 hall.Value = Math.Max(0, lobby.SelectedIndex);
                 manager.OnClientConnectedCallback += Join;
@@ -101,11 +189,44 @@ namespace AuctionRemake.Networking
             else SubmitProfileRpc(saves.Data.coinBalance, saves.Data.nickname, characterSelection.SelectedId);
             characterIds.OnListChanged += OnCharacterChanged;
             names.OnListChanged += OnNameChanged;
+            readyStates.OnListChanged += OnReadyChanged;
             seats.OnListChanged += OnSeatsChanged;
             hall.OnValueChanged += OnHallChanged;
             lobby.CanSelectHall = IsServer;
             OnHallChanged(-1, hall.Value);
             Refresh();
+        }
+
+        /// <summary>非房主客户端切换自身准备状态，状态变化由服务端同步给全员。</summary>
+        public void ToggleReady()
+        {
+            if (!CanToggleReady) return;
+            SetReadyRpc(!IsLocalReady);
+        }
+
+        /// <summary>服务端校验发件席位并更新该成员的准备状态，房主或对局中忽略请求。</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void SetReadyRpc(bool ready, RpcParams rpc = default)
+        {
+            ulong sender = rpc.Receive.SenderClientId;
+            if (InMatch || sender == Unity.Netcode.NetworkManager.ServerClientId || !balances.ContainsKey(sender)) return;
+            int seat = seats.IndexOf(sender);
+            if (seat >= 0 && seat < readyStates.Count)
+                readyStates[seat] = ready;
+        }
+
+        /// <summary>任意席位准备状态变更时通知大厅按钮与房间成员列表刷新。</summary>
+        private void OnReadyChanged(NetworkListEvent<bool> change)
+        {
+            Changed?.Invoke();
+        }
+
+        /// <summary>清空全员准备标记，用于返回大厅准备下一局。</summary>
+        private void ResetReadyStates()
+        {
+            if (!IsServer || !IsSpawned) return;
+            for (int i = 0; i < readyStates.Count; i++)
+                if (readyStates[i]) readyStates[i] = false;
         }
 
         /// <summary>首次提交余额、昵称和角色，角色就绪后才允许房主开局。</summary>
@@ -196,6 +317,7 @@ namespace AuctionRemake.Networking
                 AssignName(index, saves.Data.nickname);
                 characterIds[index] = characterSelection.SelectedId;
             }
+            readyStates[index] = false;
             seats[index] = id;
         }
 
@@ -210,6 +332,7 @@ namespace AuctionRemake.Networking
                 seats[index] = Empty;
                 names[index] = default;
                 characterIds[index] = 0;
+                readyStates[index] = false;
             }
             else Refresh();
         }
@@ -248,8 +371,12 @@ namespace AuctionRemake.Networking
             Changed?.Invoke();
         }
 
-        /// <summary>服务端开始卸载棋盘就允许已回大厅的玩家换角，仍等全部卸载后才允许开局。</summary>
-        internal void AllowNextMatchSelection() => charactersLocked = false;
+        /// <summary>服务端开始卸载棋盘就允许已回大厅的玩家换角并重置准备状态，仍等全部卸载后才允许开局。</summary>
+        internal void AllowNextMatchSelection()
+        {
+            charactersLocked = false;
+            ResetReadyStates();
+        }
 
         /// <summary>停服时解除本局连接回调并恢复本地场次选择。</summary>
         public override void OnNetworkDespawn()
@@ -258,6 +385,7 @@ namespace AuctionRemake.Networking
             manager.OnClientDisconnectCallback -= Leave;
             names.OnListChanged -= OnNameChanged;
             characterIds.OnListChanged -= OnCharacterChanged;
+            readyStates.OnListChanged -= OnReadyChanged;
             seats.OnListChanged -= OnSeatsChanged;
             hall.OnValueChanged -= OnHallChanged;
             admitted.Clear();

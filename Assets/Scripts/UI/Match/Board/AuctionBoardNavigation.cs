@@ -14,24 +14,40 @@ namespace AuctionRemake.UI
         [Header("主导航按钮")]
         [SerializeField] private Button backButton;
         [SerializeField] private Button rewardConfirmButton;
+        [SerializeField] private Text rewardConfirmLabel;
         [SerializeField] private Button tutorialButton;
         [SerializeField] private Button catalogButton;
 
         [Header("退出确认弹窗")]
         [SerializeField] private GameObject exitConfirmDialog;
         [SerializeField] private RectTransform exitConfirmFrame;
+        [SerializeField] private Text exitMessage;
+        [SerializeField] private Text exitSubMessage;
         [SerializeField] private CanvasGroup exitConfirmBackdropGroup;
         [SerializeField] private Button exitConfirmButton;
         [SerializeField] private Button[] exitCancelButtons;
 
         private CanvasGroup frameGroup;
         private Sequence modalSequence;
-        private UnityAction pendingReturnToLobby;
+        private UnityAction confirmedExit;
 
-        /// <summary>只在本局按钮上添加监听，避免在场景文件中保存跨场景引用；对局中返回先弹出确认弹窗。</summary>
-        public void Bind(UnityAction returnToLobby, UnityAction openTutorial, UnityAction openCatalog)
+        /// <summary>只有房主能从奖励页带队返回。普通玩家仅可通过左上角二次确认单独离房。</summary>
+        public void Bind(bool isHost, UnityAction returnToLobby, UnityAction leaveRoom,
+            UnityAction openTutorial, UnityAction openCatalog)
         {
-            pendingReturnToLobby = returnToLobby;
+            confirmedExit = isHost ? returnToLobby : leaveRoom;
+            rewardConfirmButton.interactable = isHost;
+            if (isHost)
+            {
+                rewardConfirmButton.onClick.AddListener(returnToLobby);
+            }
+            else
+            {
+                rewardConfirmLabel.text = "等待房主返回";
+                exitMessage.text = "你不是房主，会直接退出房间回到开始菜单，\n确认退出吗？";
+                exitMessage.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 78f);
+                exitSubMessage.gameObject.SetActive(false);
+            }
 
             if (exitConfirmDialog != null)
             {
@@ -56,12 +72,6 @@ namespace AuctionRemake.UI
                     }
                 }
             }
-            else
-            {
-                backButton.onClick.AddListener(returnToLobby);
-            }
-
-            rewardConfirmButton.onClick.AddListener(returnToLobby);
             tutorialButton.onClick.AddListener(openTutorial);
             catalogButton.onClick.AddListener(openCatalog);
         }
@@ -80,7 +90,7 @@ namespace AuctionRemake.UI
             modalSequence = null;
         }
 
-        /// <summary>打开「游戏还在进行中，确定退出吗」确认弹窗并播放轻量弹出过渡。</summary>
+        /// <summary>显示与本地身份对应的退出提示并播放弹窗过渡。</summary>
         public void ShowExitConfirm()
         {
             if (exitConfirmDialog == null)
@@ -118,11 +128,12 @@ namespace AuctionRemake.UI
                 exitConfirmDialog.SetActive(false);
         }
 
-        /// <summary>确认退出后先隐藏弹窗再执行返回大厅流程。</summary>
+        /// <summary>仅在弹窗打开时接受确认，房主带队回大厅，其他玩家单独退出。</summary>
         private void ConfirmExit()
         {
+            if (!exitConfirmDialog.activeSelf) return;
             HideExitConfirm();
-            pendingReturnToLobby?.Invoke();
+            confirmedExit?.Invoke();
         }
 
         /// <summary>兼容项目当前输入系统配置，检测本帧是否按下了 Esc 键。</summary>

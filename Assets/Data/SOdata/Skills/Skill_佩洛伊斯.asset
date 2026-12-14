@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45839a53f0324b629271309f26ed7629, type: 3}
+  m_Name: "Skill_\u4F69\u6D1B\u4F0A\u65AF"
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.CharacterSkillDefinition
+  characterId: 1551
+  skillName: "\u514D\u8D39\u7EBF\u7D22"
+  description: "\u7B2C1\u81F34\u56DE\u5408\u9009\u8D2D\u4E2A\u4EBA\u7EBF\u7D22\u65F6\uFF0C\u5168\u5C40\u5171\u6709<color=#FAC74B>3\u6B21\u989D\u5916\u514D\u8D39\u9009\u8D2D</color>\u673A\u4F1A\u3002\n\n\u672A\u7528\u5B8C\u7684\u6B21\u6570\u53EF\u7559\u5230\u540E\u7EED\u56DE\u5408\u3002"
+  rules:
+  - hook: 0
+    stage: 0
+    rounds: 1
+    effect: 4
+    amount: 3
+    selection: 0
+    quality: 0
+    category: 0
+    secondCategory: 0
+    fields: 0
+    detail: ""
+    matchLimit: 1
+    roundLimit: 1
+    priority: 0
+    chance: 1

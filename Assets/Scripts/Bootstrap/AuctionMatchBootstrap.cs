@@ -3,7 +3,6 @@ using AuctionRemake.Data;
 using AuctionRemake.Gameplay.Board;
 using AuctionRemake.UI;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace AuctionRemake.Gameplay
 {
@@ -21,6 +20,7 @@ namespace AuctionRemake.Gameplay
         [SerializeField] private MatchUIManager matchUI;
         [SerializeField] private AuctionClueCatalog clueCatalog;
         [SerializeField] private ClueDrawSettings clueDrawSettings;
+        [SerializeField] private CharacterSkillDefinition[] characterSkills;
         [SerializeField] private AuctionPhaseSettings phaseSettings;
 
         private IBoardGenerator boardGenerator;
@@ -39,9 +39,9 @@ namespace AuctionRemake.Gameplay
         public AuctionBoardPanel BoardPanel => boardPanel;
 
         /// <summary>主机与客户端在本地场景加载后接入共享界面，独立于服务端开局时机。</summary>
-        internal void BindUI(GameUIManager gameUI, UnityAction returnToLobby)
+        internal void BindUI(GameUIManager gameUI)
         {
-            matchUI.Initialize(gameUI, boardPanel, returnToLobby, disclosureSync);
+            matchUI.Initialize(gameUI, boardPanel, disclosureSync);
         }
 
         /// <summary>全员加载后先建立席位路由，再由服务端流程生成棋盘并推送首批快照。</summary>
@@ -104,6 +104,13 @@ namespace AuctionRemake.Gameplay
         private void HandleContinue(int seat, int sequence)
         {
             ServerFlow.TryContinue(seat, sequence, disclosureSync.ServerNow);
+        }
+
+        /// <summary>处理抢拍申请，失败时回发请求席最新状态以同步按钮与余额。</summary>
+        private void HandleRush(int seat, int sequence)
+        {
+            if (!ServerFlow.TryRush(seat, sequence, disclosureSync.ServerNow) && Context != null)
+                SendProgress(seat, ServerFlow.Progress);
         }
 
         /// <summary>在当前场景中按新种子重开，生成成功后再更新本局的实际占格数和种子。</summary>
@@ -231,12 +238,16 @@ namespace AuctionRemake.Gameplay
 
             // 仅由唯一装配根决定默认具体实现，AuctionFlow 源码只感知 IBoardGenerator 接口。
             IBoardGenerator activeGenerator = boardGenerator ?? new GaplessBoardGenerator();
-            ServerFlow = new AuctionFlow(activeCatalog, new System.Random(), activeGenerator, phaseSettings, clueCatalog, clueDrawSettings);
+            ServerFlow = new AuctionFlow(activeCatalog, new System.Random(), activeGenerator, phaseSettings, clueCatalog, clueDrawSettings, characterSkills);
             ServerFlow.ProgressReady += SendProgress;
+            ServerFlow.SkillNoticeReady += disclosureSync.SendSkillNotice;
+            ServerFlow.RareBidAccepted += disclosureSync.BroadcastRareBid;
+            ServerFlow.FinalBidAccepted += disclosureSync.BroadcastFinalBid;
             disclosureSync.BuyRequested += HandleBuy;
             disclosureSync.RareBidRequested += HandleRareBid;
             disclosureSync.FinalBidRequested += HandleFinalBid;
             disclosureSync.ContinueRequested += HandleContinue;
+            disclosureSync.RushRequested += HandleRush;
             disclosureSync.SeatLeft += ServerFlow.RemoveSeat;
             disclosureSync.SeatBound += ServerFlow.RestoreSeat;
             ServerFlow.SnapshotReady += disclosureSync.SendSnapshot;
@@ -253,10 +264,14 @@ namespace AuctionRemake.Gameplay
             if (disclosureSync != null)
             {
                 ServerFlow.ProgressReady -= SendProgress;
+                ServerFlow.SkillNoticeReady -= disclosureSync.SendSkillNotice;
+                ServerFlow.RareBidAccepted -= disclosureSync.BroadcastRareBid;
+                ServerFlow.FinalBidAccepted -= disclosureSync.BroadcastFinalBid;
                 disclosureSync.BuyRequested -= HandleBuy;
                 disclosureSync.RareBidRequested -= HandleRareBid;
                 disclosureSync.FinalBidRequested -= HandleFinalBid;
                 disclosureSync.ContinueRequested -= HandleContinue;
+                disclosureSync.RushRequested -= HandleRush;
                 disclosureSync.SeatLeft -= ServerFlow.RemoveSeat;
                 disclosureSync.SeatBound -= ServerFlow.RestoreSeat;
                 ServerFlow.SnapshotReady -= disclosureSync.SendSnapshot;

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using AuctionRemake.Data;
 
 namespace AuctionRemake.Gameplay.Board
 {
@@ -27,7 +28,10 @@ namespace AuctionRemake.Gameplay.Board
         private readonly long[] finalPrices = new long[BoardDisclosure.SeatCount];
         private readonly int[] finalCounts = new int[BoardDisclosure.SeatCount];
 
-        /// <summary>过渡结束后固定场次价格和延时参数。</summary>
+        /// <summary>最终拍卖每接受一笔有效报价通知一次，补发快照不触发。</summary>
+        public event Action FinalBidAccepted;
+
+        /// <summary>最终拍卖从无人报价开始，抢拍者也保留全部出价次数。</summary>
         private void PrepareFinalAuction()
         {
             Array.Clear(finalPrices, 0, finalPrices.Length);
@@ -40,13 +44,17 @@ namespace AuctionRemake.Gameplay.Board
         /// <summary>只接受当前在线非领先席的合法金额。断线保留已生效的最终报价，避免撤价影响排名。</summary>
         public bool TryFinalBid(int seat, int sequence, long amount, double now)
         {
+            int previous = finalLot?.LeaderSeat ?? -1;
             if (Progress.Phase != AuctionPhase.FinalAuction || Progress.Sequence != sequence ||
                 seat < 0 || seat >= BoardDisclosure.SeatCount || (Progress.ActiveSeats & (1 << seat)) == 0 ||
-                finalLot.LeaderSeat == seat || finalCounts[seat] >= finalLimit ||
+                finalLot.LeaderSeat == seat || finalCounts[seat] >= finalLimit + modifiers[seat].ExtraBids ||
                 amount > openingBalances[seat] - spent[seat] || !finalLot.TryBid(seat, amount, now)) return false;
 
             finalPrices[seat] = amount;
             finalCounts[seat]++;
+            Trigger(SkillHook.BidAccepted, seat);
+            if (previous >= 0) Trigger(SkillHook.Outbid, previous);
+            FinalBidAccepted?.Invoke();
             // 延时只更新截止时间，保持阶段序号以保留客户端编辑状态。
             Publish(new AuctionProgress(sequence, Progress.Round, AuctionPhase.FinalAuction, finalLot.Deadline,
                 Progress.ActiveSeats, 0));
@@ -59,6 +67,8 @@ namespace AuctionRemake.Gameplay.Board
             if (!finalLot.TryClose(now)) return;
             foreach (var item in state.Board.BoardItems)
                 if (catalog.TryGetById(item.CollectibleId, out var entry)) finalValue += entry.Value;
+            if (finalLot.State == AuctionLotState.Sold) Trigger(SkillHook.LotSold, finalLot.LeaderSeat);
+            else Trigger(SkillHook.LotUnsold);
             Advance(Progress.ActiveSeats, now);
         }
 
@@ -78,7 +88,7 @@ namespace AuctionRemake.Gameplay.Board
             return new FinalOffer
             {
                 leader = finalLot.LeaderSeat, current = finalLot.CurrentPrice, next = finalLot.NextPrice,
-                increment = finalLot.MinimumIncrement, remaining = finalLimit - finalCounts[seat],
+                increment = finalLot.MinimumIncrement, remaining = finalLimit + modifiers[seat].ExtraBids - finalCounts[seat],
                 prices = (long[])finalPrices.Clone(), value = completed ? finalValue : 0,
                 profits = completed ? Enumerable.Range(0, BoardDisclosure.SeatCount).Select(NetProfit).ToArray()
                     : Array.Empty<long>()

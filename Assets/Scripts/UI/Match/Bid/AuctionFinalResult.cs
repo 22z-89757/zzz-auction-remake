@@ -26,7 +26,7 @@ namespace AuctionRemake.UI
         }
 
         /// <summary>获拍者占上方大头像，流拍时用该位置展示本席。</summary>
-        public void Display(ClueSheet sheet, int seat, Text[] names, Image[] portraits)
+        public void Display(ClueSheet sheet, int seat, Action<int, int> displaySeat)
         {
             var offer = sheet.finalOffer;
             bool sold = offer.leader >= 0;
@@ -58,9 +58,7 @@ namespace AuctionRemake.UI
             int slot = 2 * BoardDisclosure.SeatCount;
             foreach (int i in Enumerable.Range(0, BoardDisclosure.SeatCount).OrderByDescending(i => i == first))
             {
-                names[slot].text = sheet.names[i];
-                portraits[slot].sprite = portraits[i].sprite;
-                portraits[slot].enabled = portraits[i].enabled;
+                displaySeat(slot, i);
                 if (i != first) SetProfit(others[slot - 2 * BoardDisclosure.SeatCount - 1], offer.profits[i]);
                 slot++;
             }

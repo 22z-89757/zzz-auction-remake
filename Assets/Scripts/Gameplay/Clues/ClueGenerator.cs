@@ -28,11 +28,11 @@ namespace AuctionRemake.Gameplay.Board
 
         /// <summary>同一批各席共用预留集合，未购买的候选下轮可以重新入池。</summary>
         public IEnumerable<ClueEntry> Draw(AuctionClueChannel channel, int audience, BoardDisclosure state,
-            HashSet<string> used, HashSet<string> reserved)
+            HashSet<string> used, HashSet<string> reserved, int minLevel)
         {
             var pools = Enumerable.Range(0, 6).Select(_ => new List<AuctionClueCatalog.Entry>()).ToArray();
             foreach (var rule in catalog.Entries)
-                if (rule != null && rule.Level >= 1 && rule.Level <= 6 && rule.HasValidRule && rule.Channels.HasFlag(channel))
+                if (rule != null && rule.Level >= minLevel && rule.Level <= 6 && rule.HasValidRule && rule.Channels.HasFlag(channel))
                     pools[rule.Level - 1].Add(rule);
 
             while (true)

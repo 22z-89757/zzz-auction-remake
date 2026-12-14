@@ -12,6 +12,7 @@ namespace AuctionRemake.Gameplay.Board
     {
         [SerializeField] private AuctionCollectibleCatalog catalog;
         private readonly Dictionary<ulong, int> seats = new();
+        private readonly Queue<(int match, int seat, string text)> skillNotices = new();
         private readonly ulong?[] clients = new ulong?[BoardDisclosure.SeatCount];
 
         /// <summary>指示服务端网络对象是否已生成并可发送定向同步消息。</summary>
@@ -25,8 +26,11 @@ namespace AuctionRemake.Gameplay.Board
         public ClueSheet Clues { get; private set; }
         public event Action<int, int, int> BuyRequested;
         public event Action<int, int, int, long> RareBidRequested;
+        public event Action<int> RareBidAnnounced;
+        public event Action FinalBidAnnounced;
         public event Action<int, int, long> FinalBidRequested;
         public event Action<int, int> ContinueRequested;
+        public event Action<int, int> RushRequested;
         public event Action<int, double> SeatLeft;
         public event Action<int> SeatBound;
 
@@ -107,6 +111,35 @@ namespace AuctionRemake.Gameplay.Board
             ProgressChanged?.Invoke(Progress);
         }
 
+        /// <summary>技能提示只发给所属连接。使用独立可靠消息，补同步不会重放。</summary>
+        internal void SendSkillNotice(int seat, string text)
+        {
+            if (!IsServerReady || seat < 0 || seat >= clients.Length || string.IsNullOrEmpty(text)) return;
+            if (clients[seat] is ulong id)
+                SendSkillNoticeRpc(seat, text, RpcTarget.Single(id, RpcTargetUse.Temp));
+        }
+
+        /// <summary>本席快照先于提示到达。界面还未完成装配时先入队，主机同样校验席号。</summary>
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
+        private void SendSkillNoticeRpc(int seat, string text, RpcParams rpcParams = default)
+        {
+            if (seat == LocalSeat && View != null) skillNotices.Enqueue((View.RoundId, seat, text));
+        }
+
+        /// <summary>仅消费一次属于当前局、本地席位的提示。</summary>
+        internal bool TryTakeSkillNotice(out string text)
+        {
+            while (skillNotices.Count > 0)
+            {
+                var notice = skillNotices.Dequeue();
+                if (notice.seat != LocalSeat || notice.match != View?.RoundId) continue;
+                text = notice.text;
+                return true;
+            }
+            text = null;
+            return false;
+        }
+
         /// <summary>提交玩家确认的确切金额，并发时不自动追价。</summary>
         public void RequestFinalBid(int sequence, long amount)
         {
@@ -120,6 +153,26 @@ namespace AuctionRemake.Gameplay.Board
             if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
                 FinalBidRequested?.Invoke(seat, sequence, amount);
         }
+
+        /// <summary>服务端为每笔有效的最终报价单独发送一次提示。</summary>
+        internal void BroadcastFinalBid()
+        {
+            if (IsServerReady) AnnounceFinalBidRpc();
+        }
+
+        /// <summary>主机与客户端共用最终拍卖出价提示，包含出价者本人。</summary>
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void AnnounceFinalBidRpc() => FinalBidAnnounced?.Invoke();
+
+        /// <summary>服务端单独广播有效出价，不依赖报价快照，避免立即结拍漏播或重连重播。</summary>
+        internal void BroadcastRareBid(int index)
+        {
+            if (IsServerReady) AnnounceRareBidRpc(index);
+        }
+
+        /// <summary>主机和客户端通过同一入口接收出价提示。</summary>
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void AnnounceRareBidRpc(int index) => RareBidAnnounced?.Invoke(index);
 
         /// <summary>按玩家所见价格申请报价或放弃本轮。</summary>
         public void RequestRareBid(int sequence, int index, long amount)
@@ -161,6 +214,20 @@ namespace AuctionRemake.Gameplay.Board
         {
             if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
                 ContinueRequested?.Invoke(seat, sequence);
+        }
+
+        /// <summary>向服务端发起当前阶段的抢拍申请，由服务端仲裁唯一归属。</summary>
+        public void RequestRush(int sequence)
+        {
+            if (IsSpawned && IsClient) RequestRushRpc(sequence);
+        }
+
+        /// <summary>用发送连接解析发起席位，拒绝客户端伪造席号或费用。</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void RequestRushRpc(int sequence, RpcParams rpcParams = default)
+        {
+            if (seats.TryGetValue(rpcParams.Receive.SenderClientId, out int seat))
+                RushRequested?.Invoke(seat, sequence);
         }
 
         /// <summary>把开局或恢复快照定向发送到对应席位当前已绑定的唯一连接。</summary>
@@ -213,6 +280,7 @@ namespace AuctionRemake.Gameplay.Board
                 ServerStopped?.Invoke();
             }
 
+            skillNotices.Clear();
             seats.Clear();
             Array.Clear(clients, 0, clients.Length);
             LocalSeat = -1;

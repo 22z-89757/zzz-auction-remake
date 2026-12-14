@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45839a53f0324b629271309f26ed7629, type: 3}
+  m_Name: "Skill_\u5361\u8299\u5361"
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.CharacterSkillDefinition
+  characterId: 1651
+  skillName: "Z\u7EA7\u68C0\u6D4B"
+  description: "\u7B2C1\u56DE\u5408\u5F00\u59CB\u65F6\uFF0C\u5F97\u77E5\u76F2\u76D2\u4E2D<color=#FF6464>Z\u7EA7\u85CF\u54C1</color>\u7684\u603B\u4EF6\u6570\u3002"
+  rules:
+  - hook: 1
+    stage: 0
+    rounds: 1
+    effect: 0
+    amount: 1
+    selection: 0
+    quality: 5
+    category: 0
+    secondCategory: 0
+    fields: 64
+    detail: "Z\u7EA7\u85CF\u54C1\u603B\u4EF6\u6570"
+    matchLimit: 0
+    roundLimit: 1
+    priority: 0
+    chance: 1
