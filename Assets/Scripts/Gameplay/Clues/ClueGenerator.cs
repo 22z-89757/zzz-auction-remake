@@ -49,7 +49,7 @@ namespace AuctionRemake.Gameplay.Board
                     pool.RemoveAt(pool.Count - 1);
                     string json = JsonUtility.ToJson(rule);
                     if (used.Contains(json) || reserved.Contains(json) ||
-                        !resolver.TryResolve(state.Board, rule, id => state.GetKnownFields(audience, id), out var result))
+                        !resolver.TryResolve(state, audience, rule, out var result))
                         continue;
                     // 逐件线索至少新增一个可见字段，统计值为零仍有效。
                     var fields = result.Effects & ClueResult.ItemFields;

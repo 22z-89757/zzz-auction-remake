@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AuctionRemake.Data;
+using JsonUtility = UnityEngine.JsonUtility;
 using Effect = AuctionRemake.Data.AuctionClueRevealEffects;
 using Mode = AuctionRemake.Data.AuctionClueSelectionMode;
 
@@ -43,9 +44,44 @@ namespace AuctionRemake.Gameplay.Board
             this.random = random ?? throw new ArgumentNullException(nameof(random));
         }
 
-        /// <summary>按授予范围内的已知品质筛选，目标不足时拒绝整条规则。</summary>
+        /// <summary>按实际买家复核预抽结果，仅在随机目标已无法提供新字段时重新抽取。</summary>
+        internal bool TryConfirmTargets(BoardDisclosure state, ClueEntry clue, out ClueEntry confirmed)
+        {
+            confirmed = clue;
+            var fields = clue.Result.Effects & ClueResult.ItemFields;
+            if (fields == Effect.None || clue.Audience == BoardDisclosure.Public) return true;
+            var rule = JsonUtility.FromJson<AuctionClueCatalog.Entry>(clue.RuleJson);
+            if ((rule.SelectionMode & (Mode.RandomItems | Mode.RandomCategories)) == 0) return true;
+
+            // 按品类抽取时只需每个品类仍有新信息，不能因组内个别藏品已知而重抽。
+            var categories = rule.SelectionMode.HasFlag(Mode.RandomCategories) ? new HashSet<int>() : null;
+            int available = 0;
+            foreach (int id in clue.Result.ItemIds)
+            {
+                if ((fields & ~state.GetTargetedFields(clue.Audience, id)) == 0) continue;
+                if (categories == null) available++;
+                else if (state.Board.TryGetItem(id, out var item) && catalog.TryGetById(item.CollectibleId, out var entry))
+                    categories.Add(entry.CategoryId);
+            }
+            if ((categories?.Count ?? available) == rule.Count) return true;
+            if (!TryResolve(state, clue.Audience, rule, out var result)) return false;
+            confirmed = new ClueEntry(clue.GrantId, clue.Audience, clue.RuleJson, result, clue.AuctionPrice);
+            return true;
+        }
+
+        /// <summary>已知品质只看当前可见内容，随机去重还计入待揭晓的线索。</summary>
+        internal bool TryResolve(BoardDisclosure state, int audience, AuctionClueCatalog.Entry clue, out ClueResult result) =>
+            TryResolve(state.Board, clue, id => state.GetKnownFields(audience, id), out result,
+                id => state.GetTargetedFields(audience, id));
+
+        /// <summary>未预留线索时，仅按已知信息对随机目标去重。</summary>
         public bool TryResolve(AuctionBoard board, AuctionClueCatalog.Entry clue,
-            Func<int, Effect> knownFields, out ClueResult result)
+            Func<int, Effect> knownFields, out ClueResult result) =>
+            TryResolve(board, clue, knownFields, out result, knownFields);
+
+        /// <summary>按授予范围内的已知信息筛选，目标不足时拒绝整条规则。</summary>
+        private bool TryResolve(AuctionBoard board, AuctionClueCatalog.Entry clue,
+            Func<int, Effect> knownFields, out ClueResult result, Func<int, Effect> targetedFields)
         {
             result = null;
             if (clue == null || !clue.HasValidRule || catalog == null) return false;
@@ -82,10 +118,19 @@ namespace AuctionRemake.Gameplay.Board
                     mode.HasFlag(Mode.HighestValue) && c.entry.Value != dearest);
             }
 
-            if (mode.HasFlag(Mode.RandomItems) && !TrySample(candidates, clue.Count)) return false;
+            // 极值的含义由原候选集决定。只在抽样前排除无法补充任何逐件字段的目标。
+            var fields = effects & ClueResult.ItemFields;
+            if (mode.HasFlag(Mode.RandomItems))
+            {
+                if (fields != Effect.None)
+                    candidates.RemoveAll(c => (fields & ~targetedFields(c.item.InstanceId)) == 0);
+                if (!TrySample(candidates, clue.Count)) return false;
+            }
             if (mode.HasFlag(Mode.RandomCategories))
             {
-                var categories = candidates.Select(c => c.entry.CategoryId).Distinct().ToList();
+                // 每个抽中的品类至少有一件能补充信息，结算仍保留该品类的全部目标。
+                var categories = candidates.Where(c => fields == Effect.None || (fields & ~targetedFields(c.item.InstanceId)) != 0)
+                    .Select(c => c.entry.CategoryId).Distinct().ToList();
                 if (!TrySample(categories, clue.Count)) return false;
                 candidates.RemoveAll(c => !categories.Contains(c.entry.CategoryId));
             }

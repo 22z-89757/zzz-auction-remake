@@ -75,6 +75,7 @@ namespace AuctionRemake.Gameplay.Board
         private readonly Dictionary<int, Effect>[] privateFields = Enumerable.Range(0, SeatCount)
             .Select(_ => new Dictionary<int, Effect>()).ToArray();
         private readonly Dictionary<int, ClueEntry> byGrant = new();
+        private readonly List<ClueEntry> pending = new();
         private readonly List<ClueEntry> history = new();
         private readonly int[] versions = new int[SeatCount];
         private readonly long[] reservedBytes = new long[SeatCount];
@@ -102,6 +103,16 @@ namespace AuctionRemake.Gameplay.Board
             return own | known;
         }
 
+        /// <summary>随机抽取时避开同一接收范围已锁定的字段，不提前写入可见状态。</summary>
+        internal Effect GetTargetedFields(int audience, int id)
+        {
+            var fields = GetKnownFields(audience, id);
+            foreach (var clue in pending)
+                if ((clue.Audience == Public || clue.Audience == audience) && clue.Result.ItemIds.Contains(id))
+                    fields |= clue.Result.Effects & ClueResult.ItemFields;
+            return fields;
+        }
+
         /// <summary>根据完整布局、公开状态和指定席位的私密状态，生成包含该席可见线索历史的快照。</summary>
         public BoardSnapshot CreateSnapshot(int seat)
         {
@@ -123,12 +134,14 @@ namespace AuctionRemake.Gameplay.Board
             for (int seat = 0; seat < SeatCount; seat++)
                 if (entry.Audience == Public || entry.Audience == seat) reservedBytes[seat] += size;
             byGrant.Add(entry.GrantId, entry);
+            pending.Add(entry);
             return true;
         }
 
         /// <summary>将预留的线索写入历史，生成各接收席的可见字段增量。</summary>
         internal Dictionary<int, BoardDelta> RevealReserved(ClueEntry entry)
         {
+            pending.Remove(entry);
             history.Add(entry);
             return CommitFields(entry.Audience, entry.Result.ItemIds, entry.Result.Effects & ClueResult.ItemFields, entry);
         }

@@ -4,6 +4,8 @@ using AuctionRemake.Gameplay;
 using AuctionRemake.Gameplay.Board;
 using NUnit.Framework;
 using UnityEditor;
+using Effect = AuctionRemake.Data.AuctionClueRevealEffects;
+using Mode = AuctionRemake.Data.AuctionClueSelectionMode;
 
 namespace AuctionRemake.EditorTests
 {
@@ -279,6 +281,115 @@ namespace AuctionRemake.EditorTests
             Assert.IsNotNull(weights);
             flow = new AuctionFlow(catalog, new System.Random(17), new GaplessBoardGenerator(), settings, clues, weights);
             return clues;
+        }
+
+        /// <summary>创建只指定抽取方式、件数和字段的线索，用于验证实际发放结果。</summary>
+        private static AuctionClueCatalog.Entry MakeRule(Effect fields, int count, Mode mode = Mode.RandomItems) =>
+            UnityEngine.JsonUtility.FromJson<AuctionClueCatalog.Entry>(
+                $"{{\"selectionMode\":{(int)mode},\"count\":{count},\"revealEffects\":{(int)fields}}}");
+
+        /// <summary>同席多次抽取只命中缺少目标字段的实例，其他席位的私密信息不影响抽取。</summary>
+        [Test]
+        public void RandomItemsExcludeKnownFieldsForRecipientOnly()
+        {
+            int count = flow.StartRound(request).BoardItems.Count;
+            Assert.Greater(count, 2);
+            var quality = MakeRule(Effect.Quality, 1);
+            Assert.IsTrue(flow.GrantClue(1, quality, BoardDisclosure.Public, out var shared));
+            Assert.IsTrue(flow.GrantClue(2, MakeRule(Effect.Quality, count - 2), 0, out var own));
+            Assert.IsFalse(flow.GrantClue(3, MakeRule(Effect.Quality, 2), 0, out _));
+            Assert.IsTrue(flow.GrantClue(4, quality, 0, out var last));
+            Assert.AreEqual(count, shared.Result.ItemIds.Concat(own.Result.ItemIds)
+                .Concat(last.Result.ItemIds).Distinct().Count());
+            Assert.IsFalse(flow.GrantClue(5, quality, 0, out _));
+            Assert.IsTrue(flow.GrantClue(6, MakeRule(Effect.Quality, count - 1), 1, out _));
+            // 已知品质仍可补充品类，同一组字段全部已知后不再命中。
+            var combined = MakeRule(Effect.Quality | Effect.Category, count);
+            Assert.IsTrue(flow.GrantClue(7, combined, 0, out _));
+            Assert.IsFalse(flow.GrantClue(8, combined, 0, out _));
+            Assert.IsTrue(flow.GrantClue(9, MakeRule(Effect.TotalValue, count), 0, out var stats));
+            Assert.IsEmpty(stats.Result.ItemIds);
+        }
+
+        /// <summary>极值先按原始棋盘确定，不能因最大藏品已知而把较小藏品当成最大。</summary>
+        [Test]
+        public void RandomItemsDoNotChangeExtremaWhenKnown()
+        {
+            flow.StartRound(request);
+            Assert.IsTrue(flow.GrantClue(1, MakeRule(Effect.Outline, 1, Mode.MostOccupiedCells), 0, out _));
+            Assert.IsFalse(flow.GrantClue(2, MakeRule(Effect.Outline, 1, Mode.MostOccupiedCells | Mode.RandomItems), 0, out _));
+        }
+
+        /// <summary>用单条随机品质线索隔离购买和竞拍的目标复核逻辑。</summary>
+        private AuctionClueCatalog EnableRandomQuality(AuctionClueChannel channel)
+        {
+            var clues = UnityEngine.ScriptableObject.CreateInstance<AuctionClueCatalog>();
+            UnityEngine.JsonUtility.FromJsonOverwrite(
+                $"{{\"entries\":[{{\"level\":1,\"channels\":{(int)channel},\"selectionMode\":{(int)Mode.RandomItems}," +
+                $"\"count\":1,\"revealEffects\":{(int)Effect.Quality}}}]}}", clues);
+            var catalog = AssetDatabase.LoadAssetAtPath<AuctionCollectibleCatalog>(
+                "Assets/Data/SOdata/AuctionCollectibleCatalog.asset");
+            flow = new AuctionFlow(catalog, new System.Random(1), new GaplessBoardGenerator(), settings, clues);
+            return clues;
+        }
+
+        /// <summary>已购买但未揭晓的字段占用抽取名额，不提前出现在玩家快照中。</summary>
+        [Test]
+        public void PendingPurchaseOnlyBlocksOwnersRandomTargets()
+        {
+            var clues = EnableRandomQuality(AuctionClueChannel.Buy);
+            try
+            {
+                int count = flow.StartMatch(request, 1, 0).BoardItems.Count;
+                Assert.IsTrue(flow.TryBuy(0, flow.Progress.Sequence, 0, 1));
+                BoardSnapshot snapshot = null;
+                flow.SnapshotReady += (_, value) => snapshot = value;
+                flow.ResyncSeat(0);
+                Assert.IsEmpty(snapshot.Fields);
+                Assert.IsEmpty(snapshot.History);
+                Assert.IsFalse(flow.GrantClue(1, MakeRule(Effect.Quality, count), 0, out _));
+                Assert.IsTrue(flow.GrantClue(2, MakeRule(Effect.Quality, count - 1), 0, out _));
+                flow.Tick(flow.Progress.Deadline);
+                flow.ResyncSeat(0);
+                Assert.AreEqual(count, snapshot.Fields.Count);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(clues);
+            }
+        }
+
+        /// <summary>开拍前无法预知买家；成交时只能揭示买家尚未知晓的品质，不足则不扣费。</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        public void RareRandomItemsUseWinnerKnowledgeBeforeCharging(int remaining)
+        {
+            var clues = EnableRandomQuality(AuctionClueChannel.Bid);
+            try
+            {
+                int count = flow.StartMatch(request, 1, 0).BoardItems.Count;
+                Assert.IsTrue(flow.GrantClue(1, MakeRule(Effect.Quality, count - remaining), 0, out var known));
+                flow.Tick(flow.Progress.Deadline);
+                flow.Tick(flow.Progress.Deadline);
+                Assert.AreEqual(AuctionPhase.RareClueAuction, flow.Progress.Phase);
+                long price = settings.RareOpeningPrice;
+                Assert.IsTrue(flow.TryRareBid(0, flow.Progress.Sequence, 0, price, flow.Progress.Deadline - 1));
+                Assert.AreEqual(settings.EntryFee(0) + remaining * price, flow.GetClueSheet(0).spent);
+                BoardSnapshot snapshot = null;
+                flow.SnapshotReady += (_, value) => snapshot = value;
+                flow.ResyncSeat(0);
+                Assert.AreEqual(1 + remaining, snapshot.History.Count);
+                if (remaining > 0)
+                {
+                    var won = snapshot.History.Last();
+                    Assert.AreEqual(price, won.AuctionPrice);
+                    CollectionAssert.DoesNotContain(known.Result.ItemIds, won.Result.ItemIds.Single());
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(clues);
+            }
         }
 
         /// <summary>四席连续完成四轮，核对渠道、去重、私密历史、公共一致性与重开。</summary>

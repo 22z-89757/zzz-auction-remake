@@ -149,6 +149,7 @@ namespace AuctionRemake.Gameplay.Board
         {
             var rule = skill.Rule;
             if (rule.fields == Effect.None) return null;
+            var fields = rule.fields & ClueResult.ItemFields;
             var pool = new List<(BoardItem item, AuctionCollectibleCatalog.Entry entry)>();
             foreach (var item in state.Board.BoardItems)
             {
@@ -156,9 +157,8 @@ namespace AuctionRemake.Gameplay.Board
                 if (rule.quality != 0 && (int)rule.quality != entry.Quality) continue;
                 if (rule.category != 0 && (int)rule.category != entry.CategoryId &&
                     (int)rule.secondCategory != entry.CategoryId) continue;
-                var known = state.GetKnownFields(skill.Seat, item.InstanceId);
-                if (rule.selection == SkillSelection.KnownQuality && (known & Effect.Quality) == 0) continue;
-                if (rule.selection == SkillSelection.RandomItems && (known & rule.fields) == rule.fields) continue;
+                if (rule.selection == SkillSelection.KnownQuality &&
+                    (state.GetKnownFields(skill.Seat, item.InstanceId) & Effect.Quality) == 0) continue;
                 pool.Add((item, entry));
             }
 
@@ -167,7 +167,9 @@ namespace AuctionRemake.Gameplay.Board
             string notice = skill.Name;
             if (rule.selection == SkillSelection.RandomCategory || rule.selection == SkillSelection.NewCategory)
             {
-                var options = pool.Select(c => c.entry.CategoryId).Distinct()
+                var options = pool.Where(c => fields == Effect.None ||
+                        (fields & ~state.GetTargetedFields(skill.Seat, c.item.InstanceId)) != 0)
+                    .Select(c => c.entry.CategoryId).Distinct()
                     .Where(id => rule.selection != SkillSelection.NewCategory || !skill.Categories.Contains(id)).ToArray();
                 if (options.Length == 0) return null;
                 category = options[skillRandom.Next(options.Length)];
@@ -176,10 +178,14 @@ namespace AuctionRemake.Gameplay.Board
                 detail = label + " · " + detail;
                 notice += " · " + label;
             }
-            else if (rule.selection == SkillSelection.Third)
-                resolver.TrySample(pool, (pool.Count + 2) / 3);
-            else if (rule.selection == SkillSelection.RandomItems)
-                resolver.TrySample(pool, Mathf.Clamp(rule.amount, 0, pool.Count));
+            else if (rule.selection == SkillSelection.Third || rule.selection == SkillSelection.RandomItems)
+            {
+                // 三分之一按原始总数计算，技能沿用目标不足时发放剩余件数的规则。
+                int amount = rule.selection == SkillSelection.Third ? (pool.Count + 2) / 3 : rule.amount;
+                if (fields != Effect.None)
+                    pool.RemoveAll(c => (fields & ~state.GetTargetedFields(skill.Seat, c.item.InstanceId)) == 0);
+                resolver.TrySample(pool, Mathf.Clamp(amount, 0, pool.Count));
+            }
 
             if (!ClueResolver.TryBuildResult(pool, rule.fields, out var result)) return null;
             if (!GrantSkill(skill.Seat, skill.Name + " · " + detail, result)) return null;

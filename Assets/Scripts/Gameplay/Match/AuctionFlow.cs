@@ -242,7 +242,7 @@ namespace AuctionRemake.Gameplay.Board
                 return true;
             }
 
-            if (!resolver.TryResolve(state.Board, clue, id => state.GetKnownFields(audience, id), out var result))
+            if (!resolver.TryResolve(state, audience, clue, out var result))
                 return false;
             var resolved = new ClueEntry(grantId, audience, rule, result);
             if (!state.TryReserve(resolved)) return false;

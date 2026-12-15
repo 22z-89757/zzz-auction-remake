@@ -136,7 +136,9 @@ namespace AuctionRemake.Gameplay.Board
         /// <summary>锁定本批次的结果，购买和成交立即记账，答案保留到查看阶段。</summary>
         private bool ReserveClue(ClueEntry clue)
         {
-            if (usedRules.Contains(clue.RuleJson) || !state.TryReserve(clue)) return false;
+            // 开拍时还不知道买家，个人候选也可能和同批已购线索重叠。仅在目标失效时重新抽取。
+            if (usedRules.Contains(clue.RuleJson) || !resolver.TryConfirmTargets(state, clue, out clue) ||
+                !state.TryReserve(clue)) return false;
             usedRules.Add(clue.RuleJson);
             if (clue.Audience != BoardDisclosure.Public) trades.Add(clue);
             reviewBatch.Add(clue);
