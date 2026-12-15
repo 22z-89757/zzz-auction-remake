@@ -58,17 +58,16 @@ sysinfo.txt
 /*_BurstDebugInformation_DoNotShip/
 crashlytics-build.properties
 
-# Agent local state and histories (keep shared instructions and configuration)
-/.codex/cache/
-/.codex/config.toml
-/.codex/log/
-/.codex/logs/
-/.codex/sessions/
-/.codex/tmp/
-/.codex/worktrees/
-/.claude/settings.local.json
-/.claude/worktrees/
-/.claude/cache/
+# Local documentation and specifications
+/awk_Docs/
+/openspec/
+
+# Local AI tools, skills and configuration
+/.agent/
+/.agents/
+/.ai-game-dev/
+/.claude/
+/.codex/
 /.aider.chat.history.md
 /.aider.input.history
 /.aider.tags.cache*/
