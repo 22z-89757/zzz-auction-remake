@@ -1,6 +1,6 @@
 # zzz-auction-remake
 
-用 Unity 和 Netcode for GameObjects 复刻《绝区零》「拍卖大亨」的盲盒拍卖玩法。玩家通过购买、查看和竞拍线索估算盲盒价值，再决定最终出价。详见[玩法规则](docs/auction-gameplay.md)。
+用 **Unity 6000.3.26f1** 和 Netcode for GameObjects 复刻《绝区零》「拍卖大亨」的盲盒拍卖玩法。玩家通过购买、查看和竞拍线索估算盲盒价值，再决定最终出价。详见[玩法规则](docs/auction-gameplay.md)。
 
 **开发中** · 当前开放「“大众”场」，实际没有品质概率差异。支持单人体验和最多 4 人联机。
 
@@ -25,8 +25,16 @@
 2. 找到 `coinBalance`，只修改后面的数字，例如 `"coinBalance": 30000000`。金额须为非负整数，不加引号或千位分隔符。
 3. 保存文件，重新启动游戏即可。
 
+## 游戏截图
+
+![游戏主界面与联机选项](docs/screenshots/menu.png)
+
+![拍卖场次选择](docs/screenshots/venues.png)
+
+![珍贵线索拍卖与藏品估值](docs/screenshots/auction.png)
+
 ## 免责声明
 
-本项目非官方同人项目，仅供学习与交流。
+本项目为个人的练手项目，与官方无关，仅供学习与交流。
 
 《绝区零》及其相关素材的权利归各自权利人所有，侵权必删。
