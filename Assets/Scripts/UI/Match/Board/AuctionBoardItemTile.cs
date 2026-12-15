@@ -26,16 +26,24 @@ namespace AuctionRemake.UI
         private AuctionCatalogSearch search;
         private Sequence revealFlashSequence;
         public event Action<AuctionCatalogSearch> Clicked;
+        /// <summary>左键点击地块时传出地块自身，供结算棋盘等需要定位地块和读取完整属性的界面使用。</summary>
+        public event Action<AuctionBoardItemTile> TileClicked;
 
-        /// <summary>鼠标左键或触摸点击地块时，只传出当前显示信息对应的检索条件。</summary>
+        /// <summary>鼠标左键或触摸点击地块时，只传出当前显示信息对应的检索条件并通知地块点击事件。</summary>
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Left && isActiveAndEnabled)
+            {
                 Clicked?.Invoke(search);
+                TileClicked?.Invoke(this);
+            }
         }
 
         /// <summary>获取当前地块绑定的本局藏品实例编号。</summary>
         public int InstanceId { get; private set; }
+
+        /// <summary>获取当前地块最近一次绑定的可见藏品投影数据。</summary>
+        public VisibleBoardItem BoundItem { get; private set; }
 
         /// <summary>当前是否仅显示位置标记，无法确定真实尺寸。</summary>
         public bool IsMarker => dashedBorder.enabled;
@@ -75,6 +83,7 @@ namespace AuctionRemake.UI
         /// <summary>根据单件可见投影与对应配色刷新地块边框、填充和居中图标或标记。</summary>
         public void Bind(VisibleBoardItem item, Vector2Int shape, Color borderColor, Color surfaceColor)
         {
+            BoundItem = item;
             InstanceId = item.InstanceId;
             // 每次复用都重置边框。单格标记不能给图鉴附加 1×1 筛选条件。
             dashedBorder.enabled = item.Outline == null;

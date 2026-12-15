@@ -31,13 +31,13 @@ namespace AuctionRemake.Gameplay.Board
             public readonly AuctionLot Auction;
             private readonly AuctionClueCatalog.Entry rule;
 
-            /// <summary>绑定固定线索和本轮独立竞拍参数。</summary>
-            public RareLot(ClueEntry clue, AuctionPhaseSettings settings, double deadline)
+            /// <summary>绑定固定线索和本场独立竞拍参数。</summary>
+            public RareLot(ClueEntry clue, AuctionPhaseSettings settings, int hall, double deadline)
             {
                 Clue = clue;
                 rule = JsonUtility.FromJson<AuctionClueCatalog.Entry>(clue.RuleJson);
-                Auction = new AuctionLot(settings.RareOpeningPrice, settings.RareIncrement, deadline,
-                    settings.RareExtensionSeconds);
+                Auction = new AuctionLot(settings.RareOpeningPriceForHall(hall), settings.RareIncrementForHall(hall),
+                    deadline, settings.RareExtensionSeconds);
             }
 
             /// <summary>只发送报价、时间和公开属性，不包含线索答案。</summary>
@@ -65,7 +65,7 @@ namespace AuctionRemake.Gameplay.Board
             passedSeats = 0;
             lastAuction = "";
             foreach (var clue in Draw(AuctionClueChannel.Bid, BoardDisclosure.Public, new HashSet<string>()).Take(3))
-                lots.Add(new RareLot(clue, phaseSettings, Progress.Deadline));
+                lots.Add(new RareLot(clue, phaseSettings, finalHall, Progress.Deadline));
         }
 
         /// <summary>核对客户端看到的确切报价，避免并发时按更高的价格自动代拍。下标 -1 表示放弃本轮。</summary>

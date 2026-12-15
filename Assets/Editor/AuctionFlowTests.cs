@@ -12,6 +12,7 @@ namespace AuctionRemake.EditorTests
     {
         private AuctionFlow flow;
         private AuctionPhaseSettings settings;
+        private readonly System.Collections.Generic.List<AuctionHallSettings> clonedHalls = new();
         private readonly BoardGenerationRequest request = new(6, 5, 24, 9);
 
         /// <summary>每个测试独立装配流程，阶段时长刻意不同以检查配置读取。</summary>
@@ -20,9 +21,10 @@ namespace AuctionRemake.EditorTests
         {
             var catalog = AssetDatabase.LoadAssetAtPath<AuctionCollectibleCatalog>(
                 "Assets/Data/SOdata/AuctionCollectibleCatalog.asset");
-            // 仅修改内存副本，测试与生产资产中的实际调参数值相互独立。
+            // 仅修改内存副本（含场次 SO 副本），测试与生产资产中的实际调参数值相互独立。
             settings = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<AuctionPhaseSettings>(
                 "Assets/Data/SOdata/AuctionPhaseSettings.asset"));
+            clonedHalls.Clear();
             using var data = new SerializedObject(settings);
             data.FindProperty("personalClue").intValue = 4;
             data.FindProperty("clueReview").intValue = 8;
@@ -30,6 +32,15 @@ namespace AuctionRemake.EditorTests
             data.FindProperty("rareExtensionSeconds").intValue = 5;
             data.FindProperty("finalAuction").intValue = 5;
             data.FindProperty("transition").floatValue = 1.5f;
+            var hallsProp = data.FindProperty("halls");
+            for (int i = 0; i < hallsProp.arraySize; i++)
+            {
+                var sourceHall = hallsProp.GetArrayElementAtIndex(i).objectReferenceValue as AuctionHallSettings;
+                if (sourceHall == null) continue;
+                var clone = UnityEngine.Object.Instantiate(sourceHall);
+                clonedHalls.Add(clone);
+                hallsProp.GetArrayElementAtIndex(i).objectReferenceValue = clone;
+            }
             data.ApplyModifiedPropertiesWithoutUndo();
             flow = new AuctionFlow(catalog, new System.Random(1), new GaplessBoardGenerator(), settings);
         }
@@ -38,6 +49,9 @@ namespace AuctionRemake.EditorTests
         [TearDown]
         public void TearDown()
         {
+            foreach (var hall in clonedHalls)
+                if (hall != null) UnityEngine.Object.DestroyImmediate(hall);
+            clonedHalls.Clear();
             UnityEngine.Object.DestroyImmediate(settings);
         }
 
@@ -132,12 +146,14 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(end + 8, flow.Progress.Deadline);
             Assert.AreEqual(sequence, flow.Progress.Sequence);
             Assert.IsFalse(flow.TryFinalBid(2, sequence, price + step * 4, end + 8));
-            flow.Tick(end + 8);
             Assert.AreEqual(0, flow.GetClueSheet(0).finalOffer.value);
-            flow.Tick(flow.Progress.Deadline);
+            flow.Tick(end + 8);
+            Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             var sheet = flow.GetClueSheet(1);
+            long entryFee = settings.EntryFee(1);
             Assert.IsTrue(sheet.completed && sheet.won);
-            Assert.AreEqual(sheet.finalOffer.value - price - step * 3, sheet.netProfit);
+            Assert.AreEqual(entryFee, sheet.spent);
+            Assert.AreEqual(sheet.finalOffer.value - price - step * 3 - entryFee, sheet.netProfit);
             Assert.AreEqual(settings.OpeningBalance + sheet.netProfit, sheet.balance);
             flow.ResyncSeat(1);
             Assert.AreEqual(sheet.balance, flow.GetClueSheet(1).balance);
@@ -147,7 +163,8 @@ namespace AuctionRemake.EditorTests
         [Test]
         public void FinalBidLimitAndBalanceArePerSeat()
         {
-            double end = EnterFinal(0, new long[] { 500000, 500000, 0, 500000 });
+            long afford = settings.EntryFee(0) + settings.FinalOpeningPrice(0) + settings.FinalIncrement(0) * 10L;
+            double end = EnterFinal(0, new[] { afford, afford, 0L, afford });
             int seq = flow.Progress.Sequence;
             double now = end - 2;
             long price = flow.GetClueSheet(0).finalOffer.next;
@@ -194,22 +211,24 @@ namespace AuctionRemake.EditorTests
         public void FinalOverpaymentAndUnsoldRestart()
         {
             const long amount = 100000003;
-            double end = EnterFinal(2, new[] { amount, amount, amount, amount });
+            long entryFee = settings.EntryFee(2);
+            long opening = amount + entryFee;
+            double end = EnterFinal(2, new[] { opening, opening, opening, opening });
             Assert.IsTrue(flow.TryFinalBid(0, flow.Progress.Sequence, amount, end - 5));
             flow.Tick(end);
-            flow.Tick(flow.Progress.Deadline);
+            Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             long value = flow.GetClueSheet(0).finalOffer.value;
             Assert.AreEqual(value, flow.GetClueSheet(0).balance);
-            Assert.AreEqual((amount - value) / 4, flow.GetClueSheet(1).netProfit);
+            Assert.AreEqual((amount - value) / 4 - entryFee, flow.GetClueSheet(1).netProfit);
             end = EnterFinal();
             Assert.AreEqual(5, flow.GetClueSheet(0).finalOffer.remaining);
             flow.Tick(end);
-            flow.Tick(flow.Progress.Deadline);
+            Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             var result = flow.GetClueSheet(0);
             Assert.IsTrue(result.completed);
             Assert.IsFalse(result.won);
             Assert.AreEqual(-1, result.finalOffer.leader);
-            Assert.AreEqual(0, result.netProfit);
+            Assert.AreEqual(-settings.EntryFee(0), result.netProfit);
         }
 
         /// <summary>使用正式线索目录装配服务端，保留原测试的无目录模式。</summary>
@@ -232,6 +251,7 @@ namespace AuctionRemake.EditorTests
             var snapshots = new BoardSnapshot[4];
             flow.SnapshotReady += (seat, snapshot) => snapshots[seat] = snapshot;
             var used = new System.Collections.Generic.HashSet<string>();
+            long entryFee = settings.EntryFee(0);
             flow.StartMatch(request, 15, 0);
             for (int round = 1; round <= AuctionFlow.MaxRounds; round++)
             {
@@ -251,7 +271,7 @@ namespace AuctionRemake.EditorTests
                     flow.ResyncSeat(seat);
                     var after = flow.GetClueSheet(seat);
                     CollectionAssert.AreEqual(sheet.descriptions, after.descriptions);
-                    Assert.AreEqual(round * settings.CluePrice, after.spent);
+                    Assert.AreEqual(entryFee + round * settings.CluePrice, after.spent);
                     Assert.AreEqual(settings.OpeningBalance - after.spent, after.balance);
                     Assert.AreEqual(sheet.levels[index], flow.GetClueSheet((seat + 1) % 4).seatLevels[seat]);
                     Assert.IsEmpty(after.reviewIds);
@@ -286,7 +306,7 @@ namespace AuctionRemake.EditorTests
                 for (int step = 0; step < 4; step++) flow.Tick(flow.Progress.Deadline);
             }
             flow.StartMatch(request, 1, 100);
-            Assert.AreEqual(0, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(0).spent);
             Assert.IsEmpty(snapshots[0].History);
         }
 
@@ -362,7 +382,7 @@ namespace AuctionRemake.EditorTests
                 flow.DeltaReady += (seat, delta) =>
                 {
                     grants++;
-                    Assert.AreEqual(settings.CluePrice, flow.GetClueSheet(0).spent);
+                    Assert.AreEqual(settings.EntryFee(0) + settings.CluePrice, flow.GetClueSheet(0).spent);
                     Assert.IsFalse(flow.TryBuy(0, flow.Progress.Sequence, 0, 1));
                 };
                 Assert.IsTrue(flow.TryBuy(0, flow.Progress.Sequence, 0, 1));
@@ -418,9 +438,10 @@ namespace AuctionRemake.EditorTests
             for (int i = 0; i < 32 && flow.Progress.Phase != AuctionPhase.Settlement; i++)
                 flow.Tick(flow.Progress.Deadline);
             var result = flow.GetClueSheet(1);
+            long entryFee = settings.EntryFee(0);
             Assert.IsTrue(result.completed);
-            Assert.AreEqual(-settings.CluePrice, result.netProfit);
-            Assert.AreEqual(balances[1] - settings.CluePrice, result.balance);
+            Assert.AreEqual(-(entryFee + settings.CluePrice), result.netProfit);
+            Assert.AreEqual(balances[1] - entryFee - settings.CluePrice, result.balance);
             Assert.AreEqual(0, flow.GetClueSheet(0).balance);
         }
 
@@ -525,6 +546,7 @@ namespace AuctionRemake.EditorTests
         public void RareBidsLockReleaseAndSettlePrivately()
         {
             int seq = StartRare();
+            long entryFee = settings.EntryFee(0);
             long start = settings.RareOpeningPrice;
             long raise = start + settings.RareIncrement;
             double deadline = flow.Progress.Deadline, now = deadline - 1;
@@ -542,7 +564,7 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(flow.TryRareBid(1, seq, 0, raise, now));
             Assert.IsTrue(flow.TryRareBid(0, seq, 1, start, now));
             Assert.IsFalse(flow.TryRareBid(2, seq, 2, start, deadline));
-            Assert.AreEqual(0, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(1).spent);
             Assert.AreEqual(1, flow.GetClueSheet(3).rareOffers[0].leader);
             var snapshots = new BoardSnapshot[4];
             flow.SnapshotReady += (seat, snapshot) => snapshots[seat] = BoardWire.ReadSnapshot(BoardWire.Encode(snapshot));
@@ -567,7 +589,7 @@ namespace AuctionRemake.EditorTests
             {
                 flow.ResyncSeat(i);
                 var result = flow.GetClueSheet(i);
-                Assert.AreEqual(i == 0 ? start : i == 1 ? raise : 0, result.spent);
+                Assert.AreEqual(entryFee + (i == 0 ? start : i == 1 ? raise : 0), result.spent);
                 Assert.AreEqual(i < 2 ? 1 : 0, snapshots[i].History.Count(e => e.AuctionPrice > 0));
                 Assert.AreEqual(i < 2 ? 1 : 0, result.reviewIds.Length);
                 Assert.IsTrue(snapshots[i].History.All(e => e.Audience == BoardDisclosure.Public || e.Audience == i));
@@ -575,8 +597,8 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(UnityEngine.JsonUtility.FromJson<AuctionClueCatalog.Entry>(
                 snapshots[1].History.Last().RuleJson).Channels.HasFlag(AuctionClueChannel.Bid));
             flow.Tick(flow.Progress.Deadline);
-            Assert.AreEqual(raise, flow.GetClueSheet(1).spent);
-            Assert.AreEqual(-raise, flow.GetClueSheet(1).netProfit);
+            Assert.AreEqual(entryFee + raise, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(-(entryFee + raise), flow.GetClueSheet(1).netProfit);
         }
 
         /// <summary>每轮都购买并拍得私密线索，最后一轮也必须查看完才进入最终拍卖。</summary>
@@ -606,9 +628,10 @@ namespace AuctionRemake.EditorTests
                     ? AuctionPhase.FinalAuction : AuctionPhase.PersonalClue);
             }
             CheckTimeout(AuctionPhase.FinalAuction, now += settings.FinalAuction);
-            FinishTransition(now, AuctionPhase.Settlement);
-            Assert.AreEqual(AuctionFlow.MaxRounds * settings.CluePrice, flow.GetClueSheet(0).spent);
-            Assert.AreEqual(AuctionFlow.MaxRounds * settings.RareOpeningPrice, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
+            long entryFee = settings.EntryFee(0);
+            Assert.AreEqual(entryFee + AuctionFlow.MaxRounds * settings.CluePrice, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee + AuctionFlow.MaxRounds * settings.RareOpeningPrice, flow.GetClueSheet(1).spent);
         }
 
         /// <summary>按十五秒时间轴验证独立延时、成交解锁和补同步的公开状态。</summary>
@@ -619,6 +642,7 @@ namespace AuctionRemake.EditorTests
             data.FindProperty("rareClueAuction").intValue = 15;
             data.ApplyModifiedPropertiesWithoutUndo();
             int seq = StartRare();
+            long entryFee = settings.EntryFee(0);
             long price = settings.RareOpeningPrice;
             double t = flow.Progress.Deadline - 15;
             int grants = 0;
@@ -628,7 +652,7 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(flow.TryRareBid(1, seq, 1, price, t + 13));
             flow.Tick(t + 15);
             Assert.AreEqual(t + 15, flow.Progress.Deadline);
-            Assert.AreEqual(price, flow.GetClueSheet(2).spent);
+            Assert.AreEqual(entryFee + price, flow.GetClueSheet(2).spent);
             ClueSheet restored = null;
             flow.ProgressReady += (seat, _) =>
             {
@@ -641,7 +665,7 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(t + 18, restored.rareOffers[1].deadline);
             Assert.IsFalse(flow.TryRareBid(3, seq, 2, price + settings.RareIncrement, t + 15));
             flow.Tick(t + 16);
-            Assert.AreEqual(price, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee + price, flow.GetClueSheet(0).spent);
             long raise = price + settings.RareIncrement;
             Assert.IsTrue(flow.TryRareBid(0, seq, 1, raise, t + 17));
             Assert.AreEqual(t + 22, restored.rareOffers[1].deadline);
@@ -655,8 +679,8 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(3, grants);
             Assert.AreEqual(2, flow.GetClueSheet(0).reviewIds.Distinct().Count());
             Assert.IsEmpty(restored.reviewIds);
-            Assert.AreEqual(price + raise, flow.GetClueSheet(0).spent);
-            Assert.AreEqual(0, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(entryFee + price + raise, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(1).spent);
             flow.Tick(t + 30);
             Assert.AreEqual(AuctionPhase.PersonalClue, flow.Progress.NextPhase);
             Assert.AreEqual(2, flow.Progress.Round);
@@ -666,9 +690,10 @@ namespace AuctionRemake.EditorTests
         [Test]
         public void BidBeforeTickUsesSettledBalance()
         {
+            long entryFee = settings.EntryFee(0);
             long price = settings.RareOpeningPrice;
             long raise = price + settings.RareIncrement;
-            int seq = StartRare(new[] { price + raise - 1, price, raise, raise });
+            int seq = StartRare(new[] { entryFee + price + raise - 1, entryFee + price, entryFee + raise, entryFee + raise });
             double end = flow.Progress.Deadline;
             Assert.IsTrue(flow.TryRareBid(0, seq, 0, price, end - 2));
             Assert.IsTrue(flow.TryRareBid(1, seq, 1, price, end - 1));
@@ -677,7 +702,7 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(end + 4, flow.GetClueSheet(2).rareOffers[1].deadline);
             Assert.IsTrue(flow.TryRareBid(2, seq, 1, raise, end + 3));
             flow.Tick(end + 3);
-            Assert.AreEqual(price, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee + price, flow.GetClueSheet(0).spent);
         }
 
         /// <summary>当前无人可以出价时，保留先成交者稍后加价的机会。</summary>
@@ -693,7 +718,7 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(flow.TryRareBid(3, seq, -1, 0, end - 1));
             Assert.AreEqual(seq, flow.Progress.Sequence);
             Assert.IsTrue(flow.TryRareBid(0, seq, 1, price + settings.RareIncrement, end + 3));
-            Assert.AreEqual(price, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(settings.EntryFee(0) + price, flow.GetClueSheet(0).spent);
         }
 
         /// <summary>延时期间断线只能撤回未到期报价，成交保留且空拍品可重新竞价。</summary>
@@ -702,13 +727,14 @@ namespace AuctionRemake.EditorTests
         {
             int seq = StartRare();
             double end = flow.Progress.Deadline;
+            long entryFee = settings.EntryFee(0);
             long price = settings.RareOpeningPrice;
             Assert.IsTrue(flow.TryRareBid(0, seq, 0, price, end - 2));
             Assert.IsTrue(flow.TryRareBid(1, seq, 1, price, end - 1));
             flow.RemoveSeat(0, end + 3);
             flow.RemoveSeat(1, end + 3);
-            Assert.AreEqual(price, flow.GetClueSheet(0).spent);
-            Assert.AreEqual(0, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(entryFee + price, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(1).spent);
             Assert.AreEqual(end + 4, flow.GetClueSheet(2).rareOffers[1].deadline);
             Assert.IsFalse(flow.TryRareBid(1, seq, 1, price, end + 3));
             flow.RestoreSeat(1);
@@ -720,8 +746,9 @@ namespace AuctionRemake.EditorTests
         [Test]
         public void RarePassDisconnectAndBalance()
         {
+            long entryFee = settings.EntryFee(0);
             long start = settings.RareOpeningPrice;
-            int seq = StartRare(new[] { start, start, start, start - 1 });
+            int seq = StartRare(new[] { entryFee + start, entryFee + start, entryFee + start, entryFee + start - 1 });
             double now = flow.Progress.Deadline - 1;
             Assert.IsFalse(flow.TryRareBid(3, seq, 1, start, now));
             Assert.IsTrue(flow.TryRareBid(0, seq, 0, start, now));
@@ -734,7 +761,7 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(AuctionPhase.ClueReview, flow.Progress.Phase);
             Assert.AreEqual(1, flow.GetClueSheet(1).reviewIds.Length);
             Assert.IsEmpty(flow.GetClueSheet(2).reviewIds);
-            Assert.AreEqual(0, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(0).spent);
             Assert.AreEqual(0, flow.GetClueSheet(1).balance);
             Assert.IsFalse(flow.TryRareBid(1, seq, 0, start, now));
         }
@@ -749,7 +776,7 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(AuctionPhase.Transition, flow.Progress.Phase);
             Assert.AreEqual(AuctionPhase.PersonalClue, flow.Progress.NextPhase);
             Assert.AreEqual("流拍  /  流拍  /  流拍", flow.GetClueSheet(0).auctionSummary);
-            Assert.AreEqual(0, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(settings.EntryFee(0), flow.GetClueSheet(0).spent);
             flow.StartMatch(request, 1, 100);
             Assert.IsEmpty(flow.GetClueSheet(0).auctionSummary);
             Assert.IsFalse(flow.GetClueSheet(0).passed);
@@ -838,11 +865,11 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(0, reveals);
             Assert.AreEqual(4, flow.Progress.Round);
             CheckTimeout(AuctionPhase.FinalAuction, now += 5);
-            Assert.AreEqual(0, reveals);
-            FinishTransition(now, AuctionPhase.Settlement);
-            flow.Tick(now + 500);
             Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             Assert.AreEqual(0, flow.Progress.Deadline);
+            Assert.AreEqual(4, reveals);
+            flow.Tick(now + 500);
+            Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             Assert.AreEqual(4, reveals);
             for (int seat = 0; seat < 4; seat++)
             {
@@ -888,7 +915,7 @@ namespace AuctionRemake.EditorTests
                 views[seat].ApplyDelta(delta);
             };
             flow.StartMatch(request, 15, 0);
-            for (int i = 0; i < 18; i++)
+            for (int i = 0; i < 17; i++)
             {
                 Assert.IsFalse(views.Any(view => view.IsFullyRevealed));
                 flow.Tick(flow.Progress.Deadline);
@@ -974,6 +1001,96 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(flow.TryContinue(0, flow.Progress.Sequence, 3));
             FinishTransition(3, AuctionPhase.ClueReview);
             Assert.AreEqual(AuctionPhase.ClueReview, flow.Progress.Phase);
+        }
+
+        /// <summary>最终拍卖的三个调整值从单场 SO 读取并满足相反数与倍数约束，支持按列表扩展多场且开拍后不受配置改动影响。</summary>
+        [Test]
+        public void FinalAdjustDeltasComeFromSettingsAndPreserveInvariant()
+        {
+            Assert.GreaterOrEqual(settings.Halls.Count, 1, "场次配置列表应至少包含当前开放的单场 SO。");
+            for (int hall = 0; hall < settings.Halls.Count; hall++)
+            {
+                long[] deltas = settings.FinalAdjustDeltas(hall);
+                Assert.AreEqual(3, deltas.Length);
+                Assert.Greater(deltas[1], 0);
+                Assert.AreEqual(-deltas[1], deltas[0]);
+                Assert.AreEqual(deltas[1] * settings.FinalAdjustLargeMultiplier(hall), deltas[2]);
+            }
+
+            EnterFinal(0);
+            var before = flow.GetClueSheet(0).finalOffer;
+            long[] expected = settings.FinalAdjustDeltas(0);
+            CollectionAssert.AreEqual(expected, before.adjustDeltas);
+
+            var copy = UnityEngine.JsonUtility.FromJson<ClueSheet>(UnityEngine.JsonUtility.ToJson(flow.GetClueSheet(0)));
+            CollectionAssert.AreEqual(expected, copy.finalOffer.adjustDeltas);
+
+            using (var hallConfig = new SerializedObject(clonedHalls[0]))
+            {
+                hallConfig.FindProperty("finalAdjustStep").intValue = 50000;
+                hallConfig.FindProperty("finalAdjustLargeMultiplier").intValue = 4;
+                hallConfig.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // 开拍后不改写当前局，重开后读取新配置。
+            CollectionAssert.AreEqual(expected, flow.GetClueSheet(0).finalOffer.adjustDeltas);
+            EnterFinal(0);
+            CollectionAssert.AreEqual(new long[] { -50000, 50000, 200000 }, flow.GetClueSheet(0).finalOffer.adjustDeltas);
+
+            // 向列表追加新场次 SO 后，按场次下标读取各自独立参数。
+            var secondHall = UnityEngine.ScriptableObject.CreateInstance<AuctionHallSettings>();
+            clonedHalls.Add(secondHall);
+            using (var secondConfig = new SerializedObject(secondHall))
+            {
+                secondConfig.FindProperty("finalAdjustStep").intValue = 100000;
+                secondConfig.FindProperty("finalAdjustLargeMultiplier").intValue = 3;
+                secondConfig.ApplyModifiedPropertiesWithoutUndo();
+            }
+            using (var phaseConfig = new SerializedObject(settings))
+            {
+                var hallsProp = phaseConfig.FindProperty("halls");
+                int idx = hallsProp.arraySize;
+                hallsProp.InsertArrayElementAtIndex(idx);
+                hallsProp.GetArrayElementAtIndex(idx).objectReferenceValue = secondHall;
+                phaseConfig.ApplyModifiedPropertiesWithoutUndo();
+            }
+            CollectionAssert.AreEqual(new long[] { -100000, 100000, 300000 }, settings.FinalAdjustDeltas(1));
+        }
+
+        /// <summary>开局时在线席位的入场费立即计入本局投入，扣减可用余额与结算净收益，空席不扣费。</summary>
+        [Test]
+        public void EntryFeeIsRecordedInSpentOnMatchStart()
+        {
+            EnableClues();
+            const long entryFee = 50000;
+            using (var hallConfig = new SerializedObject(clonedHalls[0]))
+            {
+                hallConfig.FindProperty("entryFee").intValue = (int)entryFee;
+                hallConfig.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            long initial = entryFee + settings.CluePrice;
+            // 仅席位 0、1 在线，席位 2、3 为空席。
+            flow.StartMatch(request, 0b0011, 0, new[] { initial, entryFee, initial, initial }, hallIndex: 0);
+
+            Assert.AreEqual(entryFee, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(settings.CluePrice, flow.GetClueSheet(0).balance);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(0, flow.GetClueSheet(1).balance);
+            Assert.AreEqual(0, flow.GetClueSheet(2).spent);
+
+            // 席位 0 扣除入场费后恰好够买 1 条个人线索，席位 1 已无余额无法购买。
+            Assert.IsTrue(flow.TryBuy(0, flow.Progress.Sequence, 0, 1));
+            Assert.IsFalse(flow.TryBuy(1, flow.Progress.Sequence, 0, 1));
+            Assert.AreEqual(entryFee + settings.CluePrice, flow.GetClueSheet(0).spent);
+            Assert.AreEqual(0, flow.GetClueSheet(0).balance);
+
+            // 推进至流拍结算，净收益须同时扣除入场费与线索费。
+            for (int i = 0; i < 64 && flow.Progress.Phase != AuctionPhase.Settlement; i++)
+                flow.Tick(flow.Progress.Deadline);
+            Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
+            Assert.AreEqual(-(entryFee + settings.CluePrice), flow.GetClueSheet(0).netProfit);
+            Assert.AreEqual(-entryFee, flow.GetClueSheet(1).netProfit);
         }
     }
 }

@@ -97,6 +97,16 @@ namespace AuctionRemake.UI.Effects
             AnimateTo(target, releaseDuration, Ease.OutBack);
         }
 
+        /// <summary>按钮变为不可交互时立即平滑退回默认尺寸，避免禁用态停留在悬停放大状态。</summary>
+        public void RefreshInteractableState()
+        {
+            if (!initialized || isPressed || IsInteractable())
+                return;
+
+            if (scaleTween != null || !Mathf.Approximately(currentScaleFactor, 1f))
+                AnimateTo(1f, hoverDuration, Ease.OutQuad);
+        }
+
         /// <summary>记录初始坐标与缩放，作为后续中心缩放补偿的基准。</summary>
         private void CacheBaseLayout()
         {

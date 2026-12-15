@@ -834,7 +834,7 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_50
+    Android: DOTWEEN;DISABLESTEAMWORKS;UNITY_MCP_READY;UNITY_MCP_DEPS_50
     EmbeddedLinux: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_50
     GameCoreScarlett: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_50
     GameCoreXboxOne: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_50

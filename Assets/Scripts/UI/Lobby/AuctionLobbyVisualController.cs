@@ -1,11 +1,15 @@
+using AuctionRemake.Data;
 using DG.Tweening;
 using UnityEngine;
 
 namespace AuctionRemake.UI.Lobby
 {
-    /// <summary>统筹拍卖大厅的视觉表现：管理三张场次卡片的选中切换、黄色描边呼吸以及入场错峰动效。</summary>
+    /// <summary>统筹拍卖大厅的视觉表现：管理三张场次卡片的费用展示、选中切换、黄色描边呼吸以及入场错峰动效。</summary>
     public sealed class AuctionLobbyVisualController : MonoBehaviour
     {
+        [Header("场次数值配置")]
+        [SerializeField] private AuctionPhaseSettings phaseSettings;
+
         [Header("场次卡片（按左到右顺序配置）")]
         [SerializeField] private AuctionLobbyHallCard[] hallCards;
         [SerializeField] private int defaultSelectedIndex;
@@ -31,6 +35,9 @@ namespace AuctionRemake.UI.Lobby
         /// <summary>当前选中的场次索引（默认 0 为大众场）。</summary>
         public int SelectedIndex => selectedIndex;
 
+        /// <summary>大厅引用的场次与阶段数值配置，供房间本地校验入场费。</summary>
+        public AuctionPhaseSettings PhaseSettings => phaseSettings;
+
         /// <summary>绑定场次卡片点击与悬停事件并准备统计栏淡入组件。</summary>
         private void Awake()
         {
@@ -53,16 +60,32 @@ namespace AuctionRemake.UI.Lobby
                 if (statisticsCanvasGroup == null)
                     statisticsCanvasGroup = statisticsBar.gameObject.AddComponent<CanvasGroup>();
             }
+
+            RefreshHallFees();
         }
 
-        /// <summary>大厅每次显示时确保默认选中态生效，并触发错峰入场动画。</summary>
+        /// <summary>大厅每次显示时确保默认选中态生效、同步 SO 费用文本，并触发错峰入场动画。</summary>
         private void OnEnable()
         {
+            RefreshHallFees();
             int targetIndex = selectedIndex >= 0 ? selectedIndex : defaultSelectedIndex;
             SelectHall(targetIndex, instant: true);
 
             if (playEntranceOnEnable)
                 PlayEntrance();
+        }
+
+        /// <summary>根据场次配置列表刷新已配置场次卡片上的入场费与推荐本金文本；尚未开放的开发中场次保留原展示。</summary>
+        public void RefreshHallFees()
+        {
+            if (phaseSettings == null || hallCards == null)
+                return;
+
+            for (int i = 0; i < hallCards.Length; i++)
+            {
+                if (hallCards[i] != null && phaseSettings.TryGetHall(i, out var hall))
+                    hallCards[i].SetFeeDisplay(hall.EntryFee, hall.RecommendedCapital);
+            }
         }
 
         /// <summary>大厅隐藏时清理统计栏入场补间并恢复透明度。</summary>

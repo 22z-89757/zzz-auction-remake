@@ -37,7 +37,8 @@ namespace AuctionRemake.UI
         [SerializeField] private Text[] labels;
         [SerializeField] private Button previewContinue;
 
-        private static readonly string[] FinalLabels = { "线索收集", "最终拍卖", "本局结算" };
+        private const float FinalNodeHalfSpan = 190f;
+        private static readonly string[] FinalLabels = { "线索收集", "", "最终拍卖" };
 
         private static readonly Color GoldHighlight = new(0.980f, 0.780f, 0.294f, 1f);
         private static readonly Color FlashCore = new(1.000f, 0.955f, 0.780f, 1f);
@@ -50,10 +51,16 @@ namespace AuctionRemake.UI
         private static readonly Color MutedIconTint = new(0.470f, 0.445f, 0.415f, 0.78f);
 
         private CanvasGroup stripGroup;
+        private RectTransform connectionTrack;
+        private float connectionTrackWidth;
         private Vector2 stripOrigin;
         private Vector2 titleOrigin;
         private Vector2 subtitleOrigin;
+        private Vector2[] nodeOrigins;
+        private Vector2[] auraOrigins;
+        private Vector2[] pulseOrigins;
         private Vector2[] labelOrigins;
+        private Vector2[] activeLabelOrigins;
         private float backdropMaxAlpha;
         private Color highlightColor;
         private string[] clueLabels;
@@ -77,17 +84,26 @@ namespace AuctionRemake.UI
             if (stripGroup == null)
                 stripGroup = strip.gameObject.AddComponent<CanvasGroup>();
 
+            connectionTrack = connectionFill != null ? connectionFill.parent as RectTransform : null;
+            connectionTrackWidth = connectionTrack != null ? connectionTrack.sizeDelta.x : 532f;
+
             stripOrigin = strip.anchoredPosition;
             titleOrigin = title.rectTransform.anchoredPosition;
             subtitleOrigin = subtitle.rectTransform.anchoredPosition;
             backdropMaxAlpha = backdrop != null ? Mathf.Clamp(backdrop.color.a, 0.55f, 0.85f) : 0.74f;
             highlightColor = nodes != null && nodes.Length > 0 && nodes[0] != null ? nodes[0].color : GoldHighlight;
 
+            nodeOrigins = CapturePositions(nodes);
+            auraOrigins = CapturePositions(nodeAuras);
+            pulseOrigins = CapturePositions(nodePulses);
+
             labelOrigins = new Vector2[labels.Length];
+            activeLabelOrigins = new Vector2[labels.Length];
             clueLabels = new string[labels.Length];
             for (int i = 0; i < labels.Length; i++)
             {
                 labelOrigins[i] = labels[i].rectTransform.anchoredPosition;
+                activeLabelOrigins[i] = labelOrigins[i];
                 clueLabels[i] = labels[i].text;
             }
 
@@ -97,11 +113,10 @@ namespace AuctionRemake.UI
             initialized = true;
         }
 
-        /// <summary>根据即将进入的阶段配置文案、节点模式以及连线进度条的起止填充比例。</summary>
+        /// <summary>根据即将进入的阶段配置文案、节点数量（线索回合三点、最终拍卖两点）以及连线起止填充比例。</summary>
         public void Show(AuctionProgress progress)
         {
-            isFinalStage = progress.NextPhase == AuctionPhase.FinalAuction ||
-                           progress.NextPhase == AuctionPhase.Settlement;
+            isFinalStage = progress.NextPhase == AuctionPhase.FinalAuction;
 
             switch (progress.NextPhase)
             {
@@ -133,28 +148,88 @@ namespace AuctionRemake.UI
                     title.text = $"第 {progress.Round} / {AuctionFlow.MaxRounds} 回合";
                     subtitle.text = "即将进入  ·  珍贵线索拍卖";
                     break;
-                case AuctionPhase.FinalAuction:
+                default:
+                    // 进入最终拍卖时仅保留左右两点（线索收集 → 最终拍卖），连线一次填满全程。
                     fromIndex = 0;
-                    targetIndex = 1;
+                    targetIndex = nodes != null && nodes.Length > 0 ? nodes.Length - 1 : 2;
                     startFill = 0f;
-                    targetFill = 0.5f;
+                    targetFill = 1f;
                     isRoundReset = false;
                     title.text = "线索收集完成";
                     subtitle.text = "即将开启  ·  最终拍卖";
                     break;
-                default:
-                    fromIndex = 1;
-                    targetIndex = 2;
-                    startFill = 0.5f;
-                    targetFill = 1f;
-                    isRoundReset = false;
-                    title.text = "最终拍卖结束";
-                    subtitle.text = "即将揭晓  ·  本局结算";
-                    break;
             }
 
-            for (int i = 0; i < labels.Length; i++)
-                labels[i].text = isFinalStage ? FinalLabels[i] : clueLabels[i];
+            ApplyNodeLayout(isFinalStage);
+        }
+
+        /// <summary>按三点或两点模式切换节点显隐、对称间距、连线长度与标签文案。</summary>
+        private void ApplyNodeLayout(bool twoNodeMode)
+        {
+            bool hideMiddle = twoNodeMode && nodes != null && nodes.Length == 3;
+
+            if (connectionTrack != null)
+            {
+                float targetWidth = hideMiddle ? FinalNodeHalfSpan * 2f : connectionTrackWidth;
+                connectionTrack.sizeDelta = new Vector2(targetWidth, connectionTrack.sizeDelta.y);
+            }
+
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                bool visible = !hideMiddle || i != 1;
+                SetSlotActive(i, visible);
+
+                if (!initialized) continue;
+                float? overrideX = hideMiddle
+                    ? (i == 0 ? -FinalNodeHalfSpan : i == 2 ? FinalNodeHalfSpan : (float?)null)
+                    : null;
+
+                ApplySlotPosition(nodes, nodeOrigins, i, overrideX);
+                ApplySlotPosition(nodeAuras, auraOrigins, i, overrideX);
+                ApplySlotPosition(nodePulses, pulseOrigins, i, overrideX);
+
+                if (i < labels.Length && labels[i] != null)
+                {
+                    Vector2 pos = labelOrigins[i];
+                    if (overrideX.HasValue) pos.x = overrideX.Value;
+                    activeLabelOrigins[i] = pos;
+                    labels[i].rectTransform.anchoredPosition = pos;
+                    labels[i].text = twoNodeMode ? FinalLabels[i] : clueLabels[i];
+                }
+            }
+        }
+
+        /// <summary>同步切换单个节点及其光晕、冲击环和下方文案的显隐状态。</summary>
+        private void SetSlotActive(int index, bool active)
+        {
+            if (nodes != null && index < nodes.Length && nodes[index] != null)
+                nodes[index].gameObject.SetActive(active);
+            if (nodeAuras != null && index < nodeAuras.Length && nodeAuras[index] != null)
+                nodeAuras[index].gameObject.SetActive(active);
+            if (nodePulses != null && index < nodePulses.Length && nodePulses[index] != null)
+                nodePulses[index].gameObject.SetActive(active);
+            if (labels != null && index < labels.Length && labels[index] != null)
+                labels[index].gameObject.SetActive(active);
+        }
+
+        /// <summary>记录一组图像组件的初始锚点坐标，便于在两点与三点模式间无损还原。</summary>
+        private static Vector2[] CapturePositions(Image[] graphics)
+        {
+            if (graphics == null) return System.Array.Empty<Vector2>();
+            var positions = new Vector2[graphics.Length];
+            for (int i = 0; i < graphics.Length; i++)
+                if (graphics[i] != null) positions[i] = graphics[i].rectTransform.anchoredPosition;
+            return positions;
+        }
+
+        /// <summary>按原始坐标或两点对称横坐标更新单个槽位的锚点位置。</summary>
+        private static void ApplySlotPosition(Image[] graphics, Vector2[] origins, int index, float? overrideX)
+        {
+            if (graphics == null || origins == null || index >= graphics.Length || index >= origins.Length || graphics[index] == null)
+                return;
+            Vector2 pos = origins[index];
+            if (overrideX.HasValue) pos.x = overrideX.Value;
+            graphics[index].rectTransform.anchoredPosition = pos;
         }
 
         /// <summary>按服务端剩余时间确定性采样整段过渡动画，断线重连或补同步时可直接定位到对应帧。</summary>
@@ -241,7 +316,11 @@ namespace AuctionRemake.UI
 
             for (int i = 0; i < nodes.Length; i++)
             {
-                float nodeStagger = EaseOutCubic(Remap01(u, 0.04f + i * 0.03f, 0.20f + i * 0.03f));
+                if (isFinalStage && nodes.Length == 3 && i == 1)
+                    continue;
+
+                int visualOrder = isFinalStage && nodes.Length == 3 && i == 2 ? 1 : i;
+                float nodeStagger = EaseOutCubic(Remap01(u, 0.04f + visualOrder * 0.03f, 0.20f + visualOrder * 0.03f));
                 bool isTarget = i == targetIndex;
                 bool isFrom = i == fromIndex;
                 bool isAlreadyCompleted = !isRoundReset && i < targetIndex && !isFrom;
@@ -348,7 +427,7 @@ namespace AuctionRemake.UI
                 }
 
                 labels[i].color = labelColor;
-                labels[i].rectTransform.anchoredPosition = labelOrigins[i] + Vector2.up * labelLift;
+                labels[i].rectTransform.anchoredPosition = activeLabelOrigins[i] + Vector2.up * labelLift;
             }
 
             // 7. 标题、侧翼金线与副标题同步律动

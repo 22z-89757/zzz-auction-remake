@@ -75,13 +75,14 @@ namespace AuctionRemake.EditorTests
             // 进入第 3 回合个人线索购买，席位 1 抢拍成功，席位 2 并发抢拍被拒
             AdvanceUntil(flow, 3, AuctionPhase.PersonalClue);
             int seq = flow.Progress.Sequence;
+            int entryFee = settings.EntryFee(0);
             int fee = settings.RushFee(3, 0);
             Assert.IsTrue(flow.GetClueSheet(1).canRush);
             Assert.AreEqual(fee, flow.GetClueSheet(1).rushFee);
             Assert.IsTrue(flow.TryRush(1, seq, flow.Progress.Deadline - 2));
             Assert.IsFalse(flow.TryRush(2, seq, flow.Progress.Deadline - 1));
             Assert.AreEqual(1, flow.GetClueSheet(0).rushSeat);
-            Assert.AreEqual(fee, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(entryFee + fee, flow.GetClueSheet(1).spent);
             Assert.IsFalse(flow.GetClueSheet(2).canRush);
 
             // 当前阶段收尾后插入 8 秒抢拍线索揭晓，仅席位 1 获得 1 条线索
@@ -120,23 +121,24 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(settings.FinalBidLimit, finalSeat1.remaining);
             Assert.AreEqual(settings.FinalBidLimit, finalSeat2.remaining);
 
-            // 无人报价时只扣抢拍费。
-            flow.Tick(flow.Progress.Deadline);
+            // 无人报价时直接进入结算并只扣入场费与抢拍费。
             flow.Tick(flow.Progress.Deadline);
             Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             var settled1 = flow.GetClueSheet(1);
             Assert.IsFalse(settled1.won);
-            Assert.AreEqual(-fee, settled1.netProfit);
+            Assert.AreEqual(-(entryFee + fee), settled1.netProfit);
         }
 
         /// <summary>抢拍只要求付得起抢拍费，剩余余额可继续购买线索。</summary>
         [Test]
         public void RushChargesOnlyFeeAndLeavesBalanceAvailableForClues()
         {
+            long entryFee = settings.EntryFee(0);
             int fee = settings.RushFee(3, 0);
             var flow = CreateFlow();
             flow.StartMatch(new BoardGenerationRequest(6, 5, 24, 13), 15, 0,
-                new long[] { fee - 1, fee + settings.CluePrice, fee, settings.OpeningBalance }, hallIndex: 0);
+                new long[] { entryFee + fee - 1, entryFee + fee + settings.CluePrice, entryFee + fee, settings.OpeningBalance },
+                hallIndex: 0);
 
             AdvanceUntil(flow, 3, AuctionPhase.PersonalClue);
             int seq = flow.Progress.Sequence;

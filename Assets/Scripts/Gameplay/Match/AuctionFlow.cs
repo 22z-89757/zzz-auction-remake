@@ -64,14 +64,21 @@ namespace AuctionRemake.Gameplay.Board
             usedRules.Clear();
             reviewBatch.Clear();
             Array.Clear(spent, 0, spent.Length);
+            int entryFee = phaseSettings.EntryFee(hallIndex);
             for (int i = 0; i < openingBalances.Length; i++)
+            {
                 openingBalances[i] = balances?[i] ?? phaseSettings.OpeningBalance;
+                // 在线席位开局立即将入场费计入本局投入，同步影响可用余额与最终净收益。
+                if ((activeSeats & (1 << i)) != 0)
+                    spent[i] = Math.Min(openingBalances[i], entryFee);
+            }
             lots.Clear();
             passedSeats = 0;
             lastAuction = "";
             completed = false;
             finalHall = hallIndex;
             finalLot = null;
+            finalAdjustDeltas = null;
             finalValue = 0;
             ResetRush();
             generator?.Reset();
@@ -146,14 +153,8 @@ namespace AuctionRemake.Gameplay.Board
             switch (Progress.Phase)
             {
                 case AuctionPhase.Transition:
-                    // 过渡结束才启动下一阶段的完整倒计时，结算也在此时才揭晓。
-                    if (Progress.NextPhase == AuctionPhase.Settlement)
-                    {
-                        // 调试菜单直接揭盘时不结算本地存档。
-                        completed = true;
-                        RevealAll();
-                    }
-                    else if (Progress.NextPhase == AuctionPhase.ClueReview)
+                    // 过渡结束才启动下一阶段的完整倒计时。
+                    if (Progress.NextPhase == AuctionPhase.ClueReview)
                         EnterReview(AuctionClueChannel.Given, active, now);
                     else
                     {
@@ -183,8 +184,10 @@ namespace AuctionRemake.Gameplay.Board
                     if (next == AuctionPhase.PersonalClue) round++;
                     break;
                 case AuctionPhase.FinalAuction:
-                    next = AuctionPhase.Settlement;
-                    break;
+                    // 最终拍卖结束直接进入结算揭晓，不再播放阶段过渡。
+                    completed = true;
+                    RevealAll();
+                    return;
                 default:
                     return;
             }

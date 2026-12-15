@@ -1,12 +1,17 @@
 using System;
-using Steamworks;
 using UnityEngine;
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
+using Steamworks;
+#endif
 
 namespace AuctionRemake.Networking
 {
-    /// <summary>在主线程管理 Steam 客户端、回调泵和本地身份。</summary>
+    /// <summary>在主线程管理 Steam 客户端、回调泵和本地身份；Android 或禁用 Steam 时退化为空实现。</summary>
     internal sealed class SteamRuntime : IDisposable
     {
+        internal const string MobileUnavailableMessage = "手机端不可用，请使用本地局域网联机。";
+
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
         private bool initialized;
 
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
@@ -84,5 +89,21 @@ namespace AuctionRemake.Networking
             if (initialized) SteamAPI.Shutdown();
             initialized = false;
         }
+#else
+        /// <summary>禁用 Steam 的平台上始终离线。</summary>
+        public bool Online => false;
+
+        /// <summary>禁用 Steam 的平台上无本地 Steam 身份。</summary>
+        public ulong UserId => 0;
+
+        /// <summary>禁用 Steam 的平台上直接返回不可用提示，不调用任何 Steamworks 接口。</summary>
+        public string EnsureOnline() => MobileUnavailableMessage;
+
+        /// <summary>禁用 Steam 的平台上无需派发回调。</summary>
+        public void Tick() { }
+
+        /// <summary>禁用 Steam 的平台上无需释放 SDK。</summary>
+        public void Dispose() { }
+#endif
     }
 }

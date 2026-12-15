@@ -12,6 +12,7 @@ namespace AuctionRemake.Gameplay.Board
         public long current;
         public long next;
         public long increment;
+        public long[] adjustDeltas;
         public int remaining;
         public long[] prices;
         public long value;
@@ -22,6 +23,7 @@ namespace AuctionRemake.Gameplay.Board
     public sealed partial class AuctionFlow
     {
         private AuctionLot finalLot;
+        private long[] finalAdjustDeltas;
         private int finalHall;
         private int finalLimit;
         private long finalValue;
@@ -37,6 +39,7 @@ namespace AuctionRemake.Gameplay.Board
             Array.Clear(finalPrices, 0, finalPrices.Length);
             Array.Clear(finalCounts, 0, finalCounts.Length);
             finalLimit = phaseSettings.FinalBidLimit;
+            finalAdjustDeltas = phaseSettings.FinalAdjustDeltas(finalHall);
             finalLot = new AuctionLot(phaseSettings.FinalOpeningPrice(finalHall), phaseSettings.FinalIncrement(finalHall),
                 Progress.Deadline, phaseSettings.FinalExtensionSeconds);
         }
@@ -61,7 +64,7 @@ namespace AuctionRemake.Gameplay.Board
             return true;
         }
 
-        /// <summary>计时权归拍品，首次到期才汇总真实价值并进入结算过渡。</summary>
+        /// <summary>计时权归拍品，首次到期才汇总真实价值并直接进入结算。</summary>
         private void TickFinalAuction(double now)
         {
             if (!finalLot.TryClose(now)) return;
@@ -88,7 +91,9 @@ namespace AuctionRemake.Gameplay.Board
             return new FinalOffer
             {
                 leader = finalLot.LeaderSeat, current = finalLot.CurrentPrice, next = finalLot.NextPrice,
-                increment = finalLot.MinimumIncrement, remaining = finalLimit + modifiers[seat].ExtraBids - finalCounts[seat],
+                increment = finalLot.MinimumIncrement,
+                adjustDeltas = (long[])(finalAdjustDeltas ?? phaseSettings.FinalAdjustDeltas(finalHall)).Clone(),
+                remaining = finalLimit + modifiers[seat].ExtraBids - finalCounts[seat],
                 prices = (long[])finalPrices.Clone(), value = completed ? finalValue : 0,
                 profits = completed ? Enumerable.Range(0, BoardDisclosure.SeatCount).Select(NetProfit).ToArray()
                     : Array.Empty<long>()

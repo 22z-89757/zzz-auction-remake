@@ -16,15 +16,19 @@ namespace AuctionRemake.Networking
             this.virtualPort = virtualPort;
         }
 
-        /// <summary>检查传输组件、角色和 Steam 端点。</summary>
+        /// <summary>检查传输组件、角色和 Steam 端点；禁用 Steam 的平台直接拒绝启动。</summary>
         public override string GetValidationError(NetworkSessionRole role)
         {
+#if UNITY_ANDROID || DISABLESTEAMWORKS
+            return SteamRuntime.MobileUnavailableMessage;
+#else
             if (transport == null || !transport.isActiveAndEnabled) return "Steam 传输组件不可用。";
             if (role is not (NetworkSessionRole.Host or NetworkSessionRole.Client)) return "Steam 仅支持房主和客户端。";
             var identity = new Steamworks.CSteamID(hostId);
             if (!identity.IsValid() || !identity.BIndividualAccount()) return "Steam 房主身份无效。";
             if (virtualPort is < 0 or > 65535) return "Steam 虚拟端口无效。";
             return null;
+#endif
         }
 
         /// <summary>为随后的 NGO 启动写入连接参数。</summary>

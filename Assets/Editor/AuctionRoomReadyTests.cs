@@ -54,5 +54,16 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual((1, 1), AuctionRoom.CountOtherMembersReady(seats, ready, Host));
             Assert.IsTrue(AuctionRoom.AreAllOtherMembersReady(seats, ready, Host));
         }
+
+        /// <summary>本地入场费校验在余额不足时阻止准备与开局，余额等于或高于入场费时放行。</summary>
+        [Test]
+        public void EntryFeeBalanceCheckBlocksInsufficientFundsLocally()
+        {
+            Assert.IsTrue(AuctionRoom.HasSufficientEntryFee(0, 0));
+            Assert.IsFalse(AuctionRoom.HasSufficientEntryFee(0, 50000));
+            Assert.IsFalse(AuctionRoom.HasSufficientEntryFee(49999, 50000));
+            Assert.IsTrue(AuctionRoom.HasSufficientEntryFee(50000, 50000));
+            Assert.IsTrue(AuctionRoom.HasSufficientEntryFee(300000, 50000));
+        }
     }
 }

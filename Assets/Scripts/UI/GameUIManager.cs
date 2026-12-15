@@ -89,6 +89,13 @@ namespace AuctionRemake.UI
                 PlaySound(audioCatalog.RushTrigger, audioCatalog.RushTriggerVolume, 0.15f);
         }
 
+        /// <summary>播放本局进入结算揭晓界面时的收官提示音。</summary>
+        internal void PlaySettleReveal()
+        {
+            if (audioCatalog != null)
+                PlaySound(audioCatalog.SettleReveal, audioCatalog.SettleRevealVolume, 0.25f);
+        }
+
         /// <summary>播放弹窗或抽屉展开音。</summary>
         internal void PlayPanelOpen()
         {
@@ -194,7 +201,7 @@ namespace AuctionRemake.UI
             }
         }
 
-        /// <summary>大厅只展示客户端存档，得拍率按已完成场次计算。</summary>
+        /// <summary>大厅只展示客户端存档，得拍率按已完成场次计算；余额变动时同步刷新准备/开局按钮。</summary>
         private void RefreshStats()
         {
             var data = saves.Data;
@@ -203,6 +210,8 @@ namespace AuctionRemake.UI
             winRateLabel.text = $"{rate:F1}%";
             profitLabel.text = data.totalNetProfit.ToString("N0");
             bestLabel.text = data.bestNetProfit.ToString("N0");
+            if (session != null && room != null && sceneFlow != null)
+                RefreshStartButton();
         }
 
         /// <summary>即使在开始页也提示存档故障，避免误以为进度已写入。</summary>
@@ -253,7 +262,7 @@ namespace AuctionRemake.UI
                 sceneFlow.EnterBoard();
         }
 
-        /// <summary>按连接角色、全员准备进度和场景切换状态刷新大厅主操作按钮。</summary>
+        /// <summary>按连接角色、入场费余额、全员准备进度和场景切换状态刷新大厅主操作按钮。</summary>
         internal void RefreshStartButton()
         {
             bool active = session.State == NetworkSessionState.Active;
@@ -263,7 +272,8 @@ namespace AuctionRemake.UI
                 startButton.interactable = !sceneFlow.IsTransitioning && active && room.CanToggleReady;
                 startLabel.text = sceneFlow.IsTransitioning ? "正在切换场景" :
                     !active ? "准备" :
-                    !room.CanToggleReady ? "正在同步" :
+                    !room.IsLocalSynced ? "正在同步" :
+                    !room.IsLocalReady && !room.HasEnoughEntryFee ? "余额不足" :
                     room.IsLocalReady ? "取消准备" : "准备";
                 return;
             }
@@ -271,10 +281,11 @@ namespace AuctionRemake.UI
             startButton.interactable = !sceneFlow.IsTransitioning && active && room.CanStart;
             startLabel.text = sceneFlow.IsTransitioning ? "正在切换场景" :
                 !active ? "开始游戏" :
-                room.CanStart ? $"开始游戏  {room.Count}/4" :
-                room.IsRoomSynced && room.OtherMemberCount > 0 && !room.AllOtherMembersReady
+                !room.IsRoomSynced ? "等待连接" :
+                !room.HasEnoughEntryFee ? "余额不足" :
+                room.OtherMemberCount > 0 && !room.AllOtherMembersReady
                     ? $"等待准备  {room.ReadyOtherCount}/{room.OtherMemberCount}" :
-                "等待连接";
+                $"开始游戏  {room.Count}/4";
         }
 
         /// <summary>打开大厅角色选择（暂不播放展开提示音）。</summary>

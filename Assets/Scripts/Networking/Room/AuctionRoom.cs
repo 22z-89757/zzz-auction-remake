@@ -111,8 +111,17 @@ namespace AuctionRemake.Networking
             }
         }
 
-        /// <summary>非房主客户端在资料同步完成后且未进入对局时可切换准备状态。</summary>
-        public bool CanToggleReady
+        /// <summary>当前所选场次对应的入场费；未配置阶段参数时返回 0。</summary>
+        public int CurrentEntryFee => lobby != null && lobby.PhaseSettings != null ? lobby.PhaseSettings.EntryFee(HallIndex) : 0;
+
+        /// <summary>校验指定余额是否足以支付入场费，供本地准备/开局判定与单元测试共用。</summary>
+        public static bool HasSufficientEntryFee(long balance, int entryFee) => balance >= Math.Max(0, entryFee);
+
+        /// <summary>本机玩家当前存档余额是否足以支付当前场次入场费（纯本地校验，不走网络）。</summary>
+        public bool HasEnoughEntryFee => HasSufficientEntryFee(saves?.Data?.coinBalance ?? 0, CurrentEntryFee);
+
+        /// <summary>非房主客户端是否已完成本地资料同步且当前不在对局中。</summary>
+        public bool IsLocalSynced
         {
             get
             {
@@ -122,12 +131,15 @@ namespace AuctionRemake.Networking
             }
         }
 
+        /// <summary>非房主客户端在资料同步完成后且满足入场费（或已准备需取消）时可切换准备状态。</summary>
+        public bool CanToggleReady => IsLocalSynced && (IsLocalReady || HasEnoughEntryFee);
+
         /// <summary>服务端是否已完成所有已连接成员的资料同步。</summary>
         public bool IsRoomSynced => IsSpawned && IsServer && !InMatch && Count > 0 &&
             Count == balances.Count && Count == admitted.Count && Count == manager.ConnectedClientsIds.Count;
 
-        /// <summary>所有成员资料就绪且除房主外其他成员均已准备后，房主才能开局。</summary>
-        public bool CanStart => IsRoomSynced && AllOtherMembersReady;
+        /// <summary>所有成员资料就绪、房主满足入场费且除房主外其他成员均已准备后，房主才能开局。</summary>
+        public bool CanStart => IsRoomSynced && HasEnoughEntryFee && AllOtherMembersReady;
 
         /// <summary>为网络同步准备房间席位表。</summary>
         private void Awake()
@@ -349,16 +361,19 @@ namespace AuctionRemake.Networking
             Changed?.Invoke();
         }
 
-        /// <summary>房主选择场次后广播给全员。</summary>
+        /// <summary>房主切换场次后广播给全员并重置准备状态，避免低门槛场次的准备延续到高门槛场次。</summary>
         private void SelectHall(int index)
         {
-            if (IsSpawned && IsServer && !InMatch) hall.Value = index;
+            if (!IsSpawned || !IsServer || InMatch || hall.Value == index) return;
+            hall.Value = index;
+            ResetReadyStates();
         }
 
-        /// <summary>客户端跟随房主的选择。</summary>
+        /// <summary>客户端跟随房主的选择，并通知大厅刷新入场费相关的准备/开局按钮。</summary>
         private void OnHallChanged(int previous, int current)
         {
             if (!IsServer) lobby.SelectHall(current, true);
+            Changed?.Invoke();
         }
 
         /// <summary>加载前锁定场次与准入，卸载后重新开放。</summary>

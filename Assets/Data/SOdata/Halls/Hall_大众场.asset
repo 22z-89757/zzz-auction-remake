@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3d659a5ed6d963439f85c0f3db122ec, type: 3}
+  m_Name: "Hall_\u5927\u4F17\u573A"
+  m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionHallSettings
+  hallName: "\u5927\u4F17\u573A"
+  entryFee: 600000
+  recommendedCapital: 16000000
+  cluePrice: 90000
+  rareOpeningPrice: 90000
+  rareIncrement: 60000
+  rushFees: c0270900e0930400
+  finalOpeningPrice: 800000
+  finalIncrement: 200000
+  finalAdjustStep: 200000
+  finalAdjustLargeMultiplier: 5

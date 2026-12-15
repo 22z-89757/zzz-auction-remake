@@ -63,6 +63,9 @@ namespace AuctionRemake.UI
         /// <summary>点击标记或轮廓时，请求按本地可见条件打开图鉴。</summary>
         public event System.Action<AuctionCatalogSearch> CatalogRequested;
 
+        /// <summary>左键点击任意地块时传出地块实例，供结算界面的浮动价格提示等交互监听。</summary>
+        public event System.Action<AuctionBoardItemTile> TileSelected;
+
         /// <summary>绑定或切换 BoardView；界面隐藏时仅保存引用并在重新显示时自动补刷。</summary>
         public void BindView(BoardView view)
         {
@@ -434,6 +437,7 @@ namespace AuctionRemake.UI
             // 每个地块仅在创建时接线一次，回收和重绘共用该监听。
             var tile = Instantiate(tilePrefab, itemFootprintsRoot, false);
             tile.Clicked += search => CatalogRequested?.Invoke(search);
+            tile.TileClicked += selected => TileSelected?.Invoke(selected);
             return tile;
         }
 

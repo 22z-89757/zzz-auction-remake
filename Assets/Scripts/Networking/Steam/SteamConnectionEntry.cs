@@ -1,6 +1,8 @@
 using System;
-using Steamworks;
 using UnityEngine;
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
+using Steamworks;
+#endif
 
 namespace AuctionRemake.Networking
 {
@@ -8,6 +10,18 @@ namespace AuctionRemake.Networking
     [DisallowMultipleComponent]
     public sealed class SteamConnectionEntry : MonoBehaviour
     {
+        /// <summary>当前构建平台是否启用 Steam 联机（Android 或定义 DISABLESTEAMWORKS 时关闭）。</summary>
+        public static bool PlatformSupported
+        {
+            get
+            {
+#if UNITY_ANDROID || DISABLESTEAMWORKS
+                return false;
+#else
+                return true;
+#endif
+            }
+        }
         /// <summary>记录本次 Steam 操作的进度，等待大厅时 NGO 仍为空闲。</summary>
         private enum Phase { Idle, Creating, Joining, Starting, Connected, Leaving }
 
@@ -48,6 +62,7 @@ namespace AuctionRemake.Networking
         /// <summary>注册游戏运行期间的邀请，并处理从 Steam 邀请启动的命令行。</summary>
         private void Start()
         {
+            if (!PlatformSupported) return;
             if (CheckSteam() != null) return;
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "+connect_lobby");
@@ -58,6 +73,7 @@ namespace AuctionRemake.Networking
         /// <summary>允许用户在启动游戏后再登录 Steam。</summary>
         public string CheckSteam()
         {
+            if (!PlatformSupported) return SteamRuntime.MobileUnavailableMessage;
             try
             {
                 string error = runtime.EnsureOnline();
@@ -143,7 +159,7 @@ namespace AuctionRemake.Networking
                         return;
                     }
                     phase = Phase.Connected;
-                    Debug.Log($"[Steam] NGO connected. role={session.Role}, overlay={SteamUtils.IsOverlayEnabled()}");
+                    Debug.Log($"[Steam] NGO connected. role={session.Role}, overlay={IsOverlayEnabled()}");
                     locked = false;
                     Changed?.Invoke();
                     break;
@@ -168,11 +184,12 @@ namespace AuctionRemake.Networking
         /// <summary>处理主线程回调、超时、离线和房主迁移。</summary>
         private void Update()
         {
+            if (!PlatformSupported) return;
             runtime.Tick();
             if (!overlayChecked && lobby != null && Time.realtimeSinceStartup >= 8f)
             {
                 overlayChecked = true;
-                Debug.Log($"[Steam] Overlay after startup={SteamUtils.IsOverlayEnabled()}");
+                Debug.Log($"[Steam] Overlay after startup={IsOverlayEnabled()}");
             }
             if (phase is Phase.Idle or Phase.Leaving) return;
             float now = Time.realtimeSinceStartup;
@@ -187,12 +204,22 @@ namespace AuctionRemake.Networking
         /// <summary>打开 Steam 浮层，浮层不可用时提示复制房间号。</summary>
         public bool Invite()
         {
-            if (phase != Phase.Connected || room.InMatch) return false;
-            bool overlayReady = SteamUtils.IsOverlayEnabled();
+            if (!PlatformSupported || phase != Phase.Connected || room.InMatch) return false;
+            bool overlayReady = IsOverlayEnabled();
             Debug.Log($"[Steam] Invite. overlay={overlayReady}");
             if (!overlayReady) return false;
             lobby.Invite();
             return true;
+        }
+
+        /// <summary>查询当前平台上的 Steam 游戏内浮层是否已就绪。</summary>
+        private static bool IsOverlayEnabled()
+        {
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
+            return SteamUtils.IsOverlayEnabled();
+#else
+            return false;
+#endif
         }
 
         /// <summary>取消大厅请求或关闭本入口启动的 NGO 会话。</summary>

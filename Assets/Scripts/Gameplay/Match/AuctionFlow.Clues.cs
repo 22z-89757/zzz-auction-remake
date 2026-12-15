@@ -75,7 +75,7 @@ namespace AuctionRemake.Gameplay.Board
                 OpenRareAuction();
             else if (phase.Phase == AuctionPhase.PersonalClue)
             {
-                price = phaseSettings.CluePrice;
+                price = phaseSettings.CluePriceForHall(finalHall);
                 Array.Clear(seatLevels, 0, seatLevels.Length);
                 var reserved = new HashSet<string>();
                 for (int seat = 0; seat < offers.Length; seat++)

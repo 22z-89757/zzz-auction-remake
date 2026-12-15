@@ -31,6 +31,8 @@ namespace AuctionRemake.Data
         [SerializeField, Range(0, 1), InspectorName("线索出价音量")] private float rareClueBidVolume = 0.8f;
         [SerializeField, InspectorName("最终拍卖出价提示音")] private AudioClip finalBid;
         [SerializeField, Range(0, 1), InspectorName("最终拍卖出价音量")] private float finalBidVolume = 0.85f;
+        [SerializeField, InspectorName("本局结算音效")] private AudioClip settleReveal;
+        [SerializeField, Range(0, 1), InspectorName("结算音量")] private float settleRevealVolume = 0.95f;
         [SerializeField, InspectorName("棋盘地块检索图鉴音")] private AudioClip boardTileInspect;
         [SerializeField, Range(0, 1), InspectorName("地块检索音量")] private float boardTileInspectVolume = 0.9f;
         [SerializeField, InspectorName("各阶段最后五秒提示音")] private AudioClip countdownTick;
@@ -58,6 +60,8 @@ namespace AuctionRemake.Data
         public float RareClueBidVolume => rareClueBidVolume;
         public AudioClip FinalBid => finalBid;
         public float FinalBidVolume => finalBidVolume;
+        public AudioClip SettleReveal => settleReveal;
+        public float SettleRevealVolume => settleRevealVolume;
         public AudioClip BoardTileInspect => boardTileInspect;
         public float BoardTileInspectVolume => boardTileInspectVolume;
         public AudioClip CountdownTick => countdownTick;

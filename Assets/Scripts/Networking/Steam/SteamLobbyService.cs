@@ -1,13 +1,16 @@
 using System;
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
 using System.Collections.Generic;
 using AuctionRemake.Gameplay;
 using Steamworks;
+#endif
 
 namespace AuctionRemake.Networking
 {
-    /// <summary>管理 Steam 大厅请求和成员身份，不持有 NGO 会话。</summary>
+    /// <summary>管理 Steam 大厅请求和成员身份，不持有 NGO 会话；Android 或禁用 Steam 时退化为空实现。</summary>
     internal sealed class SteamLobbyService : IDisposable
     {
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
         private const string Protocol = "zzz-auction-remake/1";
         private readonly HashSet<IDisposable> requests = new();
         private readonly Callback<GameLobbyJoinRequested_t> invitations;
@@ -141,5 +144,37 @@ namespace AuctionRemake.Networking
             foreach (var request in requests) request.Dispose();
             requests.Clear();
         }
+#else
+        public ulong LobbyId => 0;
+        public ulong HostId => 0;
+        public bool OwnerPresent => false;
+
+        /// <summary>禁用 Steam 的平台上保留空构造，不注册任何回调。</summary>
+        public SteamLobbyService(Action<ulong> join) { }
+
+        /// <summary>禁用 Steam 的平台上直接拒绝创建大厅。</summary>
+        public void Create(ulong userId, Action<string> done) => done?.Invoke(SteamRuntime.MobileUnavailableMessage);
+
+        /// <summary>禁用 Steam 的平台上直接拒绝加入大厅。</summary>
+        public void Join(ulong id, Action<string> done) => done?.Invoke(SteamRuntime.MobileUnavailableMessage);
+
+        /// <summary>禁用 Steam 的平台上无法开放大厅。</summary>
+        public bool Publish() => false;
+
+        /// <summary>禁用 Steam 的平台上无法修改可加入状态。</summary>
+        public bool SetJoinable(bool value) => false;
+
+        /// <summary>禁用 Steam 的平台上不包含任何成员。</summary>
+        public bool Contains(ulong id) => false;
+
+        /// <summary>禁用 Steam 的平台上不唤起邀请浮层。</summary>
+        public void Invite() { }
+
+        /// <summary>禁用 Steam 的平台上无大厅状态需要清理。</summary>
+        public void Leave() { }
+
+        /// <summary>禁用 Steam 的平台上无资源需要释放。</summary>
+        public void Dispose() { }
+#endif
     }
 }

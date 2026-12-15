@@ -1,10 +1,13 @@
+using System.Reflection;
 using AuctionRemake.Networking;
+using AuctionRemake.UI.Start;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AuctionRemake.EditorTests
 {
-    /// <summary>验证适配器仅依赖已准备的连接参数，不需要登录 Steam。</summary>
+    /// <summary>验证 Steam 适配器校验逻辑以及移动端禁用 Steam 时的面板置灰与锁定行为。</summary>
     public sealed class SteamConnectionAdapterTests
     {
         private const ulong User = 76561197960265729UL;
@@ -21,16 +24,21 @@ namespace AuctionRemake.EditorTests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(transport.gameObject);
 
-        /// <summary>有效端点可同步配置房主与客户端，适配器保留原传输组件。</summary>
+        /// <summary>桌面端有效端点可同步配置房主与客户端；Android 或禁用 Steam 时拒绝启动。</summary>
         [Test]
         public void SupportsHostAndClient()
         {
             var adapter = new SteamConnectionAdapter(transport, User);
             Assert.AreSame(transport, adapter.Transport);
+#if UNITY_ANDROID || DISABLESTEAMWORKS
+            Assert.IsNotNull(adapter.GetValidationError(NetworkSessionRole.Host));
+            Assert.IsNotNull(adapter.GetValidationError(NetworkSessionRole.Client));
+#else
             Assert.IsNull(adapter.GetValidationError(NetworkSessionRole.Host));
             Assert.IsNull(adapter.GetValidationError(NetworkSessionRole.Client));
             adapter.Configure(NetworkSessionRole.Host);
             adapter.Configure(NetworkSessionRole.Client);
+#endif
         }
 
         /// <summary>拒绝独立服务器、未指定角色和不可用的传输组件。</summary>
@@ -53,6 +61,61 @@ namespace AuctionRemake.EditorTests
                 Assert.IsNotNull(new SteamConnectionAdapter(transport, id).GetValidationError(NetworkSessionRole.Client));
             foreach (int port in new[] { -1, 65536 })
                 Assert.IsNotNull(new SteamConnectionAdapter(transport, User, port).GetValidationError(NetworkSessionRole.Host));
+        }
+
+        /// <summary>平台不支持 Steam 时，联机方式面板默认切回本地联机、置灰 Steam 卡片且拒绝切换到 Steam。</summary>
+        [Test]
+        public void DisablesAndGraysOutSteamOptionWhenPlatformUnsupported()
+        {
+            var root = new GameObject("ConnectionModePanelTest", typeof(RectTransform));
+            try
+            {
+                var panel = root.AddComponent<ConnectionModePanel>();
+                var currentLabel = new GameObject("CurrentModeLabel", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                currentLabel.transform.SetParent(root.transform, false);
+
+                var steamCard = new GameObject("OptionSteam", typeof(RectTransform), typeof(Image), typeof(Button));
+                steamCard.transform.SetParent(root.transform, false);
+                var steamButton = steamCard.GetComponent<Button>();
+
+                var surface = new GameObject("Surface", typeof(RectTransform), typeof(Image));
+                surface.transform.SetParent(steamCard.transform, false);
+                var title = new GameObject("Title", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                title.transform.SetParent(surface.transform, false);
+                var description = new GameObject("Description", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                description.transform.SetParent(surface.transform, false);
+                var badge = new GameObject("StatusBadge", typeof(RectTransform), typeof(Image));
+                badge.transform.SetParent(surface.transform, false);
+                var badgeLabel = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                badgeLabel.transform.SetParent(badge.transform, false);
+
+                var panelType = typeof(ConnectionModePanel);
+                panelType.GetField("currentModeLabel", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(panel, currentLabel);
+
+                var cardField = panelType.GetField("steamOption", BindingFlags.Instance | BindingFlags.NonPublic);
+                object cardValue = cardField.GetValue(panel);
+                var cardType = cardField.FieldType;
+                cardType.GetField("button").SetValue(cardValue, steamButton);
+                cardType.GetField("surface").SetValue(cardValue, surface.GetComponent<Image>());
+                cardType.GetField("badgeBackground").SetValue(cardValue, badge.GetComponent<Image>());
+                cardType.GetField("badgeLabel").SetValue(cardValue, badgeLabel);
+                cardField.SetValue(panel, cardValue);
+
+                panel.Initialize(() => null, steamAvailable: false);
+
+                Assert.AreEqual(ConnectionModeOption.Local, panel.SelectedMode);
+                Assert.AreEqual("本地联机", currentLabel.text);
+                Assert.IsFalse(steamButton.interactable);
+                Assert.AreEqual("不可用", badgeLabel.text);
+                StringAssert.Contains("手机端不可用", description.text);
+
+                panel.SelectSteamTest();
+                Assert.AreEqual(ConnectionModeOption.Local, panel.SelectedMode);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
         }
     }
 }

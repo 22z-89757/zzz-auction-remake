@@ -1,19 +1,24 @@
 using System;
+using Unity.Netcode;
+using UnityEngine;
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Steamworks;
-using Unity.Netcode;
-using UnityEngine;
 using static Steamworks.ESteamNetworkingConnectionState;
+#endif
 
 namespace AuctionRemake.Networking
 {
-    /// <summary>将 Steam Networking Sockets 的消息和连接事件转换为 NGO 轮询事件。</summary>
+    /// <summary>将 Steam Networking Sockets 的消息和连接事件转换为 NGO 轮询事件；Android 或禁用 Steam 时保留空壳组件以保持场景引用完整。</summary>
     [DisallowMultipleComponent]
     public sealed class SteamNetworkTransport : NetworkTransport
     {
         // 客户端使用 NGO 约定的服务器编号，房主用已验证的 SteamID 区分远端。
         public override ulong ServerClientId => 0;
+        internal Func<ulong, bool> IsMember { get; set; }
+
+#if !UNITY_ANDROID && !DISABLESTEAMWORKS
         private readonly Dictionary<ulong, HSteamNetConnection> peers = new();
         private readonly Queue<(NetworkEvent type, ulong id)> events = new();
         private readonly IntPtr[] message = new IntPtr[1];
@@ -21,7 +26,6 @@ namespace AuctionRemake.Networking
         private HSteamListenSocket listener;
         private ulong host;
         private int port;
-        internal Func<ulong, bool> IsMember { get; set; }
 
         /// <summary>在 NGO 初始化前设置本次启动的目标和虚拟端口。</summary>
         internal void Configure(ulong hostId, int virtualPort)
@@ -182,5 +186,42 @@ namespace AuctionRemake.Networking
                 SteamNetworkingSockets.CloseListenSocket(listener);
             listener = HSteamListenSocket.Invalid;
         }
+#else
+        /// <summary>禁用 Steam 的平台上忽略连接参数配置。</summary>
+        internal void Configure(ulong hostId, int virtualPort) { }
+
+        /// <summary>禁用 Steam 的平台上无需初始化传输回调。</summary>
+        public override void Initialize(NetworkManager networkManager = null) { }
+
+        /// <summary>禁用 Steam 的平台上拒绝启动服务端监听。</summary>
+        public override bool StartServer() => false;
+
+        /// <summary>禁用 Steam 的平台上拒绝启动客户端连接。</summary>
+        public override bool StartClient() => false;
+
+        /// <summary>禁用 Steam 的平台上忽略发送请求。</summary>
+        public override void Send(ulong clientId, ArraySegment<byte> payload, NetworkDelivery networkDelivery) { }
+
+        /// <summary>禁用 Steam 的平台上始终返回无网络事件。</summary>
+        public override NetworkEvent PollEvent(out ulong clientId, out ArraySegment<byte> payload, out float receiveTime)
+        {
+            clientId = 0;
+            payload = default;
+            receiveTime = Time.realtimeSinceStartup;
+            return NetworkEvent.Nothing;
+        }
+
+        /// <summary>禁用 Steam 的平台上无需断开远端。</summary>
+        public override void DisconnectRemoteClient(ulong clientId) { }
+
+        /// <summary>禁用 Steam 的平台上无需断开本机。</summary>
+        public override void DisconnectLocalClient() { }
+
+        /// <summary>禁用 Steam 的平台上延时恒为 0。</summary>
+        public override ulong GetCurrentRtt(ulong clientId) => 0;
+
+        /// <summary>禁用 Steam 的平台上无需释放资源。</summary>
+        public override void Shutdown() { }
+#endif
     }
 }

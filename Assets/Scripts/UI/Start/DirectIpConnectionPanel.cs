@@ -31,6 +31,7 @@ namespace AuctionRemake.Networking
         private SteamConnectionEntry steam;
         private ConnectionModePanel modes;
         private SteamConnectionForm steamForm;
+        private DirectIpCopyMenu directIpCopyMenu;
         private bool steamMode;
         private string lastLobby = "";
         private AuctionRoom room;
@@ -54,6 +55,7 @@ namespace AuctionRemake.Networking
         [SerializeField] private Text menuError;
         private string localAddress;
         private string remoteAddress = "";
+        private string connectedEndpoint = "";
         private bool creating;
         private NetworkSession session;
         private string inputError;
@@ -69,6 +71,7 @@ namespace AuctionRemake.Networking
             modes = GetComponentInChildren<ConnectionModePanel>(true);
             modes.Initialize(steam.CheckSteam);
             steamForm = new SteamConnectionForm(address, port, copyButton, disconnectButton, roomAddress, steam);
+            directIpCopyMenu = new DirectIpCopyMenu(copyButton, roomAddress);
             session = entry.Session;
             room = auctionRoom;
         }
@@ -85,7 +88,10 @@ namespace AuctionRemake.Networking
                 ConfigureSingleLineFit(slot.name, 10);
                 ConfigureSingleLineFit(slot.info, 10);
             }
-            address.characterLimit = 21;
+            address.characterLimit = 32;
+            ConfigureInputCaret(nickname);
+            ConfigureInputCaret(address);
+            ConfigureInputCaret(port);
             session.Changed += Refresh;
             steam.Changed += Refresh;
             steam.Invitation += AcceptInvitation;
@@ -95,9 +101,40 @@ namespace AuctionRemake.Networking
             Refresh();
         }
 
+        /// <summary>在 InputField 生成光标后立即将其移出不透明底板 InnerFill 之下。</summary>
+        private void LateUpdate()
+        {
+            EnsureCaretAboveInnerFill(nickname);
+            EnsureCaretAboveInnerFill(address);
+            EnsureCaretAboveInnerFill(port);
+        }
+
+        /// <summary>统一加粗输入框光标并显式设置高对比度浅暖白色，避免缩放画布下光标过细。</summary>
+        private static void ConfigureInputCaret(InputField field)
+        {
+            if (field == null) return;
+            field.caretWidth = Mathf.Max(2, field.caretWidth);
+            field.customCaretColor = true;
+            field.caretColor = new Color(0.99f, 0.965f, 0.9f, 1f);
+        }
+
+        /// <summary>将 Unity 自动插在首位的 Input Caret 移至 InnerFill 之后、文本之前，防止光标与选区被底板遮挡。</summary>
+        private static void EnsureCaretAboveInnerFill(InputField field)
+        {
+            if (field == null || !field.isActiveAndEnabled) return;
+            Transform root = field.transform;
+            if (root.childCount < 2) return;
+            Transform first = root.GetChild(0);
+            if (!first.name.EndsWith(" Input Caret")) return;
+            Transform innerFill = root.Find("InnerFill");
+            if (innerFill != null)
+                first.SetSiblingIndex(innerFill.GetSiblingIndex());
+        }
+
         /// <summary>移除监听，使面板可以安全地停用和重新显示。</summary>
         private void OnDisable()
         {
+            directIpCopyMenu?.Close(restoreLabel: false);
             nickname.onEndEdit.RemoveListener(SaveName);
             session.Changed -= Refresh;
             steam.Changed -= Refresh;
@@ -116,24 +153,6 @@ namespace AuctionRemake.Networking
             nickname.SetTextWithoutNotify(saves.Data.nickname);
         }
 
-        /// <summary>仅在直连建房时查询网卡，主机名解析异常不影响任何按钮的注册。</summary>
-        private static string FindLocalAddress()
-        {
-            try
-            {
-                foreach (var ip in System.Net.Dns.GetHostAddresses(System.Net.Dns.GetHostName()))
-                {
-                    if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
-                        !System.Net.IPAddress.IsLoopback(ip)) return ip.ToString();
-                }
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning($"探测局域网地址失败，请手动输入。{ex.Message}");
-            }
-            return "127.0.0.1";
-        }
-
         /// <summary>切换创建与加入表单，分别保存本机和远端地址。</summary>
         public void OpenForm(bool host)
         {
@@ -142,11 +161,11 @@ namespace AuctionRemake.Networking
             steamMode = modes.SelectedMode == ConnectionModeOption.SteamTest;
             creating = host;
             heading.text = host ? "创建房间" : "加入房间";
-            hint.text = host ? "选择本机局域网 IP，建房后可复制地址。" : "输入房主 IP，也可直接粘贴 IP:端口。";
+            hint.text = host ? "默认 0.0.0.0 监听全部网卡，建房后可下拉复制可连 IP。" : "输入或直接粘贴房主地址（IP:端口，省略端口默认 7777）。";
             inputError = null;
             hostButton.interactable = joinButton.interactable = true;
             if (!steamMode && host && string.IsNullOrEmpty(localAddress))
-                localAddress = FindLocalAddress();
+                localAddress = DirectIpCandidateResolver.AnyListenAddress;
             steamForm.Show(steamMode, host);
             address.text = steamMode ? (host ? "" : lastLobby) : host ? localAddress : remoteAddress;
             if (steamMode)
@@ -207,10 +226,16 @@ namespace AuctionRemake.Networking
 #endif
         }
 
-        /// <summary>按本次会话类型复制房间号或直连地址。</summary>
+        /// <summary>按本次会话类型复制房间号、单一直连地址，或展开全网卡房主的候选 IP 复制列表。</summary>
         private void CopyAddress()
         {
-            GUIUtility.systemCopyBuffer = steamMode ? steam.LobbyId.ToString() : $"{address.text}:{port.text}";
+            if (!steamMode && directIpCopyMenu != null && directIpCopyMenu.TryHandleCopy())
+                return;
+
+            string directEndpoint = session.Role == NetworkSessionRole.Client && !string.IsNullOrEmpty(connectedEndpoint)
+                ? connectedEndpoint
+                : $"{address.text}:{port.text}";
+            GUIUtility.systemCopyBuffer = steamMode ? steam.LobbyId.ToString() : directEndpoint;
         }
 
         /// <summary>提交时立即反馈，记录入口异常，允许用户修正后重新点击。</summary>
@@ -249,15 +274,24 @@ namespace AuctionRemake.Networking
                 SubmitSteam(false);
                 return;
             }
-            string[] endpoint = address.text.Trim().Split(':');
-            if (endpoint.Length == 2 && ushort.TryParse(endpoint[1], out ushort pastedPort))
+            remoteAddress = address.text.Trim();
+            if (!DirectIpCandidateResolver.TryParseEndpoint(
+                remoteAddress,
+                DirectIpCandidateResolver.DefaultPort,
+                out string parsedAddress,
+                out int parsedPort,
+                out string parseError))
             {
-                address.text = endpoint[0];
-                port.text = pastedPort.ToString();
+                inputError = parseError;
+                Refresh();
+                return;
             }
-            remoteAddress = address.text;
-            if (TryReadPort(out int value))
-                connection.Connect(address.text, value);
+
+            inputError = null;
+            connectedEndpoint = $"{parsedAddress}:{parsedPort}";
+            remoteAddress = connectedEndpoint;
+            address.text = connectedEndpoint;
+            connection.Connect(parsedAddress, parsedPort);
         }
 
         /// <summary>校验端口并优先显示当前输入错误。</summary>
@@ -279,20 +313,32 @@ namespace AuctionRemake.Networking
             address.interactable = port.interactable = hostButton.interactable = joinButton.interactable = idle;
             disconnectButton.interactable = !offline && session.State != NetworkSessionState.Stopping;
             bool active = session.State == NetworkSessionState.Active;
+            int listenPort = 0;
             if (active && !steamMode && session.Role == NetworkSessionRole.Host)
             {
                 // 单人快捷开局使用回环地址，回到大厅后显示实际监听端点。
                 var endpoint = connection.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData;
                 address.text = endpoint.ServerListenAddress;
                 port.text = endpoint.Port.ToString();
+                listenPort = endpoint.Port;
             }
             if (active)
             {
                 form.SetActive(false);
                 menu.SetActive(true);
             }
+            bool steamActive = steamMode && active;
+            bool multiIpHost = active && !steamMode && !room.Solo
+                && session.Role == NetworkSessionRole.Host
+                && DirectIpCandidateResolver.IsAnyListenAddress(address.text);
             copyButton.interactable = active && !room.Solo;
-            roomAddress.text = room.Solo ? "单人游戏" : steamMode ? steam.LobbyId.ToString() : $"{address.text}:{port.text}";
+            if (!multiIpHost)
+            {
+                string directEndpoint = session.Role == NetworkSessionRole.Client && !string.IsNullOrEmpty(connectedEndpoint)
+                    ? connectedEndpoint
+                    : $"{address.text}:{port.text}";
+                roomAddress.text = room.Solo ? "单人游戏" : steamMode ? steam.LobbyId.ToString() : directEndpoint;
+            }
             // 菜单提示缺失时仍须完成会话状态刷新，避免中断建房和加入。
             string lastError = steamMode ? steam.Error : session.LastError;
             if (menuError != null) menuError.text = idle ? lastError ?? "" : "";
@@ -303,7 +349,8 @@ namespace AuctionRemake.Networking
             }
             else if (offline) error.text = inputError ?? lastError ?? "";
             else if (session.State == NetworkSessionState.Connecting) error.text = "正在连接…";
-            steamForm.Refresh(steamMode && active, room.InMatch);
+            steamForm.Refresh(steamActive, room.InMatch);
+            directIpCopyMenu?.Refresh(multiIpHost, listenPort, steamActive);
             string title = steamMode ? "Steam 房间" : "联机房间";
             status.text = active ? $"{title}   {room.Count}/4" : offline ? $"{title}   0/4" :
                 session.State == NetworkSessionState.Stopping ? "正在退出" : "正在连接";

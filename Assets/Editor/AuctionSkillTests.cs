@@ -17,6 +17,7 @@ namespace AuctionRemake.EditorTests
         private const string Data = "Assets/Data/SOdata/";
         private AuctionFlow flow;
         private AuctionCollectibleCatalog catalog;
+        private AuctionPhaseSettings settings;
         private CharacterSkillDefinition[] definitions;
         private readonly List<(int seat, string text)> notices = new();
         private readonly List<SkillContext> events = new();
@@ -36,8 +37,9 @@ namespace AuctionRemake.EditorTests
         /// <summary>固定四席角色，用真实传输格式检查快照中的私密字段。</summary>
         private void Create(int first, int second = 0, int third = 0, int fourth = 0)
         {
+            settings = AssetDatabase.LoadAssetAtPath<AuctionPhaseSettings>(Data + "AuctionPhaseSettings.asset");
             flow = new AuctionFlow(catalog, new System.Random(23), new GaplessBoardGenerator(),
-                AssetDatabase.LoadAssetAtPath<AuctionPhaseSettings>(Data + "AuctionPhaseSettings.asset"),
+                settings,
                 AssetDatabase.LoadAssetAtPath<AuctionClueCatalog>(Data + "AuctionClueCatalog.asset"),
                 AssetDatabase.LoadAssetAtPath<ClueDrawSettings>(Data + "ClueDrawSettings.asset"), definitions);
             flow.SetPlayers(new string[4], SeatCharacter.Draw(new[] { first, second, third, fourth }, _ => 2, new System.Random(5)));
@@ -95,19 +97,20 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(flow.GetClueSheet(0).levels.All(level => level >= 4));
             Assert.AreEqual(1, flow.GetClueSheet(3).purchaseLimit);
             int seq = flow.Progress.Sequence;
+            long entryFee = settings.EntryFee(0);
             int price = flow.GetClueSheet(3).price;
             Assert.Greater(price, 0);
             Assert.AreEqual(0, flow.GetClueSheet(2).price);
             Assert.IsTrue(flow.TryBuy(1, seq, 0, 0));
             Assert.IsTrue(flow.TryBuy(1, seq, 1, 0));
             Assert.IsFalse(flow.TryBuy(1, seq, 2, 0));
-            Assert.AreEqual(2 * price, flow.GetClueSheet(1).spent);
+            Assert.AreEqual(entryFee + 2 * price, flow.GetClueSheet(1).spent);
             Assert.IsTrue(flow.TryBuy(2, seq, 0, 0));
             Assert.AreEqual(0, flow.GetClueSheet(2).price);
             Assert.IsFalse(flow.TryBuy(2, seq, 0, 0));
             Assert.IsTrue(flow.TryBuy(2, seq, 1, 0));
             Assert.AreEqual(1, flow.GetClueSheet(2).freeRemaining);
-            Assert.AreEqual(0, flow.GetClueSheet(2).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(2).spent);
             flow.Tick(flow.Progress.Deadline);
             Assert.AreEqual(2, flow.GetClueSheet(2).reviewIds.Length);
             Assert.IsEmpty(flow.GetClueSheet(3).reviewIds);
@@ -122,12 +125,12 @@ namespace AuctionRemake.EditorTests
             seq = flow.Progress.Sequence;
             double now = flow.Progress.Deadline - 1;
             Assert.IsTrue(flow.TryBuy(2, seq, 0, now));
-            Assert.AreEqual(0, flow.GetClueSheet(2).spent);
+            Assert.AreEqual(entryFee, flow.GetClueSheet(2).spent);
             Assert.AreEqual(price, flow.GetClueSheet(2).price);
             Assert.AreEqual(2, flow.GetClueSheet(2).purchaseLimit);
             Assert.IsTrue(flow.TryBuy(2, seq, 1, now));
             Assert.IsFalse(flow.TryBuy(2, seq, 2, now));
-            Assert.AreEqual(price, flow.GetClueSheet(2).spent);
+            Assert.AreEqual(entryFee + price, flow.GetClueSheet(2).spent);
         }
 
         /// <summary>佩洛伊斯即使零余额也能从开局连续免费选购三条线索。</summary>

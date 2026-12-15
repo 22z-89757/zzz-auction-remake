@@ -24,6 +24,7 @@ namespace AuctionRemake.Gameplay
         [SerializeField] private AuctionPhaseSettings phaseSettings;
 
         private IBoardGenerator boardGenerator;
+        private IBoardValueEstimator valueEstimator;
         private bool syncSubscribed;
 
         /// <summary>获取当前已装配的服务端棋盘与线索流程；停服或未装配时为空。</summary>
@@ -38,10 +39,13 @@ namespace AuctionRemake.Gameplay
         /// <summary>获取当前绑定的主棋盘 UI 面板。</summary>
         public AuctionBoardPanel BoardPanel => boardPanel;
 
+        /// <summary>获取当前单局使用的棋盘估值器；未装配或未注入时为空。</summary>
+        public IBoardValueEstimator ValueEstimator => valueEstimator;
+
         /// <summary>主机与客户端在本地场景加载后接入共享界面，独立于服务端开局时机。</summary>
         internal void BindUI(GameUIManager gameUI)
         {
-            matchUI.Initialize(gameUI, boardPanel, disclosureSync);
+            matchUI.Initialize(gameUI, boardPanel, disclosureSync, ResolveValueEstimator());
         }
 
         /// <summary>全员加载后先建立席位路由，再由服务端流程生成棋盘并推送首批快照。</summary>
@@ -135,6 +139,24 @@ namespace AuctionRemake.Gameplay
                 TeardownServer();
                 AssembleServer();
             }
+        }
+
+        /// <summary>设置或替换棋盘估值策略；传入 null 时恢复默认估值器，并同步通知已绑定的对局界面刷新。</summary>
+        public void SetValueEstimator(IBoardValueEstimator estimator)
+        {
+            valueEstimator = estimator;
+            if (matchUI != null)
+                matchUI.SetValueEstimator(ResolveValueEstimator());
+        }
+
+        /// <summary>按当前藏品目录解析估值器实例；未外部指定时创建默认估值器。</summary>
+        private IBoardValueEstimator ResolveValueEstimator()
+        {
+            if (valueEstimator != null) return valueEstimator;
+            AuctionCollectibleCatalog activeCatalog = catalog != null ? catalog
+                : disclosureSync != null ? disclosureSync.Catalog : null;
+            valueEstimator = new BoardValueEstimator(activeCatalog);
+            return valueEstimator;
         }
 
         /// <summary>在代码或测试中设置藏品目录；用于动态创建装配根时替代 Inspector 序列化引用。</summary>

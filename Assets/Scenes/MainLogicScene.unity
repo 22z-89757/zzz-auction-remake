@@ -17264,6 +17264,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1932114978}
     m_Modifications:
+    - target: {fileID: 665626108150274490, guid: 847f932f656fec94a95694f73007fc34, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -3.5000489
+      objectReference: {fileID: 0}
+    - target: {fileID: 665626108150274490, guid: 847f932f656fec94a95694f73007fc34, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.24997711
+      objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -17290,7 +17298,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 184
+      value: 145.34
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_SizeDelta.y
@@ -17326,7 +17334,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 232
+      value: 270.66
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -17347,6 +17355,10 @@ PrefabInstance:
     - target: {fileID: 5493744572257144213, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_Name
       value: ChipMode
+      objectReference: {fileID: 0}
+    - target: {fileID: 6117035059904501897, guid: 847f932f656fec94a95694f73007fc34, type: 3}
+      propertyPath: m_Text
+      value: "\u591A\u4EBA\u6A21\u5F0F"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20678,7 +20690,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 0
+  m_Text: 200,000
 --- !u!222 &773553402
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -21041,6 +21053,8 @@ MonoBehaviour:
   enterButtonSurface: {fileID: 0}
   enterButtonLabel: {fileID: 0}
   enterButtonSheen: {fileID: 0}
+  entryFeeLabel: {fileID: 773553401}
+  recommendedCapitalLabel: {fileID: 1944610782}
   isLocked: 0
   lockedOverlay: {fileID: 0}
   lockedBadgeTransform: {fileID: 0}
@@ -27525,7 +27539,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 224
+      value: 140
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_SizeDelta.y
@@ -27561,7 +27575,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 396
+      value: 480
       objectReference: {fileID: 0}
     - target: {fileID: 1863324356034004478, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -27585,7 +27599,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6117035059904501897, guid: 847f932f656fec94a95694f73007fc34, type: 3}
       propertyPath: m_Text
-      value: "\u8DE8\u5C40\u57DF\u7F51\u8054\u673A\u6B63\u5728\u5F00\u53D1\u4E2D"
+      value: "steam\u8054\u673A"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -54799,7 +54813,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\xB7 \u8DE8\u5C40\u57DF\u7F51\u8054\u673A\u6B63\u5728\u5F00\u53D1\u4E2D"
+  m_Text: "\xB7 steam\u8054\u673A"
 --- !u!222 &1828074588
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -56724,6 +56738,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9913a5888a467cd40807f6006cd7d1e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.UI.Lobby.AuctionLobbyVisualController
+  phaseSettings: {fileID: 11400000, guid: d2b5d675fae44d0c8db33d78adeaacf9, type: 2}
   hallCards:
   - {fileID: 779422333}
   - {fileID: 2016189430}
@@ -58219,7 +58234,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 300,000
+  m_Text: 16,000,000
 --- !u!222 &1944610783
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -61258,6 +61273,8 @@ MonoBehaviour:
   enterButtonSurface: {fileID: 0}
   enterButtonLabel: {fileID: 0}
   enterButtonSheen: {fileID: 0}
+  entryFeeLabel: {fileID: 152902347}
+  recommendedCapitalLabel: {fileID: 719182229}
   isLocked: 1
   lockedOverlay: {fileID: 882171484}
   lockedBadgeTransform: {fileID: 836338883}
@@ -63635,6 +63652,8 @@ MonoBehaviour:
   enterButtonSurface: {fileID: 0}
   enterButtonLabel: {fileID: 0}
   enterButtonSheen: {fileID: 0}
+  entryFeeLabel: {fileID: 357105503}
+  recommendedCapitalLabel: {fileID: 1089296299}
   isLocked: 1
   lockedOverlay: {fileID: 352446352}
   lockedBadgeTransform: {fileID: 885013145}

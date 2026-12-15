@@ -23,6 +23,10 @@ namespace AuctionRemake.UI.Lobby
         [SerializeField] private Text enterButtonLabel;
         [SerializeField] private GameObject enterButtonSheen;
 
+        [Header("场次费用显示")]
+        [SerializeField] private Text entryFeeLabel;
+        [SerializeField] private Text recommendedCapitalLabel;
+
         [Header("开发锁定封条")]
         [SerializeField] private bool isLocked;
         [SerializeField] private GameObject lockedOverlay;
@@ -97,6 +101,15 @@ namespace AuctionRemake.UI.Lobby
         private void OnDestroy()
         {
             KillLocalTweens();
+        }
+
+        /// <summary>按配置刷新卡片上的入场费与推荐本金文本，避免硬编码在大厅场景中。</summary>
+        public void SetFeeDisplay(int entryFee, int recommendedCapital)
+        {
+            if (entryFeeLabel != null)
+                entryFeeLabel.text = entryFee.ToString("N0");
+            if (recommendedCapitalLabel != null)
+                recommendedCapitalLabel.text = recommendedCapital.ToString("N0");
         }
 
         /// <summary>切换卡片的锁定封存状态；锁定时自动关闭选中高亮、徽章浮动与悬停抬升。</summary>

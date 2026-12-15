@@ -23,6 +23,7 @@ namespace AuctionRemake.UI
         private readonly CountdownTicks countdownTicks = new();
         [SerializeField] private GameObject settlement;
         [SerializeField] private AuctionBoardPanel settlementBoard;
+        [SerializeField] private SettlementItemPricePopup itemPricePopupPrefab;
         [SerializeField] private GameObject settlementPreview;
         [SerializeField] private GameObject reward;
         [SerializeField] private Text phaseLabel;
@@ -44,6 +45,7 @@ namespace AuctionRemake.UI
         private GameUIManager gameUI;
         private AuctionBoardPanel board;
         private BoardDisclosureSync sync;
+        private IBoardValueEstimator valueEstimator;
         private Text phaseSummary;
         private AuctionProgress displayed;
         private int shownSeconds = -1;
@@ -51,19 +53,23 @@ namespace AuctionRemake.UI
         private bool playedMatchStart;
         private int announcedRushSeat = -1;
         private SkillNotificationPanel skillPanel;
+        private SettlementItemPricePopup itemPricePopup;
         private int skillMatchId;
         private SeatCharacter[] portraitCharacters;
 
-        /// <summary>每次棋盘场景加载时绑定导航和当前玩家的地块检索入口。</summary>
-        internal void Initialize(GameUIManager ui, AuctionBoardPanel panel, BoardDisclosureSync source)
+        /// <summary>每次棋盘场景加载时由装配根注入导航、棋盘面板、同步源与估值器。</summary>
+        internal void Initialize(GameUIManager ui, AuctionBoardPanel panel, BoardDisclosureSync source, IBoardValueEstimator estimator)
         {
             gameUI = ui;
             board = panel;
             sync = source;
+            valueEstimator = estimator;
             playedMatchStart = false;
             announcedRushSeat = -1;
             phaseTransition.Initialize(transition);
             board.CatalogRequested += HandleBoardCatalogRequested;
+            if (settlementBoard != null)
+                settlementBoard.TileSelected += HandleSettlementTileSelected;
             settlementPreview.SetActive(false);
             gameUI.BindBoardNavigation(navigation);
             cluePanel.Initialize(gameUI.BindButtonClickSounds);
@@ -133,8 +139,10 @@ namespace AuctionRemake.UI
         private void OnDestroy()
         {
             if (skillPanel != null) skillPanel.Clear();
+            if (itemPricePopup != null) itemPricePopup.Hide(true);
             if (rushButton != null) rushButton.onClick.RemoveListener(OnRush);
             if (board != null) board.CatalogRequested -= HandleBoardCatalogRequested;
+            if (settlementBoard != null) settlementBoard.TileSelected -= HandleSettlementTileSelected;
             if (sync != null)
             {
                 sync.ProgressChanged -= DisplayProgress;
@@ -153,6 +161,32 @@ namespace AuctionRemake.UI
             gameUI.OpenCatalog(search);
         }
 
+        /// <summary>点击结算棋盘中的藏品格时，在点击格子上方弹出或切换浮动价格小窗。</summary>
+        private void HandleSettlementTileSelected(AuctionBoardItemTile tile)
+        {
+            if (tile == null || tile.BoundItem == null || !tile.BoundItem.Value.HasValue)
+                return;
+            if (itemPricePopupPrefab == null || settlement == null)
+                return;
+
+            if (itemPricePopup == null)
+            {
+                Transform host = settlement.transform.Find("Layout") ?? settlement.transform;
+                itemPricePopup = Instantiate(itemPricePopupPrefab, host, false);
+                itemPricePopup.name = itemPricePopupPrefab.name;
+            }
+
+            if (itemPricePopup.ToggleOrShow(tile, settlementBoard != null ? settlementBoard.QualityPalette : null))
+                gameUI?.PlayBoardTileInspect();
+        }
+
+        /// <summary>替换当前使用的估值器，并在界面已初始化时立即触发估值文本刷新。</summary>
+        internal void SetValueEstimator(IBoardValueEstimator estimator)
+        {
+            valueEstimator = estimator;
+            if (sync != null && estimate != null) RefreshEstimate();
+        }
+
         /// <summary>视图到达后按已授权信息更新估值，报价刷新无需重新扫描目录。</summary>
         private void BindEstimate(BoardView view)
         {
@@ -166,37 +200,13 @@ namespace AuctionRemake.UI
             if (view != null) view.Changed -= RefreshEstimate;
         }
 
-        /// <summary>仅统计已揭示单件，以可见字段筛选目录上下限，不把未知藏品当成已知价值。</summary>
+        /// <summary>委托装配根注入的估值器计算区间并更新界面文本。</summary>
         private void RefreshEstimate()
         {
-            long low = 0, high = 0;
-            if (sync.View != null)
-            {
-                foreach (var item in sync.View.GetVisibleItems())
-                {
-                    if (item.Value.HasValue)
-                    {
-                        low += item.Value.Value;
-                        high += item.Value.Value;
-                        continue;
-                    }
-                    int? cells = item.OccupiedCells ?? item.Outline?.Count;
-                    int min = int.MaxValue, max = 0;
-                    foreach (var entry in sync.Catalog.Entries)
-                    {
-                        if ((item.CollectibleId.HasValue && item.CollectibleId != entry.Id) ||
-                            (item.Quality.HasValue && item.Quality != entry.Quality) ||
-                            (item.Category.HasValue && item.Category != entry.CategoryId) ||
-                            (cells.HasValue && cells != entry.OccupiedCells)) continue;
-                        min = Mathf.Min(min, entry.Value);
-                        max = Mathf.Max(max, entry.Value);
-                    }
-                    if (min == int.MaxValue) continue;
-                    low += min;
-                    high += max;
-                }
-            }
-            estimate.text = high == 0 ? "—" : low == high ? $"{low:N0}" : $"{low:N0}  ~  {high:N0}";
+            BoardValueEstimate result = valueEstimator != null && sync != null
+                ? valueEstimator.Estimate(sync.View)
+                : BoardValueEstimate.Empty;
+            estimate.text = !result.HasValue ? "—" : result.IsExact ? $"{result.Low:N0}" : $"{result.Low:N0}  ~  {result.High:N0}";
         }
 
         /// <summary>仅接收服务端阶段快照，确认人数变化不重置倒计时或关闭线索记录。</summary>
@@ -258,10 +268,12 @@ namespace AuctionRemake.UI
                 board.SetUpdatesPaused(true);
                 settlementBoard.BindView(sync.View);
                 ShowSettlement();
+                gameUI.PlaySettleReveal();
                 return;
             }
             if (settlementBoard.BoundView != null)
             {
+                if (itemPricePopup != null) itemPricePopup.Hide(true);
                 settlement.SetActive(false);
                 reward.SetActive(false);
                 settlementBoard.UnbindView();
@@ -422,6 +434,7 @@ namespace AuctionRemake.UI
         /// <summary>结算完成后切换到奖励界面。</summary>
         public void ShowReward()
         {
+            if (itemPricePopup != null) itemPricePopup.Hide(true);
             settlement.SetActive(false);
             reward.SetActive(true);
         }

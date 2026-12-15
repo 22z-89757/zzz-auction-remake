@@ -37509,6 +37509,7 @@ MonoBehaviour:
   estimateTitle: {fileID: 1091790140}
   settlement: {fileID: 486023871}
   settlementBoard: {fileID: 58248520}
+  itemPricePopupPrefab: {fileID: 1602671859994897555, guid: a2af66ac969a28a48b92c60a75f7142e, type: 3}
   settlementPreview: {fileID: 1318543621}
   reward: {fileID: 1931354411}
   phaseLabel: {fileID: 399332990}

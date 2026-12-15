@@ -34,6 +34,8 @@ MonoBehaviour:
   rareClueBidVolume: 0.8
   finalBid: {fileID: 8300000, guid: 931afb8b3c793da449aef63d0aa62677, type: 3}
   finalBidVolume: 0.85
+  settleReveal: {fileID: 8300000, guid: 5a046fab20c7d35408cd21b34d5d2ddb, type: 3}
+  settleRevealVolume: 0.95
   boardTileInspect: {fileID: 8300000, guid: 2c994e42d3657a64c8bd9b36aafe4f90, type: 3}
   boardTileInspectVolume: 0.9
   countdownTick: {fileID: 8300000, guid: 222735412acc97548ade5ae1c8ef3624, type: 3}

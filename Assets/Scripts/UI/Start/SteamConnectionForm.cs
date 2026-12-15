@@ -58,19 +58,25 @@ namespace AuctionRemake.UI.Start
             joinLabel.text = busy && !host ? "正在加入…" : "加入房间";
         }
 
-        /// <summary>在建房时隐藏地址，加入时允许粘贴完整的 Steam 大厅编号。</summary>
+        /// <summary>按联机方式与房主/成员身份切换可见字段：Steam 建房隐藏地址，直连加入合并为单格 IP:端口。</summary>
         internal void Show(bool steam, bool host)
         {
             SetProgress(false, host);
+            bool showPort = !steam && host;
+            bool fullWidthAddress = steam || !host;
             tag.text = steam ? "STEAM" : "DIRECT LAN";
             note.text = steam ? "· Steam 好友联机" : "· 局域网 IP 直连";
-            tip.text = steam ? "按 ESC 取消并返回开始界面" : "支持直接粘贴「IP:端口」自动拆分 · 按 ESC 返回开始界面";
-            addressLabel.text = steam ? "Steam 房间号" : "房间 IP 地址";
-            portLabel.gameObject.SetActive(!steam);
-            port.gameObject.SetActive(!steam);
+            tip.text = steam
+                ? "按 ESC 取消并返回开始界面"
+                : host
+                    ? "默认 0.0.0.0 监听全部网卡 · 按 ESC 返回开始界面"
+                    : "直接粘贴房主复制的「IP:端口」（省略端口默认 7777）· 按 ESC 返回开始界面";
+            addressLabel.text = steam ? "Steam 房间号" : host ? "房间 IP 地址" : "房间地址（IP:端口）";
+            portLabel.gameObject.SetActive(showPort);
+            port.gameObject.SetActive(showPort);
             addressLabel.gameObject.SetActive(!steam || !host);
             address.gameObject.SetActive(!steam || !host);
-            ((RectTransform)address.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, steam ? 610 : 412);
+            ((RectTransform)address.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fullWidthAddress ? 610 : 412);
         }
 
         /// <summary>在原有两按钮区域内切换为三按钮布局，单人和 IP 模式恢复原样。</summary>
