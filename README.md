@@ -33,6 +33,8 @@
 
 ![珍贵线索拍卖与藏品估值](docs/screenshots/auction.png)
 
+![藏品图鉴与轮廓、稀有度和类型筛选](docs/screenshots/catalog.png)
+
 ## 免责声明
 
 本项目为个人的练手项目，与官方无关，仅供学习与交流。
