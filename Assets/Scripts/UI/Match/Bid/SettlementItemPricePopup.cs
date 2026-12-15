@@ -177,7 +177,7 @@ namespace AuctionRemake.UI
 
             if (priceLabel != null)
             {
-                priceLabel.text = item.Value.HasValue ? item.Value.Value.ToString("N0") : "—";
+                NumberText.Set(priceLabel, item.Value.HasValue ? NumberText.Format(item.Value.Value) : "—");
                 priceLabel.color = PriceGoldColor;
             }
         }

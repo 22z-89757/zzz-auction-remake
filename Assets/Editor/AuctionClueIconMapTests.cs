@@ -62,11 +62,11 @@ namespace AuctionRemake.EditorTests
                 tileData.ApplyModifiedPropertiesWithoutUndo();
                 var image = (Image)tileData.FindProperty("icon").objectReferenceValue;
                 var offer = new RareOffer { effects = combined, level = 2, leader = -1 };
-                tile.Place(0, 0);
+                tile.PlaceInList(0);
                 tile.ShowBid(offer, 0, "", false, false, 1000, () => { });
                 Assert.AreEqual(replacement, image.sprite);
                 var tint = image.color;
-                tile.Place(0, 0);
+                tile.PlaceInList(0);
                 offer.effects = Effect.Outline;
                 offer.level = 6;
                 tile.ShowBid(offer, 0, "", false, false, 1000, () => { });

@@ -137,7 +137,7 @@ namespace AuctionRemake.EditorTests
             int fee = settings.RushFee(3, 0);
             var flow = CreateFlow();
             flow.StartMatch(new BoardGenerationRequest(6, 5, 24, 13), 15, 0,
-                new long[] { entryFee + fee - 1, entryFee + fee + settings.CluePrice, entryFee + fee, settings.OpeningBalance },
+                new long[] { entryFee + fee - 1, entryFee + fee + settings.CluePrice, entryFee + fee, settings.PlayerProfile.InitialBalance },
                 hallIndex: 0);
 
             AdvanceUntil(flow, 3, AuctionPhase.PersonalClue);

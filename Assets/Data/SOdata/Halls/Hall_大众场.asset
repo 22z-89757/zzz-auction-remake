@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: "Hall_\u5927\u4F17\u573A"
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionHallSettings
   hallName: "\u5927\u4F17\u573A"
-  entryFee: 600000
-  recommendedCapital: 16000000
-  cluePrice: 90000
-  rareOpeningPrice: 90000
-  rareIncrement: 60000
-  rushFees: c0270900e0930400
+  entryFee: 60000
+  recommendedCapital: 15000000
+  cluePrice: 9000
+  rareOpeningPrice: 9000
+  rareIncrement: 6000
+  rushFees: e0930400a0860100
   finalOpeningPrice: 800000
   finalIncrement: 200000
   finalAdjustStep: 200000

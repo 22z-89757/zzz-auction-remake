@@ -205,11 +205,11 @@ namespace AuctionRemake.UI
         private void RefreshStats()
         {
             var data = saves.Data;
-            balanceLabel.text = data.coinBalance.ToString("N0");
+            NumberText.Set(balanceLabel, NumberText.Format(data.coinBalance));
             double rate = data.totalMatches == 0 ? 0 : 100d * data.totalWins / data.totalMatches;
-            winRateLabel.text = $"{rate:F1}%";
-            profitLabel.text = data.totalNetProfit.ToString("N0");
-            bestLabel.text = data.bestNetProfit.ToString("N0");
+            NumberText.Set(winRateLabel, $"{rate:F1}%");
+            NumberText.Set(profitLabel, NumberText.Format(data.totalNetProfit));
+            NumberText.Set(bestLabel, NumberText.Format(data.bestNetProfit));
             if (session != null && room != null && sceneFlow != null)
                 RefreshStartButton();
         }

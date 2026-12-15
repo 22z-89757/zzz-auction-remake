@@ -90,8 +90,8 @@ namespace AuctionRemake.UI
             if (seconds != shown || extended)
             {
                 shown = seconds;
-                number.text = seconds.ToString("00");
                 number.fontSize = urgent ? 64 : 46;
+                NumberText.Set(number, seconds.ToString("00"));
             }
             float flash = Mathf.Clamp01((flashUntil - Time.unscaledTime) / 0.32f);
             float pulse = urgent ? Mathf.Clamp01(1 - (float)(seconds - left) * 5) : 0;

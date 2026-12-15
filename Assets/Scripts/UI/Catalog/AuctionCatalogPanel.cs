@@ -231,7 +231,7 @@ namespace AuctionRemake.UI
                                   selectedQualities == AuctionCatalogQualityFilter.None &&
                                   selectedCategories == AuctionCatalogCategoryFilter.None
                 ? "所有藏品平均价值" : "当前藏品平均价值";
-            averageValue.text = result.AverageDisplay;
+            NumberText.Set(averageValue, result.AverageDisplay);
             emptyMessage.SetActive(result.Indices.Count == 0);
 
             RecycleOutside(0, 0);

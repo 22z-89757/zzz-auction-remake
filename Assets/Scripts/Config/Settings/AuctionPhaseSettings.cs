@@ -19,8 +19,8 @@ namespace AuctionRemake.Data
         [SerializeField, Min(1), InspectorName("最终拍卖每人出价次数")] private int finalBidLimit = 5;
         [SerializeField, Min(0.1f), InspectorName("阶段切换（秒）")] private float transition = 1.5f;
 
-        [Header("全局默认")]
-        [SerializeField, Min(0), InspectorName("默认开局余额（测试/无存档回退）")] private int openingBalance = 9510197;
+        [Header("玩家档案")]
+        [SerializeField, InspectorName("玩家初始配置")] private PlayerProfileSettings playerProfile;
 
         [Header("各场次数值配置（按大厅顺序扩展）")]
         [SerializeField, InspectorName("场次配置列表")] private List<AuctionHallSettings> halls = new();
@@ -28,7 +28,8 @@ namespace AuctionRemake.Data
         public IReadOnlyList<AuctionHallSettings> Halls => halls;
         public int FinalExtensionSeconds => Mathf.Max(0, finalExtensionSeconds);
         public int FinalBidLimit => Mathf.Max(1, finalBidLimit);
-        public int OpeningBalance => Mathf.Max(0, openingBalance);
+        public PlayerProfileSettings PlayerProfile => playerProfile != null ? playerProfile :
+            throw new System.InvalidOperationException("请在 AuctionPhaseSettings 中绑定玩家初始配置 PlayerProfileSettings。");
         public int PersonalClue => Mathf.Max(1, personalClue);
         public int ClueReview => Mathf.Max(1, clueReview);
         public int RareClueAuction => Mathf.Max(1, rareClueAuction);

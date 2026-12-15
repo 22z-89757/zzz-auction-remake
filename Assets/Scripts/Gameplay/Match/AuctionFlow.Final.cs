@@ -17,6 +17,10 @@ namespace AuctionRemake.Gameplay.Board
         public long[] prices;
         public long value;
         public long[] profits;
+        public int participantSeats;
+
+        /// <summary>区分本局参拍者和空位，零收益或暂时离线仍是参拍者。</summary>
+        public bool HasParticipant(int seat) => (participantSeats & (1 << seat)) != 0;
     }
 
     /// <summary>最终拍卖共用一件拍品，由服务端维护出价次数和成交结果。</summary>
@@ -75,13 +79,17 @@ namespace AuctionRemake.Gameplay.Board
             Advance(Progress.ActiveSeats, now);
         }
 
-        /// <summary>从原始余额独立计算收支，重复补发不重复扣款。超额返还按整数向下取整。</summary>
+        /// <summary>获拍者承担成交价和自身投入，其余参拍者各得净亏损的四分之一，再扣各自投入。</summary>
         private long NetProfit(int seat)
         {
-            long profit = -spent[seat];
-            if (!completed || finalLot?.State != AuctionLotState.Sold) return profit;
-            long difference = finalValue - finalLot.CurrentPrice;
-            return profit + (seat == finalLot.LeaderSeat ? difference : Math.Max(0L, -difference) / 4);
+            if ((participantSeats & (1 << seat)) == 0) return 0;
+            if (!completed || finalLot?.State != AuctionLotState.Sold) return -spent[seat];
+            int winner = finalLot.LeaderSeat;
+            long winnerProfit = finalValue - finalLot.CurrentPrice - spent[winner];
+            if (seat == winner) return winnerProfit;
+            // 固定除以四并舍去余数，空位不分配，也不把空位份额摊给其他人。
+            long refund = Math.Max(0L, -winnerProfit) / 4;
+            return refund - spent[seat];
         }
 
         /// <summary>复制排名数据，避免后续报价改写旧快照或在过渡中提前泄露价值。</summary>
@@ -90,6 +98,7 @@ namespace AuctionRemake.Gameplay.Board
             if (finalLot == null) return null;
             return new FinalOffer
             {
+                participantSeats = this.participantSeats,
                 leader = finalLot.LeaderSeat, current = finalLot.CurrentPrice, next = finalLot.NextPrice,
                 increment = finalLot.MinimumIncrement,
                 adjustDeltas = (long[])(finalAdjustDeltas ?? phaseSettings.FinalAdjustDeltas(finalHall)).Clone(),

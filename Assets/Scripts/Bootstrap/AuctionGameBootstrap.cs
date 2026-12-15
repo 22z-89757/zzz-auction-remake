@@ -26,7 +26,7 @@ namespace AuctionRemake.Gameplay
         private void Awake()
         {
             NetworkSession session = connection.Session;
-            var saves = new PlayerSaveService(PlayerSaveService.GetDirectory());
+            var saves = new PlayerSaveService(PlayerSaveService.GetDirectory(), lobby.PhaseSettings.PlayerProfile.InitialBalance);
             room.Initialize(session.Manager, lobby, saves, gameUI.Characters);
             connectionPanel.Initialize(connection, steamConnection, room, saves);
             gameUI.Initialize(session, room, sceneFlow, saves, lobby);

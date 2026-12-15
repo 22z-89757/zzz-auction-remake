@@ -53,12 +53,6 @@ namespace AuctionRemake.UI
                 rushLabel.resizeTextMaxSize = rushLabel.fontSize;
                 rushLabel.resizeTextMinSize = 14;
             }
-            if (rushCostLabel != null)
-            {
-                rushCostLabel.resizeTextForBestFit = true;
-                rushCostLabel.resizeTextMaxSize = rushCostLabel.fontSize;
-                rushCostLabel.resizeTextMinSize = 14;
-            }
             drawerOrigin = drawer.anchoredPosition;
             history = UnityEngine.Object.Instantiate(historySource, rush.transform.parent);
             ((RectTransform)history.transform).anchoredPosition = new Vector2(432, 0);
@@ -68,12 +62,6 @@ namespace AuctionRemake.UI
             leadingColor = surfaces[0].color;
             normalColor = surfaces[1].color;
             status.color = new Color32(27, 23, 21, 255);
-            heading.rectTransform.anchoredPosition = new Vector2(55, 0);
-            heading.rectTransform.sizeDelta = new Vector2(175, 47);
-            highest.rectTransform.sizeDelta = new Vector2(170, 47);
-            highest.resizeTextForBestFit = true;
-            highest.resizeTextMaxSize = 27;
-            highest.resizeTextMinSize = 14;
             // 预览用的确认按钮原来直通结算，联机只发送报价。
             confirm.onClick = new Button.ButtonClickedEvent();
             confirm.onClick.AddListener(() => Submit(amount));
@@ -97,13 +85,6 @@ namespace AuctionRemake.UI
             {
                 int index = i;
                 adjust[i].onClick.AddListener(() => AdjustDraft(index));
-                var label = adjust[i].GetComponentInChildren<Text>(true);
-                if (label != null)
-                {
-                    label.resizeTextForBestFit = true;
-                    label.resizeTextMaxSize = label.fontSize;
-                    label.resizeTextMinSize = 14;
-                }
                 var juice = EnsureComponent<UIButtonJuice>(adjust[i].gameObject);
                 var feedback = EnsureComponent<AuctionAdjustButtonFeedback>(adjust[i].gameObject);
                 feedback.Initialize(juice);
@@ -138,7 +119,7 @@ namespace AuctionRemake.UI
                 rush.interactable = false;
                 string owner = sheet.names != null && sheet.rushSeat < sheet.names.Length ? sheet.names[sheet.rushSeat] : "";
                 if (rushLabel != null) rushLabel.text = string.IsNullOrEmpty(owner) ? "已抢拍" : $"{owner} 已抢拍";
-                if (rushCostLabel != null) rushCostLabel.text = sheet.rushFee > 0 ? sheet.rushFee.ToString("N0") : "—";
+                if (rushCostLabel != null) NumberText.Set(rushCostLabel, sheet.rushFee > 0 ? NumberText.Format(sheet.rushFee) : "—");
                 return;
             }
             if (round < 3)
@@ -150,7 +131,7 @@ namespace AuctionRemake.UI
             }
             rush.interactable = sheet.canRush && !expired;
             if (rushLabel != null) rushLabel.text = "提前竞拍";
-            if (rushCostLabel != null) rushCostLabel.text = sheet.rushFee.ToString("N0");
+            if (rushCostLabel != null) NumberText.Set(rushCostLabel, NumberText.Format(sheet.rushFee));
         }
 
         /// <summary>同步排名和按钮，报价过低时抬至最低价，保留仍有效的手动输入。</summary>
@@ -164,19 +145,22 @@ namespace AuctionRemake.UI
             bool changed = !entering && leader != offer.leader;
             leader = offer.leader;
             heading.text = leader < 0 ? "起拍价" : "当前最高价";
-            highest.text = (leader < 0 ? offer.next : offer.current).ToString("N0");
+            NumberText.Set(highest, NumberText.Format(leader < 0 ? offer.next : offer.current));
             int rank = 0;
             foreach (int i in Enumerable.Range(0, rows.Length).OrderByDescending(i => offer.prices[i]))
             {
                 var row = rows[i];
                 row.DOKill();
+                bool participant = offer.HasParticipant(i);
+                row.gameObject.SetActive(participant);
+                if (!participant) continue;
                 if (entering) row.anchoredPosition = slots[rank];
                 else row.DOAnchorPos(slots[rank], 0.22f).SetEase(Ease.OutCubic).SetLink(row.gameObject);
                 ranks[i].text = RankNames[rank++];
                 surfaces[i].color = i == leader ? leadingColor : normalColor;
                 prices[i].DOKill();
                 names[i + rows.Length].text = (i == seat ? "我 · " : "") + sheet.names[i];
-                prices[i].text = offer.prices[i] == 0 ? "—" : offer.prices[i].ToString("N0");
+                NumberText.Set(prices[i], offer.prices[i] == 0 ? "—" : NumberText.Format(offer.prices[i]));
                 var color = i == leader ? new Color32(250, 199, 75, 255) : new Color32(230, 230, 230, 255);
                 ranks[i].color = prices[i].color = color;
                 if (i == leader && changed)
@@ -185,10 +169,10 @@ namespace AuctionRemake.UI
             for (int i = 0; i < adjust.Length; i++)
             {
                 long delta = GetAdjustDelta(offer, i);
-                adjust[i].GetComponentInChildren<Text>(true).text = delta.ToString("+#,0;-#,0;0");
+                NumberText.Set(adjust[i].GetComponentInChildren<Text>(true), NumberText.Format(delta, signed: true));
                 adjustFeedbacks?[i]?.ConfigureAccent(delta, IsLargeAdjustStep(offer, i, delta));
             }
-            status.text = $"{(overtaken ? "已被超价    " : "")}剩余出价次数    {offer.remaining}";
+            NumberText.Set(status, $"{(overtaken ? "已被超价    " : "")}剩余出价次数    {offer.remaining}");
             if (entering) ResetDraftFeedback();
             Edit(entering ? offer.next : Math.Max(amount, offer.next), entering);
         }
@@ -239,9 +223,9 @@ namespace AuctionRemake.UI
             string reason = expired ? "已截止" : offer.leader == sync.LocalSeat ? "你正在领先" :
                 offer.remaining == 0 ? "次数已用尽" : offer.next > balance ? "余额不足" : null;
             bool enabled = reason == null;
-            draft.text = $"待出价    <color=#FAC74B>{amount:N0}</color>";
+            NumberText.Set(draft, $"待出价    <color=#FAC74B>{NumberText.Format(amount)}</color>");
             confirm.GetComponentInChildren<Text>(true).text = reason ?? "确认出价";
-            minimum.GetComponentInChildren<Text>(true).text = $"最低出价  {offer.next:N0}";
+            NumberText.Set(minimum.GetComponentInChildren<Text>(true), $"最低出价  {NumberText.Format(offer.next)}");
             minimum.interactable = enabled;
             confirm.interactable = enabled && amount <= balance;
             reset.interactable = enabled && amount != offer.next;

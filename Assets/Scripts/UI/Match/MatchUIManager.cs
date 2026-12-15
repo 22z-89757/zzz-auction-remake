@@ -52,6 +52,7 @@ namespace AuctionRemake.UI
         private Color continueTextColor;
         private bool playedMatchStart;
         private int announcedRushSeat = -1;
+        private bool rushNoticePending;
         private SkillNotificationPanel skillPanel;
         private SettlementItemPricePopup itemPricePopup;
         private int skillMatchId;
@@ -66,11 +67,13 @@ namespace AuctionRemake.UI
             valueEstimator = estimator;
             playedMatchStart = false;
             announcedRushSeat = -1;
+            rushNoticePending = false;
             phaseTransition.Initialize(transition);
             board.CatalogRequested += HandleBoardCatalogRequested;
             if (settlementBoard != null)
                 settlementBoard.TileSelected += HandleSettlementTileSelected;
             settlementPreview.SetActive(false);
+            history.SetActive(false);
             gameUI.BindBoardNavigation(navigation);
             cluePanel.Initialize(gameUI.BindButtonClickSounds);
             // 顶部圆形区域也要容纳三个汉字。
@@ -190,14 +193,22 @@ namespace AuctionRemake.UI
         /// <summary>视图到达后按已授权信息更新估值，报价刷新无需重新扫描目录。</summary>
         private void BindEstimate(BoardView view)
         {
-            if (view != null) view.Changed += RefreshEstimate;
+            if (view != null) view.Changed += RefreshDisclosure;
+            RefreshDisclosure();
+        }
+
+        /// <summary>新线索到达时同步刷新估值和正在查看的历史抽屉。</summary>
+        private void RefreshDisclosure()
+        {
             RefreshEstimate();
+            if (history != null && history.activeInHierarchy && sync?.View != null)
+                cluePanel.RefreshHistory(sync.View, resetScroll: false);
         }
 
         /// <summary>释放旧棋盘的估值监听。</summary>
         private void UnbindEstimate(BoardView view)
         {
-            if (view != null) view.Changed -= RefreshEstimate;
+            if (view != null) view.Changed -= RefreshDisclosure;
         }
 
         /// <summary>委托装配根注入的估值器计算区间并更新界面文本。</summary>
@@ -206,34 +217,32 @@ namespace AuctionRemake.UI
             BoardValueEstimate result = valueEstimator != null && sync != null
                 ? valueEstimator.Estimate(sync.View)
                 : BoardValueEstimate.Empty;
-            estimate.text = !result.HasValue ? "—" : result.IsExact ? $"{result.Low:N0}" : $"{result.Low:N0}  ~  {result.High:N0}";
+            NumberText.Set(estimate, !result.HasValue ? "—" : result.IsExact ? NumberText.Format(result.Low) :
+                $"{NumberText.Format(result.Low)}  ~  {NumberText.Format(result.High)}");
         }
 
-        /// <summary>仅接收服务端阶段快照，确认人数变化不重置倒计时或关闭线索记录。</summary>
+        /// <summary>按服务端快照刷新底层阶段，已打开的线索记录由玩家自行关闭。</summary>
         private void DisplayProgress(AuctionProgress progress)
         {
             bool phaseChanged = displayed.Sequence != progress.Sequence;
-            if (phaseChanged)
-            {
-                history.SetActive(false);
-                gameUI.CloseCharacters();
-            }
+            if (phaseChanged) gameUI.CloseCharacters();
             displayed = progress;
             if (!playedMatchStart && progress.Phase != AuctionPhase.Waiting && progress.Phase != AuctionPhase.Settlement)
             {
                 playedMatchStart = true;
                 gameUI.PlayMatchStart();
             }
-            // 主界面、竞价和结算的四席标签均使用开局时的昵称。
+            // 结算席位由结算面板按实际名单单独排列。
             if (sync.Clues != null)
             {
-                for (int i = 0; i < nicknameLabels.Length; i++)
+                for (int i = 0; i < 2 * BoardDisclosure.SeatCount; i++)
                     DisplaySeat(i, i % BoardDisclosure.SeatCount);
-                if (sync.Clues.rushSeat < 0) announcedRushSeat = -1;
-                else if (announcedRushSeat != sync.Clues.rushSeat)
+                // 仅在服务端首次确认抢拍时通知全场，后续阶段快照不重复提示。
+                if (announcedRushSeat != sync.Clues.rushSeat)
                 {
                     announcedRushSeat = sync.Clues.rushSeat;
-                    gameUI.PlayRushTrigger();
+                    rushNoticePending = announcedRushSeat >= 0;
+                    if (rushNoticePending) gameUI.PlayRushTrigger();
                 }
             }
             bool bidding = progress.Phase == AuctionPhase.FinalAuction;
@@ -335,7 +344,7 @@ namespace AuctionRemake.UI
             }
         }
 
-        /// <summary>本地只刷新过渡动画或倒计时，阶段切换以服务端消息为准。</summary>
+        /// <summary>刷新左上角提示、过渡动画和倒计时，阶段切换以服务端消息为准。</summary>
         private void Update()
         {
             if (sync == null) return;
@@ -345,15 +354,28 @@ namespace AuctionRemake.UI
                 skillPanel.Clear();
                 skillMatchId = match;
             }
-            while (skillPanel.HasRoom && sync.Clues != null && sync.LocalSeat >= 0 &&
-                   sync.TryTakeSkillNotice(out string text))
-            {
-                var role = sync.Clues.characters[sync.LocalSeat];
-                skillPanel.Show(gameUI.Characters.PortraitOf(role.id, role.variant), text);
-            }
+            if (sync.Clues != null && sync.LocalSeat >= 0) ShowPendingNotices(sync.Clues);
             if (displayed.Phase == AuctionPhase.Transition)
                 phaseTransition.Render(displayed, sync.ServerNow);
             else if (displayed.Deadline > 0) RefreshCountdown();
+        }
+
+        /// <summary>抢拍优先使用下一个空位，按发起席位取昵称和头像；技能提示仍使用本席头像。</summary>
+        private void ShowPendingNotices(ClueSheet sheet)
+        {
+            if (rushNoticePending && skillPanel.HasRoom)
+            {
+                var role = sheet.characters[announcedRushSeat];
+                string name = sheet.names[announcedRushSeat];
+                if (string.IsNullOrWhiteSpace(name)) name = $"玩家 {announcedRushSeat + 1}";
+                skillPanel.Show(gameUI.Characters.PortraitOf(role.id, role.variant), $"{name}\n发起抢拍", playSkillSound: false);
+                rushNoticePending = false;
+            }
+            while (skillPanel.HasRoom && sync.TryTakeSkillNotice(out string text))
+            {
+                var role = sheet.characters[sync.LocalSeat];
+                skillPanel.Show(gameUI.Characters.PortraitOf(role.id, role.variant), text);
+            }
         }
 
         /// <summary>使用服务端截止时间向上取整，未计时阶段显示横线。</summary>
@@ -373,7 +395,7 @@ namespace AuctionRemake.UI
             int seconds = (int)System.Math.Ceiling(System.Math.Max(0, displayed.Deadline - now));
             if (seconds == shownSeconds) return;
             shownSeconds = seconds;
-            countdownLabel.text = rare && seconds == 0 ? "延时中" : displayed.Deadline > 0 ? seconds.ToString() : "–";
+            NumberText.Set(countdownLabel, rare && seconds == 0 ? "延时中" : displayed.Deadline > 0 ? seconds.ToString() : "–");
             if (seconds == 0 && displayed.AllowsContinue)
             {
                 cluePanel.DisablePurchases();

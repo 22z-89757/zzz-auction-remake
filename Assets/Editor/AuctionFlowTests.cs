@@ -90,9 +90,9 @@ namespace AuctionRemake.EditorTests
         }
 
         /// <summary>从开局推进至最终拍卖，覆盖实际过渡与场次配置。</summary>
-        private double EnterFinal(int hall = 0, long[] balances = null)
+        private double EnterFinal(int hall = 0, long[] balances = null, int activeSeats = 15)
         {
-            flow.StartMatch(request, 15, 0, balances, hall);
+            flow.StartMatch(request, activeSeats, 0, balances, hall);
             for (int i = 0; i < 48 && flow.Progress.Phase != AuctionPhase.FinalAuction; i++)
                 flow.Tick(flow.Progress.Deadline);
             Assert.AreEqual(AuctionPhase.FinalAuction, flow.Progress.Phase);
@@ -154,7 +154,7 @@ namespace AuctionRemake.EditorTests
             Assert.IsTrue(sheet.completed && sheet.won);
             Assert.AreEqual(entryFee, sheet.spent);
             Assert.AreEqual(sheet.finalOffer.value - price - step * 3 - entryFee, sheet.netProfit);
-            Assert.AreEqual(settings.OpeningBalance + sheet.netProfit, sheet.balance);
+            Assert.AreEqual(settings.PlayerProfile.InitialBalance + sheet.netProfit, sheet.balance);
             flow.ResyncSeat(1);
             Assert.AreEqual(sheet.balance, flow.GetClueSheet(1).balance);
         }
@@ -206,9 +206,9 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(end, flow.Progress.Deadline);
         }
 
-        /// <summary>溢价返还按整数计算，重开清空旧报价，无人出价则流拍。</summary>
+        /// <summary>满员时按获拍者净亏损的四分之一返还，重开流拍不沿用旧返款。</summary>
         [Test]
-        public void FinalOverpaymentAndUnsoldRestart()
+        public void FinalNetLossAndUnsoldRestart()
         {
             const long amount = 100000003;
             long entryFee = settings.EntryFee(2);
@@ -219,7 +219,10 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(AuctionPhase.Settlement, flow.Progress.Phase);
             long value = flow.GetClueSheet(0).finalOffer.value;
             Assert.AreEqual(value, flow.GetClueSheet(0).balance);
-            Assert.AreEqual((amount - value) / 4 - entryFee, flow.GetClueSheet(1).netProfit);
+            long loss = amount + entryFee - value;
+            Assert.AreEqual(-loss, flow.GetClueSheet(0).netProfit);
+            for (int i = 1; i < 4; i++)
+                Assert.AreEqual(loss / 4 - entryFee, flow.GetClueSheet(i).netProfit);
             end = EnterFinal();
             Assert.AreEqual(5, flow.GetClueSheet(0).finalOffer.remaining);
             flow.Tick(end);
@@ -229,6 +232,41 @@ namespace AuctionRemake.EditorTests
             Assert.IsFalse(result.won);
             Assert.AreEqual(-1, result.finalOffer.leader);
             Assert.AreEqual(-settings.EntryFee(0), result.netProfit);
+        }
+
+        /// <summary>两人坐在不连续席位，空位不收费也不领返款，网络快照仍保留实际席位。</summary>
+        [Test]
+        public void EmptySeatsHaveNoBalanceAndDoNotChangeRefund()
+        {
+            const long amount = 100000003;
+            // 固定非零投入，避免场次改为免费时无法检出按成交溢价返款的错误。
+            const long fee = 1440000;
+            using (var hall = new SerializedObject(clonedHalls[0]))
+            {
+                hall.FindProperty("entryFee").intValue = (int)fee;
+                hall.ApplyModifiedPropertiesWithoutUndo();
+            }
+            long opening = amount + fee;
+            double end = EnterFinal(0, new[] { opening, opening, opening, opening }, 0b0101);
+            flow.RestoreSeat(1);
+            Assert.AreEqual(0b0101, flow.Progress.ActiveSeats);
+            Assert.IsTrue(flow.TryFinalBid(2, flow.Progress.Sequence, amount, end - 5));
+            flow.Tick(flow.Progress.Deadline);
+            var sheet = flow.GetClueSheet(0);
+            var offer = UnityEngine.JsonUtility.FromJson<FinalOffer>(UnityEngine.JsonUtility.ToJson(sheet.finalOffer));
+            long loss = amount + fee - offer.value;
+            Assert.Greater(loss, 0);
+            Assert.AreEqual(loss / 4 - fee, sheet.netProfit);
+            Assert.AreEqual(opening + sheet.netProfit, sheet.balance);
+            CollectionAssert.AreEqual(new[] { sheet.netProfit, 0L, -loss, 0L }, offer.profits);
+            Assert.IsTrue(offer.HasParticipant(0) && offer.HasParticipant(2));
+            foreach (int seat in new[] { 1, 3 })
+            {
+                Assert.IsFalse(offer.HasParticipant(seat));
+                var empty = flow.GetClueSheet(seat);
+                Assert.AreEqual(0, empty.spent);
+                Assert.AreEqual(0, empty.balance);
+            }
         }
 
         /// <summary>使用正式线索目录装配服务端，保留原测试的无目录模式。</summary>
@@ -272,7 +310,7 @@ namespace AuctionRemake.EditorTests
                     var after = flow.GetClueSheet(seat);
                     CollectionAssert.AreEqual(sheet.descriptions, after.descriptions);
                     Assert.AreEqual(entryFee + round * settings.CluePrice, after.spent);
-                    Assert.AreEqual(settings.OpeningBalance - after.spent, after.balance);
+                    Assert.AreEqual(settings.PlayerProfile.InitialBalance - after.spent, after.balance);
                     Assert.AreEqual(sheet.levels[index], flow.GetClueSheet((seat + 1) % 4).seatLevels[seat]);
                     Assert.IsEmpty(after.reviewIds);
                     Assert.AreEqual(2 * (round - 1), snapshots[seat].History.Count);
@@ -415,10 +453,7 @@ namespace AuctionRemake.EditorTests
             Assert.IsFalse(flow.TryBuy(0, seq, 0, 2));
             flow.StartMatch(request, 3, 3);
             Assert.IsFalse(flow.TryBuy(0, seq, 0, 3));
-            using var data = new SerializedObject(settings);
-            data.FindProperty("openingBalance").intValue = 0;
-            data.ApplyModifiedPropertiesWithoutUndo();
-            flow.StartMatch(request, 3, 4);
+            flow.StartMatch(request, 3, 4, new long[AuctionMatchContext.SeatCount]);
             Assert.IsFalse(flow.TryBuy(0, flow.Progress.Sequence, 0, 5));
             Assert.AreEqual(0, flow.GetClueSheet(0).spent);
         }

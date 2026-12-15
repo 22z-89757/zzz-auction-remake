@@ -31,12 +31,12 @@ namespace AuctionRemake.UI
             icon.enabled = icon.sprite != null;
             iconBackdrop.color = rarityColor;
             BindQuality(entry.Quality, rarityColor);
-            value.text = valueDisplay;
+            NumberText.Set(value, valueDisplay);
             shape.sprite = shapeSprite;
             shape.enabled = shapeSprite != null;
             shapeDimensions.enabled = shapeSprite == null;
             if (shapeDimensions.enabled)
-                shapeDimensions.text = $"{entry.GridSize.x}×{entry.GridSize.y}";
+                NumberText.Set(shapeDimensions, $"{entry.GridSize.x}×{entry.GridSize.y}");
         }
 
         /// <summary>更新图片右下角的品质字母及对应品质颜色，并在无效品质时隐藏角标。</summary>

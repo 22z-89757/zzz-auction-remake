@@ -265,11 +265,20 @@ namespace AuctionRemake.EditorTests
             Create(1191, 1031, 1581);
             var entries = StartFixedBoard();
             int count = entries.Count(e => e.CategoryId == (int)AuctionClueCategory.Memorabilia);
+            // 第二回合已明确是收藏纪念，轮廓应同时带品类图标，技能本身不提前揭示品质。
+            Until(2);
+            var reveal = Results(0)[1];
+            Assert.AreEqual(Effect.Outline | Effect.Category, reveal.Effects);
+            var view = new BoardView(catalog);
+            view.ApplySnapshot(snapshots[0]);
+            var marked = view.GetVisibleItems().Where(item => reveal.ItemIds.Contains(item.InstanceId)).ToArray();
+            Assert.AreEqual(count, marked.Length);
+            Assert.IsTrue(marked.All(item => item.Outline != null && item.CategoryIcon != null &&
+                item.Category == (int)AuctionClueCategory.Memorabilia));
             Until(4);
             var collection = Results(0);
             Assert.AreEqual(count, collection[0].Count);
             Assert.IsEmpty(collection[0].ItemIds);
-            Assert.AreEqual(Effect.Outline, collection[1].Effects);
             Assert.AreEqual(Effect.Category | Effect.Quality, collection[2].Effects);
             Assert.AreEqual(Effect.FullInformation, collection[3].Effects);
             Assert.AreEqual((count + 2) / 3, collection[3].ItemIds.Distinct().Count());

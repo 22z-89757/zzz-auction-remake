@@ -29,7 +29,7 @@ namespace AuctionRemake.Data
         }
 
         public int saveVersion = 1;
-        public long coinBalance = 10000000;
+        public long coinBalance;
         public int totalMatches;
         public int totalWins;
         public long totalNetProfit;
@@ -57,7 +57,7 @@ namespace AuctionRemake.Data
         private readonly string path;
         private readonly string backup;
         private bool readOnly;
-        public PlayerSaveData Data { get; private set; } = new();
+        public PlayerSaveData Data { get; private set; }
         public string Notice { get; private set; }
         public event Action Changed;
 
@@ -71,9 +71,11 @@ namespace AuctionRemake.Data
 #endif
         }
 
-        /// <summary>首次启动创建默认档案，主档损坏时优先恢复备份，无法恢复时禁止覆盖原文件。</summary>
-        public PlayerSaveService(string directory)
+        /// <summary>用配置余额初始化新档，已有主档或备份时完整读取原有资产和战绩。</summary>
+        public PlayerSaveService(string directory, long initialBalance)
         {
+            if (initialBalance < 0) throw new ArgumentOutOfRangeException(nameof(initialBalance));
+            Data = new PlayerSaveData { coinBalance = initialBalance };
             path = Path.Combine(directory, "PlayerSave.json");
             backup = Path.Combine(directory, "PlayerSave.backup.json");
             try

@@ -107,9 +107,9 @@ namespace AuctionRemake.UI.Lobby
         public void SetFeeDisplay(int entryFee, int recommendedCapital)
         {
             if (entryFeeLabel != null)
-                entryFeeLabel.text = entryFee.ToString("N0");
+                NumberText.Set(entryFeeLabel, NumberText.Format(entryFee));
             if (recommendedCapitalLabel != null)
-                recommendedCapitalLabel.text = recommendedCapital.ToString("N0");
+                NumberText.Set(recommendedCapitalLabel, NumberText.Format(recommendedCapital));
         }
 
         /// <summary>切换卡片的锁定封存状态；锁定时自动关闭选中高亮、徽章浮动与悬停抬升。</summary>

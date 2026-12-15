@@ -15,18 +15,48 @@ namespace AuctionRemake.UI
         [SerializeField] private Text spent;
         [SerializeField] private Text[] grades;
         [SerializeField] private ScrollRect records;
+        [SerializeField] private Text historyText;
         [SerializeField] private Text[] tableCells;
+        private AuctionClueTable summaryTable;
+        private Button recordsTab;
+        private Button tableTab;
         private readonly List<AuctionClueTile> current = new();
-        private readonly List<AuctionClueTile> history = new();
         private System.Action<GameObject> onTileCreated;
 
-        /// <summary>隐藏头像下的购买标签和场景预览记录，并接入线索按钮音效。</summary>
+        /// <summary>清空预览记录，绑定历史页签和线索按钮音效。</summary>
         public void Initialize(System.Action<GameObject> tileCreatedCallback = null)
         {
             onTileCreated = tileCreatedCallback;
             foreach (var grade in grades)
                 if (grade != null) grade.gameObject.SetActive(false);
-            foreach (Transform child in records.content) child.gameObject.SetActive(false);
+            historyText.text = string.Empty;
+            var surface = (RectTransform)records.transform.parent.Find("Summary Table/Surface");
+            summaryTable ??= new AuctionClueTable(surface, tableCells[0].font);
+            var tabs = records.transform.parent.Find("Tabs");
+            recordsTab = tabs.Find("记录").GetComponent<Button>();
+            tableTab = tabs.Find("表格").GetComponent<Button>();
+            // 场景的持久事件先切换内容，再由运行时监听同步颜色。
+            recordsTab.onClick.AddListener(RefreshTabColors);
+            tableTab.onClick.AddListener(RefreshTabColors);
+            RefreshTabColors();
+        }
+
+        /// <summary>按页面自身的激活状态高亮，关闭抽屉时仍保留当前页。</summary>
+        private void RefreshTabColors()
+        {
+            bool showRecords = records.gameObject.activeSelf;
+            SetTabColors(recordsTab, showRecords);
+            SetTabColors(tableTab, !showRecords);
+        }
+
+        /// <summary>同时更新页签边框、底色和文字，选中页使用黄底深字。</summary>
+        private static void SetTabColors(Button tab, bool selected)
+        {
+            Color32 gold = new(250, 199, 75, 255);
+            Color32 dark = new(15, 15, 17, 255);
+            tab.GetComponent<Image>().color = selected ? gold : new Color32(94, 88, 79, 255);
+            tab.targetGraphic.color = selected ? gold : dark;
+            tab.GetComponentInChildren<Text>(true).color = selected ? dark : new Color32(245, 242, 233, 255);
         }
 
         /// <summary>刷新本席收支和当前阶段可见的线索。</summary>
@@ -37,8 +67,8 @@ namespace AuctionRemake.UI
             var sheet = sync.Clues;
             var progress = sync.Progress;
             summary.gameObject.SetActive(true);
-            balance.text = sheet == null ? "—" : sheet.balance.ToString("N0");
-            spent.text = sheet == null ? "0" : sheet.spent.ToString("N0");
+            NumberText.Set(balance, sheet == null ? "—" : NumberText.Format(sheet.balance));
+            NumberText.Set(spent, sheet == null ? "0" : NumberText.Format(sheet.spent));
             if (sheet == null) return;
             if (progress.Phase == AuctionPhase.RareClueAuction)
             {
@@ -60,24 +90,27 @@ namespace AuctionRemake.UI
             }
             if (progress.Phase == AuctionPhase.ClueReview)
             {
-                // 无本批线索的席位保留空栏，确认人数只显示在状态区；有线索时统一从列表顶部排列。
+                // 普通揭晓时无本批线索的席位保留空栏，抢拍揭晓另显示等待提示。
                 summary.gameObject.SetActive(false);
                 status.text = confirmations;
                 int row = 0;
+                var items = sync.View.GetVisibleItems().ToDictionary(item => item.InstanceId);
                 foreach (var entry in sync.View.History)
                 {
                     if (!sheet.reviewIds.Contains(entry.GrantId)) continue;
-                    GetListTile(row).Reveal(entry, sync.View);
+                    GetListTile(row).Reveal(entry, items);
                     row++;
                 }
                 if (sheet.rushReview && sheet.rushSeat >= 0)
                 {
                     string owner = sheet.names[sheet.rushSeat];
+                    if (string.IsNullOrWhiteSpace(owner)) owner = "抢拍者";
                     status.text = $"{owner} 已发起抢拍  ·  即将进入最终拍卖    ·    {confirmations}";
                     if (row == 0)
                     {
+                        string message = sync.LocalSeat == sheet.rushSeat ? $"{owner} 已发起抢拍" : $"{owner} 正在查看线索";
                         summary.gameObject.SetActive(true);
-                        summary.text = $"<color=#FAC74B><size=34>{owner} 已发起抢拍</size></color>\n\n即将进入最终拍卖";
+                        summary.text = $"<color=#FAC74B><size=34>{message}</size></color>\n\n即将进入最终拍卖";
                     }
                 }
                 else if (sheet.rushSeat >= 0)
@@ -110,25 +143,23 @@ namespace AuctionRemake.UI
             status.text = $"{hint}     ·     {confirmations}";
         }
 
-        /// <summary>从本席历史倒序填充可滚动记录，并汇总已取得品质的逐件信息。</summary>
-        public void RefreshHistory(BoardView view)
+        /// <summary>倒序填充本席历史，并按品质、品类和单件占格合并统计。</summary>
+        public void RefreshHistory(BoardView view, bool resetScroll = true)
         {
-            foreach (var tile in history) tile.gameObject.SetActive(false);
-            var entries = view.History;
-            for (int i = 0; i < entries.Count; i++)
-                GetTile(history, records.content, i, 24, i).Reveal(entries[entries.Count - 1 - i], view);
-            records.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(652, entries.Count * 173 + 16));
-            records.verticalNormalizedPosition = 1;
-            var items = view.GetVisibleItems().ToList();
-            for (int i = 0; i < tableCells.Length / 3; i++)
-            {
-                var group = items.Where(item => item.Quality == i + 1).ToList();
-                int cells = group.Sum(item => item.OccupiedCells ?? item.Outline?.Count ?? 0);
-                tableCells[i * 3].text = group.Count.ToString();
-                tableCells[i * 3 + 1].text = cells > 0 ? cells.ToString() : "—";
-                tableCells[i * 3 + 2].text = group.Any(item => item.Value.HasValue)
-                    ? group.Sum(item => (long)(item.Value ?? 0)).ToString("N0") : "—";
-            }
+            var history = view.History;
+            summaryTable.Display(new AuctionClueSummary(history), resetScroll);
+            // 只有记录页的逐件描述需要查询可见藏品。
+            var items = view.GetVisibleItems().ToDictionary(item => item.InstanceId);
+            historyText.text = AuctionClueText.FormatHistory(history, items);
+            // 文本上下留白由场景控制，滚动范围跟随实际折行高度。
+            float height = Mathf.Max(records.viewport.rect.height, historyText.preferredHeight - historyText.rectTransform.sizeDelta.y);
+            float offset = records.content.anchoredPosition.y;
+            // 新记录从顶部插入。向下翻阅时保持当前文字位置，停在顶部时直接显示新记录。
+            float addedHeight = height - records.content.rect.height;
+            records.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            if (resetScroll) records.StopMovement();
+            float y = resetScroll || offset <= 0 ? 0 : Mathf.Clamp(offset + addedHeight, 0, height - records.viewport.rect.height);
+            records.content.anchoredPosition = new Vector2(0, y);
         }
 
         /// <summary>沿用当前公开快照，逐格计算剩余时间。</summary>
@@ -156,19 +187,6 @@ namespace AuctionRemake.UI
             }
             current[index].PlaceInList(index);
             return current[index];
-        }
-
-        /// <summary>历史记录区按手动偏移复用同一个预制体的实例。</summary>
-        private AuctionClueTile GetTile(List<AuctionClueTile> pool, RectTransform parent, int index, float left, int row)
-        {
-            if (index == pool.Count)
-            {
-                AuctionClueTile created = Instantiate(tilePrefab, parent);
-                pool.Add(created);
-                onTileCreated?.Invoke(created.gameObject);
-            }
-            pool[index].Place(row, left);
-            return pool[index];
         }
     }
 }

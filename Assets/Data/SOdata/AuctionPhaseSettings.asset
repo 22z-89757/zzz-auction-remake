@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 170076b24a854064b3eb1e9e3e002af6, type: 3}
   m_Name: AuctionPhaseSettings
   m_EditorClassIdentifier: Assembly-CSharp::AuctionRemake.Data.AuctionPhaseSettings
-  personalClue: 20
-  clueReview: 8
-  rareClueAuction: 15
+  personalClue: 25
+  clueReview: 10
+  rareClueAuction: 25
   rareExtensionSeconds: 5
   finalAuction: 30
   finalExtensionSeconds: 5
   finalBidLimit: 5
   transition: 2
-  openingBalance: 9510197
+  playerProfile: {fileID: 11400000, guid: 2a4eefd70443ed545aee0a7899c319ce, type: 2}
   halls:
   - {fileID: 11400000, guid: 6054c1b342fda9247a2cc55e95232eb9, type: 2}

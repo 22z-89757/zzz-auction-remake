@@ -18,6 +18,8 @@ namespace AuctionRemake.Gameplay.Board
         private readonly ClueResolver resolver;
         private readonly IBoardGenerator boardGenerator;
         private BoardDisclosure state;
+        // 开局参拍名单固定，不能用后续在线状态判断某席是否参加过本局。
+        private int participantSeats;
         public event Action<int, BoardSnapshot> SnapshotReady;
         public event Action<int, BoardDelta> DeltaReady;
 
@@ -61,16 +63,21 @@ namespace AuctionRemake.Gameplay.Board
             if (balances != null && balances.Count != BoardDisclosure.SeatCount)
                 throw new ArgumentException("缺少席位余额。", nameof(balances));
             state = new BoardDisclosure(checked((state?.RoundId ?? 0) + 1), board);
+            participantSeats = activeSeats;
             usedRules.Clear();
             reviewBatch.Clear();
             Array.Clear(spent, 0, spent.Length);
             int entryFee = phaseSettings.EntryFee(hallIndex);
             for (int i = 0; i < openingBalances.Length; i++)
             {
-                openingBalances[i] = balances?[i] ?? phaseSettings.OpeningBalance;
-                // 在线席位开局立即将入场费计入本局投入，同步影响可用余额与最终净收益。
-                if ((activeSeats & (1 << i)) != 0)
-                    spent[i] = Math.Min(openingBalances[i], entryFee);
+                if ((participantSeats & (1 << i)) == 0)
+                {
+                    openingBalances[i] = 0;
+                    continue;
+                }
+                // 正常对局保留各席实际余额（包括零），无余额快照的测试局共用建档配置。
+                openingBalances[i] = balances?[i] ?? phaseSettings.PlayerProfile.InitialBalance;
+                spent[i] = Math.Min(openingBalances[i], entryFee);
             }
             lots.Clear();
             passedSeats = 0;
@@ -251,6 +258,7 @@ namespace AuctionRemake.Gameplay.Board
         public void RestoreSeat(int seat)
         {
             if (state == null || seat < 0 || seat >= BoardDisclosure.SeatCount) return;
+            if ((participantSeats & (1 << seat)) == 0) return;
             int active = Progress.ActiveSeats | (1 << seat);
             if (active == Progress.ActiveSeats) return;
             Publish(new AuctionProgress(Progress.Sequence, Progress.Round, Progress.Phase, Progress.Deadline,

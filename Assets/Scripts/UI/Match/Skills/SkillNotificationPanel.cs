@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace AuctionRemake.UI
 {
-    /// <summary>复用预制体中的技能提示行，等待中的消息由本地同步组件保存。</summary>
+    /// <summary>复用预制体中的提示行，显示抢拍通知和本席技能提示。</summary>
     [RequireComponent(typeof(Canvas))]
     public sealed class SkillNotificationPanel : MonoBehaviour
     {
@@ -35,8 +35,8 @@ namespace AuctionRemake.UI
                 rows[i] = Instantiate(template, template.transform.parent, false);
         }
 
-        /// <summary>使用本席头像和技能文本，按真实时间播放滑入和淡出演出。</summary>
-        public void Show(Sprite portrait, string text)
+        /// <summary>按真实时间滑入并淡出。抢拍有独立音效，可关闭技能提示音。</summary>
+        public void Show(Sprite portrait, string text, bool playSkillSound = true)
         {
             var row = rows[count];
             row.Bind(portrait, text);
@@ -50,7 +50,7 @@ namespace AuctionRemake.UI
                 .Append(row.Root.DOAnchorPosX(origin.x + slideOffset, 0.2f).SetEase(Ease.InCubic))
                 .Join(row.Group.DOFade(0, 0.2f))
                 .OnComplete(() => Retire(row));
-            playSound?.Invoke();
+            if (playSkillSound) playSound?.Invoke();
         }
 
         /// <summary>释放显示位，其余行依次上移。</summary>

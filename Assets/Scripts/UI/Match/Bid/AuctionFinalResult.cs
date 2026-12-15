@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using AuctionRemake.Gameplay.Board;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,7 +19,7 @@ namespace AuctionRemake.UI
         /// <summary>按净收益的正负统一金额颜色。</summary>
         private static void SetProfit(Text label, long amount)
         {
-            label.text = amount.ToString("+#,0;-#,0;0");
+            NumberText.Set(label, NumberText.Format(amount, signed: true));
             label.color = amount > 0 ? new Color32(124, 215, 146, 255) :
                 amount < 0 ? new Color32(255, 110, 86, 255) : new Color32(210, 200, 190, 255);
         }
@@ -49,18 +48,30 @@ namespace AuctionRemake.UI
             subtitle.text = !sold ? "无人出价" : sheet.won ? "竞拍成功" : "未获拍";
             winnerTitle.text = sold ? "获拍者" : "本席";
             costTitle.text = "成交价";
-            profitTitle.text = sold ? "获拍者收益" : "本席收益";
+            profitTitle.text = sold ? "获拍者净收益" : "本席净收益";
             rewardHeading.text = "本局净收益";
-            value.text = offer.value.ToString("N0");
-            cost.text = sold ? offer.current.ToString("N0") : "—";
+            NumberText.Set(value, NumberText.Format(offer.value));
+            NumberText.Set(cost, sold ? NumberText.Format(offer.current) : "—");
             SetProfit(profit, offer.profits[first]);
             SetProfit(rewardAmount, sheet.netProfit);
-            int slot = 2 * BoardDisclosure.SeatCount;
-            foreach (int i in Enumerable.Range(0, BoardDisclosure.SeatCount).OrderByDescending(i => i == first))
+            const int firstSlot = 2 * BoardDisclosure.SeatCount;
+            displaySeat(firstSlot, first);
+            int count = 0;
+            for (int i = 0; i < BoardDisclosure.SeatCount; i++)
             {
-                displaySeat(slot, i);
-                if (i != first) SetProfit(others[slot - 2 * BoardDisclosure.SeatCount - 1], offer.profits[i]);
-                slot++;
+                if (i == first || !offer.HasParticipant(i)) continue;
+                displaySeat(firstSlot + 1 + count, i);
+                SetProfit(others[count++], offer.profits[i]);
+            }
+            // 每组头像、昵称和净收益共用父节点，按实际参拍人数居中排列。
+            for (int i = 0; i < others.Length; i++)
+            {
+                var group = (RectTransform)others[i].transform.parent;
+                group.gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                float width = ((RectTransform)group.parent).rect.width;
+                float center = width * 0.5f + (i - (count - 1) * 0.5f) * width / others.Length;
+                group.anchoredPosition = new Vector2(center - group.rect.width * 0.5f, group.anchoredPosition.y);
             }
         }
     }

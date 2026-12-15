@@ -166,7 +166,7 @@ namespace AuctionRemake.Gameplay.Board
         private void FinishRareAuction()
         {
             lastAuction = string.Join("  /  ", lots.Select(lot => lot.Auction.State == AuctionLotState.Sold
-                ? $"{playerNames[lot.Auction.LeaderSeat]} {lot.Auction.CurrentPrice:N0}" : "流拍"));
+                ? $"{playerNames[lot.Auction.LeaderSeat]} {lot.Auction.CurrentPrice.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}" : "流拍"));
             lots.Clear();
         }
     }
