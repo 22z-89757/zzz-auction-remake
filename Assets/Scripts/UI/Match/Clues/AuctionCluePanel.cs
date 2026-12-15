@@ -90,8 +90,11 @@ namespace AuctionRemake.UI
             }
             if (progress.Phase == AuctionPhase.ClueReview)
             {
-                // 普通揭晓时无本批线索的席位保留空栏，抢拍揭晓另显示等待提示。
-                summary.gameObject.SetActive(false);
+                summary.gameObject.SetActive(sheet.waitingForPurchasedClues || sheet.waitingForRareClues);
+                if (sheet.waitingForPurchasedClues)
+                    summary.text = "<color=#FAC74B><size=32>其他玩家正在查看购买的线索</size></color>";
+                else if (sheet.waitingForRareClues)
+                    summary.text = "<color=#FAC74B><size=32>其他玩家正在查看拍得的线索</size></color>";
                 status.text = confirmations;
                 int row = 0;
                 var items = sync.View.GetVisibleItems().ToDictionary(item => item.InstanceId);

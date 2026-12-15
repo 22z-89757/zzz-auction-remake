@@ -348,7 +348,7 @@ namespace AuctionRemake.EditorTests
             Assert.IsEmpty(snapshots[0].History);
         }
 
-        /// <summary>一人购买也让全员查看，未获线索者只确认，下一批公共线索独立计时。</summary>
+        /// <summary>一人购买时，仅未购买者在揭晓期间收到等待提示，进入公共线索后清除。</summary>
         [Test]
         public void OneBuyerTriggersSharedReviewWithoutLeakingAnswers()
         {
@@ -364,6 +364,7 @@ namespace AuctionRemake.EditorTests
             flow.StartMatch(request, 15, 0);
             int purchase = flow.Progress.Sequence;
             Assert.IsTrue(flow.TryBuy(2, purchase, 0, 1));
+            Assert.IsFalse(flow.GetClueSheet(0).waitingForPurchasedClues);
             flow.ResyncSeat(2);
             Assert.IsEmpty(snapshots[2].History);
             Assert.IsEmpty(snapshots[2].Fields);
@@ -380,13 +381,17 @@ namespace AuctionRemake.EditorTests
                 flow.ResyncSeat(i);
                 var sheet = UnityEngine.JsonUtility.FromJson<ClueSheet>(UnityEngine.JsonUtility.ToJson(flow.GetClueSheet(i)));
                 Assert.AreEqual(i == 2 ? 1 : 0, sheet.reviewIds.Length);
+                Assert.AreEqual(i != 2, sheet.waitingForPurchasedClues);
+                Assert.IsFalse(sheet.waitingForRareClues);
                 CollectionAssert.AreEqual(snapshots[i].History.Select(c => c.GrantId), sheet.reviewIds);
                 Assert.IsEmpty(sheet.descriptions);
                 Assert.IsFalse(flow.TryBuy(i, review.Sequence, 1, 3));
                 Assert.IsTrue(flow.TryContinue(i, review.Sequence, 3));
             }
             Assert.AreEqual(1, grants);
+            Assert.IsFalse(flow.GetClueSheet(0).waitingForPurchasedClues);
             double start = FinishTransition(3, AuctionPhase.ClueReview);
+            Assert.IsFalse(flow.GetClueSheet(0).waitingForPurchasedClues);
             Assert.AreEqual(5, grants);
             Assert.AreEqual(start + 8, flow.Progress.Deadline);
             Assert.AreEqual(0, flow.Progress.ReadySeats);
@@ -627,6 +632,8 @@ namespace AuctionRemake.EditorTests
                 Assert.AreEqual(entryFee + (i == 0 ? start : i == 1 ? raise : 0), result.spent);
                 Assert.AreEqual(i < 2 ? 1 : 0, snapshots[i].History.Count(e => e.AuctionPrice > 0));
                 Assert.AreEqual(i < 2 ? 1 : 0, result.reviewIds.Length);
+                Assert.AreEqual(i >= 2, result.waitingForRareClues);
+                Assert.IsFalse(result.waitingForPurchasedClues);
                 Assert.IsTrue(snapshots[i].History.All(e => e.Audience == BoardDisclosure.Public || e.Audience == i));
             }
             Assert.IsTrue(UnityEngine.JsonUtility.FromJson<AuctionClueCatalog.Entry>(
@@ -714,9 +721,12 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(3, grants);
             Assert.AreEqual(2, flow.GetClueSheet(0).reviewIds.Distinct().Count());
             Assert.IsEmpty(restored.reviewIds);
+            Assert.IsTrue(restored.waitingForRareClues);
+            Assert.IsTrue(flow.GetClueSheet(1).waitingForRareClues);
             Assert.AreEqual(entryFee + price + raise, flow.GetClueSheet(0).spent);
             Assert.AreEqual(entryFee, flow.GetClueSheet(1).spent);
             flow.Tick(t + 30);
+            Assert.IsFalse(flow.GetClueSheet(3).waitingForRareClues);
             Assert.AreEqual(AuctionPhase.PersonalClue, flow.Progress.NextPhase);
             Assert.AreEqual(2, flow.Progress.Round);
         }

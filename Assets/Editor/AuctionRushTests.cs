@@ -236,6 +236,8 @@ namespace AuctionRemake.EditorTests
             flow.Tick(end);
             Assert.AreEqual(AuctionPhase.ClueReview, flow.Progress.Phase);
             Assert.IsFalse(flow.GetClueSheet(0).rushReview);
+            Assert.AreEqual(phase == AuctionPhase.RareClueAuction, flow.GetClueSheet(1).waitingForRareClues);
+            Assert.AreEqual(phase == AuctionPhase.PersonalClue, flow.GetClueSheet(1).waitingForPurchasedClues);
             int tradeId = flow.GetClueSheet(0).reviewIds.Single();
             int tradeSequence = flow.Progress.Sequence;
             double reviewEnd = flow.Progress.Deadline;
@@ -246,6 +248,8 @@ namespace AuctionRemake.EditorTests
             Assert.AreEqual(tradeSequence + 1, flow.Progress.Sequence);
             Assert.AreEqual(reviewEnd + settings.ClueReview, flow.Progress.Deadline, 1e-6);
             Assert.IsTrue(flow.GetClueSheet(0).rushReview);
+            Assert.IsFalse(flow.GetClueSheet(1).waitingForRareClues);
+            Assert.IsFalse(flow.GetClueSheet(1).waitingForPurchasedClues);
             CollectionAssert.DoesNotContain(flow.GetClueSheet(0).reviewIds, tradeId);
             Assert.AreEqual(3, flow.GetClueSheet(0).reviewIds.Length);
             Assert.AreEqual(3, flow.GetClueSheet(0).reviewIds.Distinct().Count());

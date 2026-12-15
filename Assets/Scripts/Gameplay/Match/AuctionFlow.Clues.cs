@@ -25,6 +25,8 @@ namespace AuctionRemake.Gameplay.Board
         public int purchaseLimit;
         public int freeRemaining;
         public int[] reviewIds;
+        public bool waitingForPurchasedClues;
+        public bool waitingForRareClues;
         public string[] names;
         public SeatCharacter[] characters;
         public int[] seatLevels;
@@ -166,6 +168,13 @@ namespace AuctionRemake.Gameplay.Board
             long profit = NetProfit(seat);
             int paid = modifiers[seat].PaidRemaining;
             int free = modifiers[seat].FreePurchases;
+            bool reviewing = Progress.Phase == AuctionPhase.ClueReview;
+            var reviewIds = reviewing
+                ? reviewBatch.Where(c => c.Audience == BoardDisclosure.Public || c.Audience == seat)
+                    .Select(c => c.GrantId).ToArray()
+                : Array.Empty<int>();
+            // 只在本批揭晓时提示未获线索的席位，购买过程中仍可正常选购。
+            bool waitingForOthers = reviewing && reviewIds.Length == 0;
             return new ClueSheet
             {
                 names = (string[])playerNames.Clone(),
@@ -182,17 +191,16 @@ namespace AuctionRemake.Gameplay.Board
                 purchaseLimit = personal ? Math.Min(offers[seat].Count, bought[seat].Count + paid + free) : 0,
                 freeRemaining = personal ? free : 0,
                 purchased = index, seatLevels = (int[])seatLevels.Clone(),
-                reviewIds = Progress.Phase == AuctionPhase.ClueReview
-                    ? reviewBatch.Where(c => c.Audience == BoardDisclosure.Public || c.Audience == seat)
-                        .Select(c => c.GrantId).ToArray()
-                    : Array.Empty<int>(),
+                reviewIds = reviewIds,
+                waitingForPurchasedClues = waitingForOthers && reviewChannel == AuctionClueChannel.Buy,
+                waitingForRareClues = waitingForOthers && reviewChannel == AuctionClueChannel.Bid,
                 effects = rules.Select(r => r.RevealEffects).ToArray(),
                 levels = rules.Select(r => r.Level).ToArray(),
                 descriptions = rules.Select(r => r.Text).ToArray(),
                 rushSeat = rushSeat,
                 rushFee = CurrentRushFee(),
                 canRush = CanRushSeat(seat, 0, false),
-                rushReview = Progress.Phase == AuctionPhase.ClueReview && reviewChannel == AuctionClueChannel.None
+                rushReview = reviewing && reviewChannel == AuctionClueChannel.None
             };
         }
     }
